@@ -1,0 +1,359 @@
+# NamGo: Project Context for Agents
+
+Read this file before working on anything in this project. It explains what NamGo is, who it is for, what we are building during the hackathon, and the rules to follow while building it.
+
+**Design reference:** [`docs/design/namgo-app-design.html`](docs/design/namgo-app-design.html) shows the visual direction we are leaning towards. It is not final: use it for layout, tone, and flow, not as a pixel-exact spec.
+
+---
+
+## 1. What NamGo is
+
+NamGo is a travel planning app for visitors to **Namangan, Uzbekistan**. A visitor picks an event they want to attend, tells the app how many days they will stay, and gets a complete, personalized plan for the whole trip: how to get there, where to stay, where to park, where to eat, and what to see each day.
+
+The **Namangan International Flower Festival** is the centerpiece of the product. Everything else in the app (other events, places, restaurants, hotels) exists to support a great visit, and the Flower Festival is the visit we design for first.
+
+**One-line pitch:** Pick an event in Namangan, tell us how long you are staying, and NamGo plans your whole trip with AI.
+
+**Context:** Built during a hackathon in the tourism track. Speed and a convincing demo matter more than completeness.
+
+---
+
+## 2. The problem
+
+- Visitors coming for the Flower Festival (domestic and foreign) have no single place to plan the trip. Information about events, hotels, parking, and food is scattered across Telegram channels, government news pages, and map apps.
+- The festival runs for weeks and has many events on different days and venues, so it is hard to know what to attend and when.
+- During the festival the city is crowded, so parking, accommodation, and restaurant choices become real pain points.
+
+---
+
+## 3. Target users
+
+1. **Domestic tourists** traveling from other regions of Uzbekistan (Tashkent, Fergana, Andijan, etc.), often by car with family.
+2. **Foreign tourists** visiting for the festival who do not know the city and may not speak Uzbek or Russian.
+3. **Locals** who want to know what is happening in their city this week.
+
+Supported UI languages (target): Uzbek, Russian, English. For the hackathon, English plus one local language is enough.
+
+---
+
+## 4. Core user flow
+
+```
+Open app
+  -> Home: list of current and upcoming events in Namangan
+       (Flower Festival shown as a large hero card at the top)
+  -> Tap an event (e.g. Flower Festival)
+  -> Event detail page: description, dates, venues, program highlights
+  -> "Plan my visit" button
+  -> Trip setup:
+       - Arrival date and number of days (e.g. 2 days)
+       - Starting location (current GPS location or a typed city)
+       - Travel mode (own car, bus/train, taxi)
+       - Budget level (economy / mid / premium)
+       - Interests (food, history, photography, kids, shopping, nightlife)
+  -> AI generates the itinerary
+  -> Itinerary page:
+       - Route from starting point to Namangan
+       - Suggested place to stay
+       - Day-by-day plan (morning / afternoon / evening blocks)
+       - Festival events slotted into the right days
+       - Restaurants for meals, parking near each stop
+  -> User can edit: swap a restaurant, remove a stop, ask the AI to change something
+  -> Save / share the plan
+
+At any point (bottom tab bar, or the map button on an event page)
+  -> Map: the whole city on one screen
+       - Pins for festival venues, landmarks, food, stays and parking
+       - Bottom sheet below the map is a feed of the same places
+       - Filter chips change the pins and the feed together
+       - Tap a pin or a feed card: details, route there, add to plan
+```
+
+The map and the feed are **one experience, not two separate pages**. Whatever the user filters or selects on the map is what the feed shows, and the other way round.
+
+---
+
+## 5. Features
+
+### 5.1 Events feed (Home)
+- List of events happening in Namangan, sorted by date.
+- **Flower Festival gets priority placement**: large hero card, banner, countdown to opening when it is upcoming, "Live now" badge when it is running.
+- Other events appear as smaller cards (concerts, exhibitions, sports, food events).
+- Filters: date range, category.
+
+### 5.2 Event detail
+- Name, dates, main venue(s), short description, photo gallery.
+- Program highlights by day (for the festival: opening car parade, exhibitions, concerts, food events, etc.).
+- Map of venues.
+- Primary call to action: **Plan my visit**.
+
+### 5.3 Trip planner (AI itinerary)
+- Input: event, arrival date, number of days, starting location, travel mode, budget, interests.
+- Output: a structured, day-by-day itinerary (see the data model in section 8).
+- Each item has a time slot, place, type (event, sight, meal, hotel, parking, transfer), short reason, and coordinates.
+- The user can chat with the planner to adjust ("make day 2 more relaxed", "I want plov for lunch", "we have kids").
+
+### 5.4 Getting there
+- Route from the user's current location (or chosen city) to Namangan.
+- Show distance and estimated travel time for the selected travel mode.
+- Inside the city, routes between consecutive itinerary stops.
+
+### 5.5 Stay
+- Hotel and guesthouse suggestions near the festival venues, filtered by budget.
+- Show distance to the main venue and whether parking is available.
+
+### 5.6 Parking
+- Parking spots near each itinerary stop, with a simple availability indicator.
+- For the hackathon, availability can be mocked (clearly labeled as demo data).
+
+### 5.7 Food and trending
+- Restaurant suggestions for each meal slot, matched to budget and location.
+- **"Trending now" section**: popular dishes or places right now (example: a specific dish at a specific restaurant that is getting attention). Shown as a pop-up card or a horizontal carousel on Home and inside the itinerary.
+
+### 5.8 Famous places
+- Must-see places in Namangan (parks, historical sites, bazaars, viewpoints) that the planner can include in free time slots.
+
+### 5.9 City map (map + feed in one)
+- A full-screen map of Namangan with a draggable bottom sheet. The sheet is a feed of places, and it always matches what the map shows.
+- **Pin categories**, each with its own shape and color from the brand's flower geometry:
+  - Festival: the main venue (Babur Park), event locations, the parade route
+  - Landmarks: historical and famous places (see section 6.1)
+  - Food: restaurants and cafes, with trending ones highlighted
+  - Stay: hotels and guesthouses
+  - Parking: parking spots with an availability indicator
+- **Filter chips** at the top (All, Festival, Landmarks, Food, Stay, Parking) filter the pins and the feed at the same time.
+- **Selecting** a pin highlights its feed card, and tapping a feed card highlights its pin. The selected place shows a callout with "Route" and "Add to plan".
+- **Festival layer**: during the festival, the main venue area and event locations are drawn as a highlighted zone, and events show what is on now or next.
+- **Search** for a place by name.
+- **"Locate me"** button that centers the map on the user.
+- Itinerary stops can also be shown on the map as a numbered route for the selected day.
+- Map tiles and routing come from a third-party provider (see section 9). The places themselves (pins, categories, trending flags) come from our own data, so the map stays the same whichever provider we use.
+
+---
+
+## 6. Flower Festival background (verified facts)
+
+Use these facts in copy and seed data. Do not invent extra statistics. If something is not listed here, mark it as a placeholder or look it up from an official source.
+
+- The festival has been held in Namangan since 1961. The first edition was a flower exhibition in August 1961.
+- It is held every year, except 2020 (pandemic).
+- Namangan is widely called the "City of Flowers".
+- The 2026 edition was the **65th International Flower Festival**, held **May 24 to July 12, 2026** (50 days).
+- The main venue is **Babur Park** (Zahiriddin Muhammad Babur Park of Culture and Recreation) and the surrounding area.
+- The 2026 program included more than 150 cultural, educational, and sports events, concerts, and Fashion Week 2026. More than 150 million flower seedlings were planted across the city.
+- The festival traditionally opens with a decorated car parade through the city streets.
+- The 2026 edition set a Guinness World Record for a flower planting composition in and around Babur Park.
+
+### 6.1 Verified landmarks for the map and planner
+
+- **Babur Park** (Zahiriddin Muhammad Babur Park of Culture and Recreation): the main festival venue, named after Babur, who was born in the Fergana Valley.
+- **Mullah Kyrgyz Madrasah**: built in 1910 by the local architect Usto Kyrgyz, in the bazaar area.
+- **Khodja Amin Kabri Mausoleum**: an 18th-century mausoleum known for its carved terracotta facade, close to the Mullah Kyrgyz Madrasah.
+- **Chorsu bazaar**: the central market, around the Mullah Kyrgyz Madrasah.
+- **Afsonalar Vodiysi ("Valley of Legends")**: listed by Uzbekistan's official tourism site as one of the city's places to see.
+
+Exact coordinates must come from the map provider or a verified source, never typed from memory.
+
+Sources: Wikipedia (Namangan), Wikivoyage (Namangan), uzbekistan.travel (Namangan, Khoja Amin mausoleum).
+
+**Important:** festival dates change every year (recent editions opened in late May and ran from about one month to 50 days). Never hardcode dates in logic. Store them as event data.
+
+Sources:
+- gov.uz, Namangan region: "The 65th International Flower Festival will take place in Namangan" (May 2026)
+- gov.uz, Uzbektourism: "Winners of the 65th International Flower Festival honored in Namangan" (July 2026)
+- gov.uz, Namangan region: "Namangan included in the Guinness World Records" (2026)
+- RFE/RL photo report on the Namangan Flower Festival
+- Wikipedia: Flower Festival in Uzbekistan
+
+---
+
+## 7. AI agent design
+
+The planner is an LLM agent with tools. It should never make up places, prices, or availability. It must only use data returned by tools.
+
+### Suggested tools
+| Tool | Purpose |
+|------|---------|
+| `getEvent(eventId)` | Event details, dates, venues, daily program |
+| `listPlaces({ category, near, budget })` | Sights, restaurants, cafes |
+| `listHotels({ near, budget, checkIn, nights })` | Accommodation options |
+| `listParking({ near })` | Parking spots and availability |
+| `getRoute({ from, to, mode })` | Distance, duration, polyline |
+| `getTrending()` | Currently trending dishes and places |
+| `listMapPlaces({ categories, bounds })` | Everything to show on the map inside the visible area, for the given categories |
+
+### Agent behavior
+- Fit festival events into the days the user is in town first, then fill gaps with sights, meals, and rest.
+- Respect realistic timing: travel time between stops, meal times, not too many stops per day.
+- Keep evenings for festival concerts and shows when the program has them.
+- Return **structured JSON** matching the `Itinerary` type below, never free text only. The frontend renders the JSON.
+- Include a one-sentence `reason` per item so the user understands the choice.
+- When editing an existing plan, return the full updated itinerary.
+
+---
+
+## 8. Data model (TypeScript sketch)
+
+```ts
+type EventCategory = 'festival' | 'concert' | 'exhibition' | 'sport' | 'food' | 'other';
+
+interface CityEvent {
+  id: string;
+  title: string;
+  category: EventCategory;
+  isFeatured: boolean;          // true for the Flower Festival
+  startDate: string;            // ISO date
+  endDate: string;
+  venues: Venue[];
+  description: string;
+  images: string[];
+  program?: ProgramItem[];
+}
+
+interface ProgramItem {
+  date: string;
+  startTime: string;
+  title: string;
+  venueId: string;
+}
+
+interface Venue {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+type PlaceType = 'sight' | 'restaurant' | 'cafe' | 'hotel' | 'parking' | 'venue';
+
+// Map filter groups (what the chips on the map screen show)
+type MapCategory = 'festival' | 'landmark' | 'food' | 'stay' | 'parking';
+
+interface MapPin {
+  id: string;
+  category: MapCategory;
+  refId: string;                // id of the Place, Venue or ProgramItem it points to
+  title: string;
+  subtitle?: string;            // e.g. "Main festival venue", "On now: evening concert"
+  lat: number;
+  lng: number;
+  isTrending?: boolean;
+}
+
+interface Place {
+  id: string;
+  type: PlaceType;
+  name: string;
+  lat: number;
+  lng: number;
+  priceLevel?: 1 | 2 | 3;
+  tags: string[];
+  isTrending?: boolean;
+  trendingNote?: string;        // e.g. "Everyone is ordering the somsa here this week"
+  parkingAvailable?: boolean;
+}
+
+interface TripRequest {
+  eventId: string;
+  arrivalDate: string;
+  days: number;
+  origin: { lat: number; lng: number; label: string };
+  travelMode: 'car' | 'bus' | 'train' | 'taxi';
+  budget: 'economy' | 'mid' | 'premium';
+  interests: string[];
+}
+
+type ItineraryItemType = 'transfer' | 'event' | 'sight' | 'meal' | 'hotel' | 'parking' | 'free';
+
+interface ItineraryItem {
+  startTime: string;
+  endTime: string;
+  type: ItineraryItemType;
+  placeId?: string;
+  programItemId?: string;
+  title: string;
+  reason: string;
+}
+
+interface ItineraryDay {
+  date: string;
+  items: ItineraryItem[];
+}
+
+interface Itinerary {
+  id: string;
+  request: TripRequest;
+  arrivalRoute: { distanceKm: number; durationMin: number; polyline?: string };
+  stay?: { placeId: string; nights: number };
+  days: ItineraryDay[];
+}
+```
+
+---
+
+## 9. Tech stack (default, change if the team decides otherwise)
+
+- **Frontend:** React + Vite + TypeScript, Tailwind CSS, Zustand for client state, React Query for server state. Mobile-first layout (most users will be on phones).
+- **Backend:** Node.js + Express + TypeScript.
+- **AI:** LLM with tool calling for the planner. API keys live only on the backend, never in the frontend.
+- **Maps and routing:** a third-party provider, to be decided by the team. Options that work in Uzbekistan include Yandex Maps, 2GIS, and Google Maps. Wrap it behind our own small map layer (a `<CityMap>` component that takes `MapPin[]`, plus a backend `getRoute` service) so the provider can be swapped without touching screens. Style the map tiles in muted tones so our colored pins stand out. Keep the selected category and selected pin in Zustand so the map and the feed share one source of truth.
+- **Data for the hackathon:** seeded JSON files (events, places, hotels, parking, trending). Real integrations come later.
+
+---
+
+## 10. Hackathon MVP scope
+
+**Must have for the demo**
+1. Home with events list and the Flower Festival as the hero card.
+2. Flower Festival detail page.
+3. Trip setup form (days, origin, budget, interests).
+4. AI-generated day-by-day itinerary rendered as a timeline plus a map.
+5. Trending dishes/places carousel.
+6. City map with category pins and the feed in a bottom sheet, filtered together.
+
+**Nice to have**
+- Itinerary stops drawn as a route on the map.
+- Chat to edit the itinerary.
+- Parking availability indicator.
+- Language switcher.
+- Share plan as a link.
+
+**Out of scope for now**
+- Real hotel booking or payments.
+- User accounts beyond a simple local save.
+- Live parking sensors.
+
+---
+
+## 11. Demo script (target)
+
+1. Open NamGo. The Flower Festival hero card is the first thing on screen.
+2. Tap it and show the festival page with program highlights.
+3. Tap "Plan my visit": arriving from Tashkent by car, 2 days, mid budget, interests: food and photography.
+4. Show the generated plan: route to Namangan, hotel near Babur Park with parking, day 1 and day 2 timelines with festival events, meals, and sights.
+5. Show a trending dish card popping up in the plan.
+6. Open the Map tab: tap "Festival" to see the venue zone, then "Landmarks", then tap the Mullah Kyrgyz Madrasah card and show its pin and route.
+6. (If built) ask the AI "make the second day more relaxed" and show the updated plan.
+
+---
+
+## 12. Rules for agents working on this project
+
+- **Do not add tests unless explicitly asked.**
+- **No fabricated real-world data.** Seed data may be fictional for the demo, but it must be clearly marked as demo data in the code (for example `source: 'demo'`). Real facts about Namangan and the festival must come from section 6 or an official source.
+- Keep the Flower Festival visually dominant on Home. Do not let other events compete with it.
+- Mobile-first UI. Test layouts at phone width.
+- Keep AI output structured (JSON validated against the types above) so the UI never breaks on free text.
+- Keep secrets (LLM keys, map keys) in backend environment variables only.
+- Prefer small, working increments over large unfinished features. A working demo beats a half-built feature list.
+- When something in this file is unclear or missing, ask the team instead of guessing on product decisions.
+
+---
+
+## 13. Open questions for the team
+
+- Which map/routing provider are we using, and does its free tier cover the demo?
+- Which LLM provider and model?
+- Which local language ships first, Uzbek or Russian?
+- Do we have any real data partners (hotels, restaurants, city tourism office) for the demo, or is it all seed data?
+- Is the trending section curated by us or generated from some signal (reviews, social posts)?
