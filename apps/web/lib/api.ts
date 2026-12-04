@@ -1,5 +1,5 @@
 import "server-only";
-import type { Place } from "@namgo/shared";
+import type { CityEvent, TrendingItem } from "@namgo/shared";
 import { connection } from "next/server";
 
 export class ApiError extends Error {
@@ -28,4 +28,5 @@ async function apiGet<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export const getPlaces = () => apiGet<Place[]>("/places");
+export const getEvents = () => apiGet<CityEvent[]>("/events");
+export const getTrending = () => apiGet<TrendingItem[]>("/trending");

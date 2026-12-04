@@ -63,24 +63,24 @@ export type EventCategory = "festival" | "concert" | "exhibition" | "sport" | "f
 export type DataSource = "verified" | "demo";
 
 export type CityEvent = {
-  slug: string;          // public id, e.g. "flower-festival-2026" (same pattern as Place)
+  slug: string; // public id, e.g. "flower-festival-2026" (same pattern as Place)
   title: string;
   category: EventCategory;
-  isFeatured: boolean;   // true only for the Flower Festival
-  edition?: number;      // 65 → the big numeral on the hero card
-  startDate: string;     // ISO date "YYYY-MM-DD", inclusive
-  endDate: string;       // ISO date, inclusive
-  venueName: string;     // display label; full Venue with coordinates comes later
+  isFeatured: boolean; // true only for the Flower Festival
+  edition?: number; // 65 → the big numeral on the hero card
+  startDate: string; // ISO date "YYYY-MM-DD", inclusive
+  endDate: string; // ISO date, inclusive
+  venueName: string; // display label; full Venue with coordinates comes later
   description: string;
   source: DataSource;
 };
 
 export type TrendingItem = {
   slug: string;
-  dish: string;          // "Wedding plov"
-  placeName: string;     // fictional for now, e.g. "Demo Plov House"
-  label: string;         // "Hot this week", "Most saved", "Rising"
-  rank: number;          // display order, ascending
+  dish: string; // "Wedding plov"
+  placeName: string; // fictional for now, e.g. "Demo Plov House"
+  label: string; // "Hot this week", "Most saved", "Rising"
+  rank: number; // display order, ascending
   source: DataSource;
 };
 ```
