@@ -1,26 +1,56 @@
-import type { CityEvent, Place, TrendingItem } from "@namgo/shared";
 import { client, db } from "./db.ts";
+import type { EventDoc, PlaceDoc, TrendingDoc } from "./i18n.ts";
 
-const places: Place[] = [
+const places: PlaceDoc[] = [
   {
     slug: "babur-park",
     name: "Babur Park",
     description: "Shaded city park named after Zahiriddin Muhammad Babur.",
+    translations: {
+      uz: {
+        name: "Bobur bogʻi",
+        description: "Zahiriddin Muhammad Bobur nomidagi soyali shahar bogʻi.",
+      },
+      ru: {
+        name: "Парк Бабура",
+        description: "Тенистый городской парк имени Захириддина Мухаммада Бабура.",
+      },
+    },
   },
   {
     slug: "khoja-amin-mausoleum",
     name: "Khoja Amin Mausoleum",
     description: "Historic mausoleum known for its carved terracotta facade.",
+    translations: {
+      uz: {
+        name: "Xoʻja Amin maqbarasi",
+        description: "Oʻymakor terrakota peshtoqi bilan mashhur tarixiy maqbara.",
+      },
+      ru: {
+        name: "Мавзолей Ходжа Амина",
+        description: "Исторический мавзолей, известный резным терракотовым фасадом.",
+      },
+    },
   },
   {
     slug: "mulla-kirgiz-madrasah",
     name: "Mulla Kirgiz Madrasah",
     description: "Early 20th-century madrasah with a tiled portal.",
+    translations: {
+      uz: {
+        name: "Mulla Qirgʻiz madrasasi",
+        description: "XX asr boshlarida qurilgan, koshinli peshtoqli madrasa.",
+      },
+      ru: {
+        name: "Медресе Мулла Киргиз",
+        description: "Медресе начала XX века с изразцовым порталом.",
+      },
+    },
   },
 ];
 
 // Only the festival itself is verified (Context.md §6); every other entry is demo data
-const events: CityEvent[] = [
+const events: EventDoc[] = [
   {
     slug: "flower-festival-2026",
     title: "65th International Flower Festival",
@@ -33,6 +63,20 @@ const events: CityEvent[] = [
     description:
       "Namangan, the City of Flowers, has held its flower festival since 1961. The 2026 edition brought more than 150 cultural, educational and sports events to Babur Park and the surrounding area.",
     source: "verified",
+    translations: {
+      uz: {
+        title: "65-Xalqaro gullar festivali",
+        venueName: "Bobur bogʻi",
+        description:
+          "Gullar shahri Namanganda gullar festivali 1961-yildan beri oʻtkaziladi. 2026-yilgi festival Bobur bogʻi va uning atrofiga 150 dan ortiq madaniy, maʼrifiy va sport tadbirlarini olib keldi.",
+      },
+      ru: {
+        title: "65-й Международный фестиваль цветов",
+        venueName: "Парк Бабура",
+        description:
+          "Наманган, город цветов, проводит фестиваль цветов с 1961 года. В 2026 году в парке Бабура и вокруг него прошло более 150 культурных, образовательных и спортивных мероприятий.",
+      },
+    },
   },
   {
     slug: "opening-car-parade-2026",
@@ -44,6 +88,18 @@ const events: CityEvent[] = [
     venueName: "City streets",
     description: "Decorated cars open the festival with a parade through the city.",
     source: "demo",
+    translations: {
+      uz: {
+        title: "Ochilish avtoparadi",
+        venueName: "Shahar koʻchalari",
+        description: "Bezatilgan avtomobillar shahar boʻylab parad bilan festivalni ochib beradi.",
+      },
+      ru: {
+        title: "Открывающий автопарад",
+        venueName: "Улицы города",
+        description: "Украшенные автомобили открывают фестиваль парадом по городу.",
+      },
+    },
   },
   {
     slug: "evening-concerts-2026",
@@ -55,6 +111,18 @@ const events: CityEvent[] = [
     venueName: "Babur Park",
     description: "Open-air concerts in the park after sunset.",
     source: "demo",
+    translations: {
+      uz: {
+        title: "Kechki konsertlar",
+        venueName: "Bobur bogʻi",
+        description: "Quyosh botgandan keyin bogʻda ochiq osmon ostidagi konsertlar.",
+      },
+      ru: {
+        title: "Вечерние концерты",
+        venueName: "Парк Бабура",
+        description: "Концерты под открытым небом в парке после заката.",
+      },
+    },
   },
   {
     slug: "fashion-week-2026",
@@ -66,6 +134,19 @@ const events: CityEvent[] = [
     venueName: "Festival grounds",
     description: "Designers show new collections as part of the festival program.",
     source: "demo",
+    translations: {
+      uz: {
+        title: "Moda haftaligi 2026",
+        venueName: "Festival maydoni",
+        description:
+          "Dizaynerlar festival dasturi doirasida yangi kolleksiyalarini namoyish etadi.",
+      },
+      ru: {
+        title: "Неделя моды 2026",
+        venueName: "Территория фестиваля",
+        description: "Дизайнеры показывают новые коллекции в рамках программы фестиваля.",
+      },
+    },
   },
   {
     slug: "flower-photo-walk-2026",
@@ -77,10 +158,22 @@ const events: CityEvent[] = [
     venueName: "Festival grounds",
     description: "A guided walk past the biggest flower compositions, camera in hand.",
     source: "demo",
+    translations: {
+      uz: {
+        title: "Gullar orasida fotosayr",
+        venueName: "Festival maydoni",
+        description: "Eng katta gul kompozitsiyalari yonidan kamera bilan gid hamrohligidagi sayr.",
+      },
+      ru: {
+        title: "Фотопрогулка среди цветов",
+        venueName: "Территория фестиваля",
+        description: "Прогулка с гидом мимо самых больших цветочных композиций, с камерой в руках.",
+      },
+    },
   },
 ];
 
-const trending: TrendingItem[] = [
+const trending: TrendingDoc[] = [
   {
     slug: "wedding-plov",
     dish: "Wedding plov",
@@ -88,6 +181,10 @@ const trending: TrendingItem[] = [
     label: "Hot this week",
     rank: 1,
     source: "demo",
+    translations: {
+      uz: { dish: "Toʻy oshi", placeName: "Demo Osh markazi", label: "Bu hafta ommabop" },
+      ru: { dish: "Свадебный плов", placeName: "Демо Плов-хаус", label: "Хит недели" },
+    },
   },
   {
     slug: "tandir-somsa",
@@ -96,6 +193,14 @@ const trending: TrendingItem[] = [
     label: "Most saved",
     rank: 2,
     source: "demo",
+    translations: {
+      uz: {
+        dish: "Tandir somsa",
+        placeName: "Demo Tandir novvoyxonasi",
+        label: "Eng koʻp saqlangan",
+      },
+      ru: { dish: "Тандырная самса", placeName: "Демо Тандырная пекарня", label: "Чаще сохраняют" },
+    },
   },
   {
     slug: "kazan-kabob",
@@ -104,15 +209,26 @@ const trending: TrendingItem[] = [
     label: "Rising",
     rank: 3,
     source: "demo",
+    translations: {
+      uz: { dish: "Qozon kabob", placeName: "Demo Kabob hovlisi", label: "Ommalashmoqda" },
+      ru: { dish: "Казан-кабоб", placeName: "Демо Кабоб-двор", label: "На подъёме" },
+    },
   },
 ];
 
-// Only adds missing documents, so it never overwrites edited data
+// Adds missing documents and fills fields they lack (like translations), never overwriting edited data
 async function insertMissing<T extends { slug: string }>(name: string, docs: T[]) {
   for (const doc of docs) {
+    // $literal keeps values that start with "$" from being read as field paths
+    const fillMissing = Object.fromEntries(
+      Object.entries(doc).map(([key, value]) => [
+        key,
+        { $ifNull: [`$${key}`, { $literal: value }] },
+      ]),
+    );
     await db
       .collection(name)
-      .updateOne({ slug: doc.slug }, { $setOnInsert: doc }, { upsert: true });
+      .updateOne({ slug: doc.slug }, [{ $set: fillMissing }], { upsert: true });
   }
 }
 

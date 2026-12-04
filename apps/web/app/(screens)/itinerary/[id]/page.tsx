@@ -1,18 +1,17 @@
-import type { Metadata } from "next";
 import { BackLink } from "@/components/BackLink";
 import { ScreenStub } from "@/components/ScreenStub";
+import { getT, titleFrom } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Your itinerary" };
+export const generateMetadata = titleFrom((t) => t.itinerary.title);
 
-export default function ItineraryPage() {
+export default async function ItineraryPage() {
+  const t = await getT();
   return (
     <>
       <header className="px-5 pt-5">
         <BackLink href="/trip" />
       </header>
-      <ScreenStub title="Your itinerary">
-        Day-by-day plan with events, meals, sights and parking.
-      </ScreenStub>
+      <ScreenStub title={t.itinerary.title}>{t.itinerary.body}</ScreenStub>
     </>
   );
 }

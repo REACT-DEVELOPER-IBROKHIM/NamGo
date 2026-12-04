@@ -2,9 +2,12 @@ import type { CityEvent } from "@namgo/shared";
 import Link from "next/link";
 import { ChevronIcon } from "@/components/icons";
 import { formatDateRange } from "@/lib/format";
+import type { Locale } from "@/lib/i18n/config";
 import { rowPetalAt } from "./petals";
 
-export function EventRow({ event, index }: { event: CityEvent; index: number }) {
+type Props = { event: CityEvent; index: number; locale: Locale };
+
+export function EventRow({ event, index, locale }: Props) {
   const petal = rowPetalAt(index);
   return (
     <Link
@@ -20,7 +23,7 @@ export function EventRow({ event, index }: { event: CityEvent; index: number }) 
       <div className="min-w-0 flex-1">
         <p className="text-card-title">{event.title}</p>
         <p className="mt-0.5 truncate text-meta text-ink-muted">
-          {formatDateRange(event.startDate, event.endDate)} · {event.venueName}
+          {formatDateRange(event.startDate, event.endDate, locale)} · {event.venueName}
         </p>
       </div>
       <ChevronIcon className="flex-none transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-0.5" />

@@ -30,3 +30,98 @@ test("GET /places returns places sorted by name, without database ids", async ()
     { slug: "b", name: "Babur Park", description: "Park" },
   ]);
 });
+
+const festival = {
+  slug: "flower-festival",
+  title: "Flower Festival",
+  category: "festival",
+  isFeatured: true,
+  startDate: "2026-05-24",
+  endDate: "2026-07-12",
+  venueName: "Babur Park",
+  description: "Flowers everywhere.",
+  source: "verified",
+};
+const festivalDoc = {
+  ...festival,
+  translations: {
+    ru: { title: "Фестиваль цветов", venueName: "Парк Бабура" },
+    uz: { title: "Gullar festivali" },
+  },
+};
+
+test("GET /events stays English and hides translations when no language is asked for", async () => {
+  await db.collection("events").insertOne(festivalDoc);
+
+  const res = await app.request("/events");
+
+  assert.deepEqual(await res.json(), [festival]);
+});
+
+test("GET /events?lang=ru translates each field and falls back to English for the rest", async () => {
+  await db.collection("events").insertOne(festivalDoc);
+
+  const res = await app.request("/events?lang=ru");
+
+  assert.deepEqual(await res.json(), [
+    { ...festival, title: "Фестиваль цветов", venueName: "Парк Бабура" },
+  ]);
+});
+
+test("GET /events with an unknown language answers in English", async () => {
+  await db.collection("events").insertOne(festivalDoc);
+
+  const res = await app.request("/events?lang=fr");
+
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), [festival]);
+});
+
+test("GET /trending?lang=uz translates the item", async () => {
+  await db.collection("trending").insertOne({
+    slug: "plov",
+    dish: "Wedding plov",
+    placeName: "Plov House",
+    label: "Hot this week",
+    rank: 1,
+    source: "demo",
+    translations: { uz: { dish: "Toʻy oshi", label: "Bu hafta ommabop" } },
+  });
+
+  const res = await app.request("/trending?lang=uz");
+
+  assert.deepEqual(await res.json(), [
+    {
+      slug: "plov",
+      dish: "Toʻy oshi",
+      placeName: "Plov House",
+      label: "Bu hafta ommabop",
+      rank: 1,
+      source: "demo",
+    },
+  ]);
+});
+
+test("GET /places?lang=ru sorts by the translated name", async () => {
+  await db.collection("places").insertMany([
+    {
+      slug: "a",
+      name: "Afsona",
+      description: "Valley",
+      translations: { ru: { name: "Яблоневый сад" } },
+    },
+    {
+      slug: "b",
+      name: "Babur Park",
+      description: "Park",
+      translations: { ru: { name: "Парк Бабура" } },
+    },
+  ]);
+
+  const res = await app.request("/places?lang=ru");
+
+  assert.deepEqual(
+    (await res.json()).map((p: { name: string }) => p.name),
+    ["Парк Бабура", "Яблоневый сад"],
+  );
+});
