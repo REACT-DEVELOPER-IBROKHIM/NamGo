@@ -1,0 +1,26 @@
+{
+  "name": "namgo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "npm run db && concurrently -k -n api,web \"npm run dev -w @namgo/api\" \"npm run dev -w @namgo/web\"",
+    "db": "docker start namgo-mongo || docker run -d --name namgo-mongo -p 127.0.0.1:27017:27017 -v namgo-mongo:/data/db mongo:8",
+    "seed": "npm run seed -w @namgo/api",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.0.2"
+  }
+}

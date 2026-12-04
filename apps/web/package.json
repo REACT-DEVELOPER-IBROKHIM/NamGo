@@ -1,0 +1,20 @@
+{
+  "name": "@namgo/web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 4001",
+    "typecheck": "next typegen && tsc --noEmit",
+    "build": "next build"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@namgo/shared": "*",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
+  }
+}

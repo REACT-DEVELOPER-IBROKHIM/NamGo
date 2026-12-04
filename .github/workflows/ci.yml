@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:8
+        ports: ["27017:27017"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  deploy-api:
+    needs: check
+    # Skipped until AWS is connected (see README).
+    if: github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @namgo/api
+      - uses: aws-actions/configure-aws-credentials@v6
+        id: aws
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-central-1
+      - name: Deploy
+        env:
+          BUCKET: namgo-deploy-${{ steps.aws.outputs.aws-account-id }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+          aws cloudformation package \
+            --template-file apps/api/template.yaml \
+            --s3-bucket "$BUCKET" \
+            --output-template-file packaged.yaml
+          aws cloudformation deploy \
+            --template-file packaged.yaml \
+            --stack-name namgo-api \
+            --capabilities CAPABILITY_AUTO_EXPAND \
+            --parameter-overrides "MongoUri=$MONGODB_URI" \
+            --no-fail-on-empty-changeset
+      - name: Check the live API
+        run: |
+          url=$(aws cloudformation describe-stacks --stack-name namgo-api \
+            --query "Stacks[0].Outputs[?OutputKey=='Url'].OutputValue" --output text)
+          echo "API: $url" >> "$GITHUB_STEP_SUMMARY"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$url/health"
