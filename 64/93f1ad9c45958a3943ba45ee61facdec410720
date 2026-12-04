@@ -1,0 +1,69 @@
+README.md
+  s_81dee8924c5423::t_0e3a51156d0b5e 31-53
+apps/api/src/app.ts
+  s_81dee8924c5423::t_4fb852254a2f57 4,47-48
+apps/api/src/hotels.ts
+  s_81dee8924c5423::t_54111d0217d8e8 1-235
+apps/api/test/hotels.test.ts
+  s_81dee8924c5423::t_9ca85267547206 1-286
+apps/web/app/(tabs)/map/loading.tsx
+  s_81dee8924c5423::t_003e7436557dbc 1-20
+apps/web/app/(tabs)/map/page.tsx
+  s_81dee8924c5423::t_3f50b822b68daa 1-3,8-9
+apps/web/app/globals.css
+  s_81dee8924c5423::t_60d50021a6166f 121-176
+apps/web/components/icons.tsx
+  s_81dee8924c5423::t_475b5c05551e3e 67-110
+apps/web/components/map/CityMap.tsx
+  s_81dee8924c5423::t_2d85b8cb1a0219 1-247
+apps/web/components/map/HotelCard.tsx
+  s_81dee8924c5423::t_67792f56a7b07a 1-95
+apps/web/components/map/HotelMap.tsx
+  s_81dee8924c5423::t_cde5da65c0f276 1-123
+apps/web/components/map/HotelPhoto.tsx
+  s_81dee8924c5423::t_080d931b2b90d4 1-31
+apps/web/components/map/HotelPin.tsx
+  s_81dee8924c5423::t_ed275ad6115ca9 1-57
+apps/web/components/map/MapSkeleton.tsx
+  s_81dee8924c5423::t_851fb695fbb07f 1-80
+apps/web/components/map/UserPin.tsx
+  s_81dee8924c5423::t_29a890850f4388 1-27
+apps/web/components/map/pin-layout.ts
+  s_81dee8924c5423::t_4f12ed65cd388c 1-28
+apps/web/lib/api.ts
+  s_81dee8924c5423::t_17bf00c0d6da7e 2,37-38
+apps/web/lib/hotels.ts
+  s_81dee8924c5423::t_149f67acadc519 1-2
+apps/web/lib/i18n/dictionaries/en.ts
+  s_81dee8924c5423::t_dc0f9e33447b9a 33-59
+apps/web/lib/i18n/dictionaries/ru.ts
+  s_81dee8924c5423::t_7acb3d85782c66 5-8,33-34,48-74
+apps/web/lib/i18n/dictionaries/uz.ts
+  s_81dee8924c5423::t_eaf20656ef3500 44-70
+apps/web/lib/map-store.ts
+  s_81dee8924c5423::t_c13a83c84a4fde 1-33
+apps/web/lib/use-user-location.ts
+  s_81dee8924c5423::t_3a35ed89fc3c56 1-40
+apps/web/package.json
+  s_81dee8924c5423::t_08736c90a74009 10,14-15
+package-lock.json
+  s_81dee8924c5423::t_80fd16933831ef 37,41-42,1280-1365,1920,1932,2032-2037,2052,2054,2462-2470,2581,2594-2599,2696-2701,2714,2729-2740,3012-3045,3052-3060,3120-3125,3198-3209,3244-3255,3265-3270,3276,3286,3294-3302,3509-3514,3682-3710
+packages/shared/src/index.ts
+  s_81dee8924c5423::t_dce13dfe9d3bd4 37-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "6493f1ad9c45958a3943ba45ee61facdec410720",
+  "prompts": {},
+  "sessions": {
+    "s_81dee8924c5423": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2061db3a-1556-43a6-ae96-cb2e79640449",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
