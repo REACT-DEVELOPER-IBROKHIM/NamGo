@@ -105,3 +105,6 @@ export type HotelFilters = {
   stars: FilterOption<number>[];
   price: { min: number | null; max: number | null };
 };
+
+/** Languages the app and API serve. Uzbek is Latin script. */
+export type Locale = "en" | "uz" | "ru";

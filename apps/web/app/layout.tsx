@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Onest, Unbounded } from "next/font/google";
 import type { ReactNode } from "react";
+import { LocaleProvider } from "@/lib/i18n/client";
+import { getLocale, getT } from "@/lib/i18n/server";
 import "./globals.css";
 
 // Cyrillic subsets for Russian and Uzbek Cyrillic
@@ -16,10 +18,13 @@ const unbounded = Unbounded({
   variable: "--font-unbounded",
 });
 
-export const metadata: Metadata = {
-  title: { default: "NamGo", template: "%s · NamGo" },
-  description: "Plan your tour of Namangan",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: { default: "NamGo", template: "%s · NamGo" },
+    description: t.meta.description,
+  };
+}
 
 // cover lets the tab bar sit above the home indicator via env(safe-area-inset-bottom)
 export const viewport: Viewport = {
@@ -27,11 +32,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="en" className={`${onest.variable} ${unbounded.variable}`}>
+    <html lang={locale} className={`${onest.variable} ${unbounded.variable}`}>
       <body>
-        <div className="mx-auto min-h-dvh max-w-app">{children}</div>
+        <LocaleProvider locale={locale}>
+          <div className="mx-auto min-h-dvh max-w-app">{children}</div>
+        </LocaleProvider>
       </body>
     </html>
   );

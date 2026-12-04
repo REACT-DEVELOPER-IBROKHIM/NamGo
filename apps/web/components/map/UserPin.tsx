@@ -1,8 +1,11 @@
+import { useT } from "@/lib/i18n/client";
+
 /** A person waving from a round pin. Takes no space, so it never blocks a tap on a hotel */
 export function UserPin() {
+  const t = useT();
   return (
     <span className="pointer-events-none absolute block">
-      <span className="sr-only">You are here</span>
+      <span className="sr-only">{t.map.youAreHere}</span>
       <span className="absolute block size-8 -translate-1/2 rounded-full bg-festival/40 motion-safe:animate-ping" />
       <span className="map-person absolute grid size-8 -translate-1/2 place-items-center rounded-full border-2 border-card bg-festival text-on-dark shadow-md">
         <svg aria-hidden="true" width={18} height={21} viewBox="0 0 40 46" fill="currentColor">

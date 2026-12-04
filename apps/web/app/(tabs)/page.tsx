@@ -6,6 +6,7 @@ import { TrendingRow } from "@/components/home/TrendingRow";
 import { getEvents, getTrending } from "@/lib/api";
 import { today } from "@/lib/clock";
 import { eventStatus } from "@/lib/event-status";
+import { getLocale, getT } from "@/lib/i18n/server";
 
 // Prefer the featured event that hasn't ended; otherwise the most recent one
 function pickFeatured(events: CityEvent[], now: string) {
@@ -14,7 +15,12 @@ function pickFeatured(events: CityEvent[], now: string) {
 }
 
 export default async function HomePage() {
-  const [events, trending] = await Promise.all([getEvents(), getTrending()]);
+  const [events, trending, t, locale] = await Promise.all([
+    getEvents(),
+    getTrending(),
+    getT(),
+    getLocale(),
+  ]);
   const now = today();
   const hero = pickFeatured(events, now);
   const others = events.filter((e) => !e.isFeatured && eventStatus(e, now).kind !== "ended");
@@ -22,19 +28,19 @@ export default async function HomePage() {
   return (
     <>
       <HomeHeader />
-      <div className="pt-4.5">
+      <div className="pt-4">
         {hero && <FestivalHero event={hero} status={eventStatus(hero, now)} />}
       </div>
-      {trending.length > 0 && <TrendingRow items={trending} />}
+      {trending.length > 0 && <TrendingRow items={trending} title={t.home.trending} />}
       {others.length > 0 && (
         <section aria-labelledby="events-title" className="px-5 pt-7.5">
           <h2 id="events-title" className="pb-3.5 font-display text-section-title">
-            Also in the city
+            {t.home.alsoInCity}
           </h2>
           <ul className="flex flex-col gap-2.5">
             {others.map((event, i) => (
               <li key={event.slug}>
-                <EventRow event={event} index={i} />
+                <EventRow event={event} index={i} locale={locale} />
               </li>
             ))}
           </ul>

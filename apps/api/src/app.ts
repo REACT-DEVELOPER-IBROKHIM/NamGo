@@ -2,6 +2,7 @@ import type { CityEvent, Place, TrendingItem } from "@namgo/shared";
 import { Hono } from "hono";
 import type { Db } from "mongodb";
 import { hotelRoutes } from "./hotels.ts";
+import { type EventDoc, localize, type PlaceDoc, parseLocale, type TrendingDoc } from "./i18n.ts";
 
 export function createApp(db: Db) {
   const app = new Hono();
@@ -11,32 +12,36 @@ export function createApp(db: Db) {
     return c.json({ status: "ok" });
   });
 
+  // Sorted after translating, so each language gets its own alphabetical order
   app.get("/places", async (c) => {
-    const places = await db
-      .collection<Place>("places")
+    const locale = parseLocale(c.req.query("lang"));
+    const docs = await db
+      .collection<PlaceDoc>("places")
       .find({}, { projection: { _id: 0 } })
-      .sort({ name: 1 })
       .toArray();
-    return c.json(places);
+    const places = docs.map((doc) => localize<Place>(doc, locale));
+    return c.json(places.sort((a, b) => a.name.localeCompare(b.name, locale)));
   });
 
   // Date filtering happens in the web app, where the demo clock decides what "today" is
   app.get("/events", async (c) => {
-    const events = await db
-      .collection<CityEvent>("events")
+    const locale = parseLocale(c.req.query("lang"));
+    const docs = await db
+      .collection<EventDoc>("events")
       .find({}, { projection: { _id: 0 } })
       .sort({ startDate: 1, slug: 1 })
       .toArray();
-    return c.json(events);
+    return c.json(docs.map((doc) => localize<CityEvent>(doc, locale)));
   });
 
   app.get("/trending", async (c) => {
-    const items = await db
-      .collection<TrendingItem>("trending")
+    const locale = parseLocale(c.req.query("lang"));
+    const docs = await db
+      .collection<TrendingDoc>("trending")
       .find({}, { projection: { _id: 0 } })
       .sort({ rank: 1 })
       .toArray();
-    return c.json(items);
+    return c.json(docs.map((doc) => localize<TrendingItem>(doc, locale)));
   });
 
   app.route("/hotels", hotelRoutes(db));

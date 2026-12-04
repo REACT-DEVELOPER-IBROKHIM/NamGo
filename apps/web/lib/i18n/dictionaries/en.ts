@@ -1,0 +1,77 @@
+// The source of truth: other languages must match this shape, or typecheck fails
+export const en = {
+  meta: { description: "Plan your tour of Namangan" },
+  nav: { main: "Main", explore: "Explore", map: "Map", trip: "My trip", back: "Back" },
+  menu: {
+    language: "Language",
+    city: "City",
+    namangan: "Namangan",
+    current: (menu: string, value: string) => `${menu}: ${value}`,
+  },
+  home: {
+    title: "What’s on in Namangan",
+    trending: "Trending now",
+    alsoInCity: "Also in the city",
+  },
+  status: {
+    live: "Live now",
+    dayOf: (day: number, total: number) => `Day ${day} of ${total}`,
+    ended: "Ended",
+    opensIn: (days: number) => (days === 1 ? "Opens tomorrow" : `Opens in ${days} days`),
+  },
+  event: {
+    title: "Event details",
+    body: (id: string) => `Dates, venues and program highlights for “${id}”.`,
+    planVisit: "Plan my visit",
+  },
+  plan: { body: "Arrival date, days, starting point, travel mode, budget and interests." },
+  itinerary: {
+    title: "Your itinerary",
+    body: "Day-by-day plan with events, meals, sights and parking.",
+  },
+  map: {
+    title: "City map",
+    hotels: "Hotels",
+    restaurants: "Restaurants",
+    restaurantsSoon: "Restaurants coming soon",
+    satellite: "Satellite",
+    locate: "Show my location",
+    youAreHere: "You are here",
+    locationErrors: {
+      blocked: "Allow location access in your settings",
+      notFound: "Couldn’t find your location",
+    },
+  },
+  hotel: {
+    types: {
+      hotel: "Hotel",
+      hostel: "Hostel",
+      resort: "Resort",
+      bed_and_breakfast: "Bed and breakfast",
+      serviced_accommodation: "Serviced accommodation",
+      apartment_hotel: "Apartment hotel",
+    },
+    reviews: (n: number) => (n === 1 ? "1 review" : `${n} reviews`),
+    stars: (n: number) => `${n} stars`,
+    priceFrom: (price: string) => `From ${price}`,
+    perNight: "/ night",
+    directions: "Directions",
+    call: "Call",
+    close: "Close",
+  },
+  trip: { body: "Your saved plan will show up here." },
+  common: { comingSoon: "Coming soon", loading: "Loading" },
+  error: {
+    title: "Something went wrong",
+    body: "We couldn’t load this page. Check your connection and try again.",
+    retry: "Try again",
+    home: "Go home",
+  },
+  notFound: {
+    title: "This page doesn’t exist",
+    body: "The link may be old, or the event has ended.",
+    back: "Back to Explore",
+  },
+};
+
+export type Dictionary = typeof en;

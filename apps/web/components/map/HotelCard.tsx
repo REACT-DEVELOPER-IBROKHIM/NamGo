@@ -1,14 +1,16 @@
 import type { Hotel } from "@namgo/shared";
 import { CloseIcon, PhoneIcon, RouteIcon, StarIcon } from "@/components/icons";
-import { formatPrice, hotelTypeName } from "@/lib/hotels";
+import { formatPrice } from "@/lib/hotels";
+import { useT } from "@/lib/i18n/client";
 import { HotelPhoto } from "./HotelPhoto";
 
 export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => void }) {
+  const t = useT();
   const { name, type, stars, city, rating, price, images, amenities, contacts, location } = hotel;
   const [lng, lat] = location.coordinates;
-  const facts = [hotelTypeName(type), city];
-  if (stars !== null) facts.unshift(`${stars} stars`);
-  if (rating.total_reviews > 0) facts.unshift(`${rating.total_reviews} reviews`);
+  const facts = [t.hotel.types[type], city];
+  if (stars !== null) facts.unshift(t.hotel.stars(stars));
+  if (rating.total_reviews > 0) facts.unshift(t.hotel.reviews(rating.total_reviews));
 
   return (
     <section
@@ -21,7 +23,7 @@ export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => voi
             <li key={image.url} className="w-[85%] flex-none snap-start only:w-full">
               <HotelPhoto
                 image={image}
-                alt={`${name}, ${i + 1} of ${images.length}`}
+                alt={`${name}, ${i + 1}/${images.length}`}
                 className="h-30 w-full rounded-20"
               />
             </li>
@@ -30,7 +32,7 @@ export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => voi
       )}
       <button
         type="button"
-        aria-label="Close"
+        aria-label={t.hotel.close}
         onClick={onClose}
         className="absolute top-5 right-5 grid size-11 cursor-pointer place-items-center rounded-full bg-card"
       >
@@ -51,8 +53,8 @@ export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => voi
         {price.min !== null && (
           <>
             <p className="mt-2 text-label">
-              From {formatPrice(price.min)}
-              <span className="text-meta text-ink-muted"> / night</span>
+              {t.hotel.priceFrom(formatPrice(price.min))}
+              <span className="text-meta text-ink-muted"> {t.hotel.perNight}</span>
             </p>
             {price.note && <p className="text-meta text-ink-muted">{price.note}</p>}
           </>
@@ -76,7 +78,7 @@ export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => voi
           className="flex h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-coral text-button-md text-ink"
         >
           <RouteIcon />
-          Directions
+          {t.hotel.directions}
         </a>
         {contacts.phone && (
           <a
@@ -84,7 +86,7 @@ export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => voi
             className="flex h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-sand text-button-md"
           >
             <PhoneIcon />
-            Call
+            {t.hotel.call}
           </a>
         )}
       </div>

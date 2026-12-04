@@ -1,10 +1,12 @@
 import { MapSkeleton } from "@/components/map/MapSkeleton";
+import { getT } from "@/lib/i18n/server";
 
-export default function MapLoading() {
+export default async function MapLoading() {
+  const t = await getT();
   return (
     <div
       role="status"
-      aria-label="Loading map"
+      aria-label={t.common.loading}
       className="fixed inset-0 mx-auto max-w-app overflow-hidden"
     >
       <MapSkeleton hasPins />

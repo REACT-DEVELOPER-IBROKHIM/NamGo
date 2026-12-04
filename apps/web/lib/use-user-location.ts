@@ -6,7 +6,7 @@ export function useUserLocation() {
   const isOn = useMapStore((state) => state.location !== "off");
   const setLocation = useMapStore((state) => state.setLocation);
   const [position, setPosition] = useState<[number, number] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"blocked" | "notFound" | null>(null);
 
   useEffect(() => {
     if (!isOn) return;
@@ -22,9 +22,7 @@ export function useUserLocation() {
         // A weak signal is fine once there is a position to show
         if (isFound && !isBlocked) return;
         setPosition(null);
-        setError(
-          isBlocked ? "Allow location access in your settings" : "Couldn't find your location",
-        );
+        setError(isBlocked ? "blocked" : "notFound");
         setLocation("off");
       },
       { enableHighAccuracy: true, timeout: 15_000 },

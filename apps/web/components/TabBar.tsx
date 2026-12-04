@@ -4,15 +4,21 @@ import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ComponentType, type CSSProperties, type SVGProps, useState } from "react";
+import { useT } from "@/lib/i18n/client";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { ExploreIcon, MapIcon, TripIcon } from "./icons";
 import { TabFlower } from "./TabFlower";
 
-type Tab = { href: Route; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> };
+type Tab = {
+  href: Route;
+  label: keyof Dictionary["nav"];
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+};
 
 const TABS: Tab[] = [
-  { href: "/", label: "Explore", Icon: ExploreIcon },
-  { href: "/map", label: "Map", Icon: MapIcon },
-  { href: "/trip", label: "My trip", Icon: TripIcon },
+  { href: "/", label: "explore", Icon: ExploreIcon },
+  { href: "/map", label: "map", Icon: MapIcon },
+  { href: "/trip", label: "trip", Icon: TripIcon },
 ];
 
 const isActive = (pathname: string, href: string) =>
@@ -20,6 +26,7 @@ const isActive = (pathname: string, href: string) =>
 
 export function TabBar() {
   const pathname = usePathname();
+  const t = useT();
   const active = TABS.findIndex(({ href }) => isActive(pathname, href));
   // previous stays null until the first switch, so nothing animates on page load
   const [tabs, setTabs] = useState<{ active: number; previous: number | null }>({
@@ -31,7 +38,7 @@ export function TabBar() {
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t.nav.main}
       className="on-dark fixed inset-x-0 bottom-[max(20px,env(safe-area-inset-bottom))] mx-auto max-w-app px-4"
     >
       {/* isolate keeps the pill above the bar but under the icons */}
@@ -57,7 +64,7 @@ export function TabBar() {
                   className={`tab-label grid ${current ? "grid-cols-[1fr]" : "grid-cols-[0fr] opacity-0"}`}
                 >
                   <span className="overflow-hidden whitespace-nowrap">
-                    <span className="pl-2">{label}</span>
+                    <span className="pl-2">{t.nav[label]}</span>
                   </span>
                 </span>
               </Link>

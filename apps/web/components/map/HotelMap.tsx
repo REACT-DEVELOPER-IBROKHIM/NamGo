@@ -4,6 +4,7 @@ import type { Hotel } from "@namgo/shared";
 import dynamic from "next/dynamic";
 import { type ComponentType, type SVGProps, useCallback, useMemo } from "react";
 import { BedIcon, LocateIcon, RestaurantIcon } from "@/components/icons";
+import { useT } from "@/lib/i18n/client";
 import { type MapCategory, useMapStore } from "@/lib/map-store";
 import { useUserLocation } from "@/lib/use-user-location";
 import { HotelCard } from "./HotelCard";
@@ -16,11 +17,11 @@ const CityMap = dynamic(() => import("./CityMap").then((mod) => mod.CityMap), {
   loading: () => <MapSkeleton hasPins />,
 });
 
-type Category = { id: MapCategory; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> };
+type Category = { id: MapCategory; Icon: ComponentType<SVGProps<SVGSVGElement>> };
 
 const CATEGORIES: Category[] = [
-  { id: "hotels", label: "Hotels", Icon: BedIcon },
-  { id: "restaurants", label: "Restaurants", Icon: RestaurantIcon },
+  { id: "hotels", Icon: BedIcon },
+  { id: "restaurants", Icon: RestaurantIcon },
 ];
 
 export function HotelMap({ hotels }: { hotels: Hotel[] }) {
@@ -34,6 +35,7 @@ export function HotelMap({ hotels }: { hotels: Hotel[] }) {
     location,
     setLocation,
   } = useMapStore();
+  const t = useT();
   const user = useUserLocation();
   const onUserFound = useCallback(() => setLocation("on"), [setLocation]);
   const selected = hotels.find((hotel) => hotel.slug === selectedId);
@@ -44,6 +46,9 @@ export function HotelMap({ hotels }: { hotels: Hotel[] }) {
         : [],
     [category, hotels],
   );
+  const message = user.error
+    ? t.map.locationErrors[user.error]
+    : category === "restaurants" && t.map.restaurantsSoon;
 
   return (
     // isolate keeps the pins' z-index below the tab bar
@@ -61,13 +66,13 @@ export function HotelMap({ hotels }: { hotels: Hotel[] }) {
           return hotel && <HotelPin hotel={hotel} detail={detail} isSelected={id === selectedId} />;
         }}
       />
-      <h1 className="sr-only">Map</h1>
+      <h1 className="sr-only">{t.map.title}</h1>
       <div className="absolute top-4 left-4 flex gap-2">
-        {CATEGORIES.map(({ id, label, Icon }) => (
+        {CATEGORIES.map(({ id, Icon }) => (
           <button
             key={id}
             type="button"
-            aria-label={label}
+            aria-label={t.map[id]}
             aria-pressed={id === category}
             onClick={() => setCategory(id)}
             className={`grid size-11 cursor-pointer place-items-center rounded-full border-2 border-card shadow-md ${
@@ -86,11 +91,11 @@ export function HotelMap({ hotels }: { hotels: Hotel[] }) {
           isSatellite ? "bg-festival text-on-dark" : "bg-card"
         }`}
       >
-        Satellite
+        {t.map.satellite}
       </button>
       <button
         type="button"
-        aria-label="Show my location"
+        aria-label={t.map.locate}
         aria-busy={location === "finding"}
         onClick={() => {
           // The details panel would cover the user's position
@@ -102,9 +107,9 @@ export function HotelMap({ hotels }: { hotels: Hotel[] }) {
         <LocateIcon className={location === "finding" ? "motion-safe:animate-pulse" : undefined} />
       </button>
       <output className="pointer-events-none absolute inset-x-4 top-1/2 text-center">
-        {(user.error || category === "restaurants") && (
+        {message && (
           <span className="inline-block rounded-pill bg-card px-4 py-2.5 text-button-md shadow-md">
-            {user.error ?? "Restaurants coming soon"}
+            {message}
           </span>
         )}
       </output>
