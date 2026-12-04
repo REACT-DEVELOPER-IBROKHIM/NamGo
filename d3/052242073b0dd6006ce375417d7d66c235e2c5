@@ -1,0 +1,21 @@
+docs/design/namgo-app-design.html
+  s_0c2ca0e7f7fc1e::t_fee19fd6dd2f92 1-235
+Context.md
+  s_0c2ca0e7f7fc1e::t_0045d955a1f701 1-359
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "d3052242073b0dd6006ce375417d7d66c235e2c5",
+  "prompts": {},
+  "sessions": {
+    "s_0c2ca0e7f7fc1e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "587fdab4-b07d-4867-9f01-3e26afe69d92",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
