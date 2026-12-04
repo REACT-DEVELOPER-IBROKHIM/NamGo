@@ -14,3 +14,106 @@
     @apply outline-sun;
   }
 }
+
+/*
+ * Tab bar. The pill follows the links with anchor positioning, so it needs no measuring.
+ * Each edge holds a tab index (0 to 2) that animates between tabs. The easing must not
+ * overshoot: an index outside that range breaks the formula.
+ */
+@property --pill-left {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --pill-right {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.tab-pill {
+  left: calc(
+    max(0, 1 - var(--pill-left)) *
+    anchor(--tab-0 left) +
+    max(0, min(var(--pill-left), 2 - var(--pill-left))) *
+    anchor(--tab-1 left) +
+    max(0, var(--pill-left) - 1) *
+    anchor(--tab-2 left)
+  );
+  right: calc(
+    max(0, 1 - var(--pill-right)) *
+    anchor(--tab-0 right) +
+    max(0, min(var(--pill-right), 2 - var(--pill-right))) *
+    anchor(--tab-1 right) +
+    max(0, var(--pill-right) - 1) *
+    anchor(--tab-2 right)
+  );
+}
+@supports not (left: anchor(--tab-0 left)) {
+  .tab-pill {
+    display: none;
+  }
+  .tab[aria-current] {
+    background: var(--color-sand);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab,
+  .tab-icon,
+  .tab-label,
+  .tab-pill {
+    transition-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+    transition-duration: 0.3s;
+  }
+  .tab {
+    transition-property: padding, color;
+  }
+  .tab-icon {
+    transition-property: width, height;
+  }
+  /* Fades in once there is room, so the text never shows cropped */
+  .tab-label {
+    transition-property: grid-template-columns, opacity;
+    transition-duration: 0.3s, 0.1s;
+  }
+  [aria-current] > .tab-label {
+    transition-duration: 0.3s, 0.2s;
+    transition-delay: 0s, 0.15s;
+  }
+  /* The front edge arrives first, so the pill stretches like a drop */
+  .tab-pill {
+    transition-property: --pill-left, --pill-right;
+    transition-duration: 0.5s, 0.3s;
+  }
+  .tab-pill[data-direction="left"] {
+    transition-duration: 0.3s, 0.5s;
+  }
+  /* The flower opens, then folds away as the icon grows out of it */
+  .tab-flower {
+    animation: tab-bloom 0.8s ease-in-out both;
+  }
+  .tab-flower + svg {
+    animation: tab-emerge 0.5s 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+}
+.tab-flower {
+  transform: scale(0);
+}
+@keyframes tab-bloom {
+  0% {
+    transform: scale(0) rotate(-120deg);
+  }
+  45% {
+    transform: scale(1.25) rotate(0);
+  }
+  60% {
+    transform: scale(1.2) rotate(12deg);
+  }
+  100% {
+    transform: scale(0) rotate(110deg);
+  }
+}
+@keyframes tab-emerge {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}

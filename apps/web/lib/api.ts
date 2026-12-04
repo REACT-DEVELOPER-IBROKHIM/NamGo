@@ -1,6 +1,7 @@
 import "server-only";
 import type { CityEvent, TrendingItem } from "@namgo/shared";
 import { connection } from "next/server";
+import { getLocale } from "./i18n/server";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -28,5 +29,8 @@ async function apiGet<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export const getEvents = () => apiGet<CityEvent[]>("/events");
-export const getTrending = () => apiGet<TrendingItem[]>("/trending");
+// Content in the reader's language; the API falls back to English field by field
+const localized = async (path: string) => `${path}?lang=${await getLocale()}`;
+
+export const getEvents = async () => apiGet<CityEvent[]>(await localized("/events"));
+export const getTrending = async () => apiGet<TrendingItem[]>(await localized("/trending"));

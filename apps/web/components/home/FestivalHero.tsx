@@ -5,30 +5,30 @@ import { ArrowIcon } from "@/components/icons";
 import { eventPoster } from "@/lib/event-posters";
 import type { EventStatus } from "@/lib/event-status";
 import { formatDateRange } from "@/lib/format";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { getLocale, getT } from "@/lib/i18n/server";
 
-function StatusLine({ status }: { status: EventStatus }) {
+// Labels are sentence case in the dictionaries; CSS uppercases them per the page language
+function StatusLine({ status, t }: { status: EventStatus; t: Dictionary["status"] }) {
   if (status.kind === "live") {
     return (
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-pill bg-coral px-2.5 py-1.5 text-badge text-ink">
+        <span className="inline-flex items-center gap-1.5 rounded-pill bg-coral px-2.5 py-1.5 text-badge uppercase text-ink">
           <span className="size-1.75 rounded-full bg-ink" />
-          LIVE NOW
+          {t.live}
         </span>
         <span className="text-meta font-semibold text-on-festival-muted">
-          Day {status.day} of {status.totalDays}
+          {t.dayOf(status.day, status.totalDays)}
         </span>
       </div>
     );
   }
-  const label =
-    status.kind === "ended"
-      ? "ENDED"
-      : status.daysUntil === 1
-        ? "OPENS TOMORROW"
-        : `OPENS IN ${status.daysUntil} DAYS`;
+  const label = status.kind === "ended" ? t.ended : t.opensIn(status.daysUntil);
   const tone = status.kind === "ended" ? "bg-festival-raised text-on-dark" : "bg-sun text-ink";
   return (
-    <span className={`self-start rounded-pill px-2.5 py-1.5 text-badge ${tone}`}>{label}</span>
+    <span className={`self-start rounded-pill px-2.5 py-1.5 text-badge uppercase ${tone}`}>
+      {label}
+    </span>
   );
 }
 
@@ -50,7 +50,8 @@ function Shapes({ edition }: { edition?: number }) {
   );
 }
 
-export function FestivalHero({ event, status }: { event: CityEvent; status: EventStatus }) {
+export async function FestivalHero({ event, status }: { event: CityEvent; status: EventStatus }) {
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
   const poster = eventPoster(event.slug);
   return (
     // isolate + -z-10 keeps the decoration under the text without positioning the text,
@@ -77,14 +78,14 @@ export function FestivalHero({ event, status }: { event: CityEvent; status: Even
         )}
       </div>
 
-      <StatusLine status={status} />
+      <StatusLine status={status} t={t.status} />
       <h2 className="font-display text-hero-title">
         <Link href={`/events/${event.slug}`} className="after:absolute after:inset-0">
           {event.title}
         </Link>
       </h2>
       <p className="text-body-lg text-on-festival-muted">
-        {formatDateRange(event.startDate, event.endDate)} · {event.venueName}
+        {formatDateRange(event.startDate, event.endDate, locale)} · {event.venueName}
       </p>
       {/* Own link raised above the card-wide one (links can't nest); hidden once there's nothing to plan */}
       {status.kind !== "ended" && (
@@ -92,7 +93,7 @@ export function FestivalHero({ event, status }: { event: CityEvent; status: Even
           href={`/events/${event.slug}/plan`}
           className="group relative z-10 mt-1 flex h-14 items-center justify-between rounded-pill bg-card pr-2 pl-5.5 text-ink transition-transform duration-150 ease-out motion-safe:active:scale-[0.98]"
         >
-          <span className="text-card-title">Plan my visit</span>
+          <span className="text-card-title">{t.event.planVisit}</span>
           <span className="flex size-10.5 items-center justify-center rounded-pill bg-ink text-on-dark transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-1">
             <ArrowIcon />
           </span>

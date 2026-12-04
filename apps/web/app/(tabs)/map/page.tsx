@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
 import { ScreenStub } from "@/components/ScreenStub";
+import { getT, titleFrom } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Map" };
+export const generateMetadata = titleFrom((t) => t.nav.map);
 
-export default function MapPage() {
-  return (
-    <ScreenStub title="City map">
-      Festival venues, landmarks, food, stays and parking on one map.
-    </ScreenStub>
-  );
+export default async function MapPage() {
+  const t = await getT();
+  return <ScreenStub title={t.map.title}>{t.map.body}</ScreenStub>;
 }
