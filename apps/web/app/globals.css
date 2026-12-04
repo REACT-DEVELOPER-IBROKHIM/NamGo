@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@layer base {
+  body {
+    @apply bg-sand font-sans text-ink antialiased;
+  }
+
+  /* coral-text reads on light grounds; .on-dark marks festival and ink surfaces where it would not */
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-coral-text;
+  }
+  .on-dark :focus-visible {
+    @apply outline-sun;
+  }
+}
