@@ -3,7 +3,9 @@ import type { CityEvent, Locale, Place, TrendingItem } from "@namgo/shared";
 // English lives in the document's own fields; other languages override them field by field
 type TranslatedLocale = Exclude<Locale, "en">;
 type Translations<T> = Partial<Record<TranslatedLocale, Partial<T>>>;
-type Translatable<T, K extends keyof T> = T & { translations?: Translations<Pick<T, K>> };
+export type Translatable<T, K extends keyof T> = T & {
+  translations?: Translations<Pick<T, K>>;
+};
 
 export type EventDoc = Translatable<CityEvent, "title" | "venueName" | "description">;
 export type TrendingDoc = Translatable<TrendingItem, "dish" | "placeName" | "label">;

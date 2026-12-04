@@ -59,6 +59,7 @@ jobs:
         env:
           BUCKET: namgo-deploy-${{ steps.aws.outputs.aws-account-id }}
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          AI_PROVIDER_KEY: ${{ secrets.AI_PROVIDER_KEY }}
         run: |
           aws cloudformation package \
             --template-file apps/api/template.yaml \
@@ -68,7 +69,7 @@ jobs:
             --template-file packaged.yaml \
             --stack-name namgo-api \
             --capabilities CAPABILITY_AUTO_EXPAND \
-            --parameter-overrides "MongoUri=$MONGODB_URI" \
+            --parameter-overrides "MongoUri=$MONGODB_URI" "AiProviderKey=$AI_PROVIDER_KEY" \
             --no-fail-on-empty-changeset
       - name: Check the live API
         run: |

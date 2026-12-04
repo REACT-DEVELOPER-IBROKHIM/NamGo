@@ -134,3 +134,9 @@ export type AssistantReply = {
   /** Follow-up questions shown as tappable chips */
   suggestions?: string[];
 };
+
+/** One earlier chat turn, sent with a new message so the guide remembers the conversation */
+export type GuideTurn = { role: "user" | "guide"; text: string };
+
+/** Body of POST /assistant. history is oldest first and leaves out the new message */
+export type AssistantRequest = { message: string; history?: GuideTurn[] };

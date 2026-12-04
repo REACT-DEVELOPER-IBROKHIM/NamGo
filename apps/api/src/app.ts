@@ -1,10 +1,13 @@
 import type { CityEvent, Place, TrendingItem } from "@namgo/shared";
 import { Hono } from "hono";
 import type { Db } from "mongodb";
+import { assistantRoutes } from "./assistant.ts";
+import { type AskGuide, claudeGuide } from "./guide.ts";
 import { hotelRoutes } from "./hotels.ts";
 import { type EventDoc, localize, type PlaceDoc, parseLocale, type TrendingDoc } from "./i18n.ts";
 
-export function createApp(db: Db) {
+// The guide is injectable so tests never call the paid model
+export function createApp(db: Db, askGuide: AskGuide = claudeGuide(db)) {
   const app = new Hono();
 
   app.get("/health", async (c) => {
@@ -45,6 +48,7 @@ export function createApp(db: Db) {
   });
 
   app.route("/hotels", hotelRoutes(db));
+  app.route("/assistant", assistantRoutes(askGuide));
 
   return app;
 }

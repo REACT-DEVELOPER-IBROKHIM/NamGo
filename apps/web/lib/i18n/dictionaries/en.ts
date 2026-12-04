@@ -100,74 +100,11 @@ export const en = {
     som: "so’m",
     demo: "Demo estimate",
     call: (phone: string) => `Call ${phone}`,
+    photoSoon:
+      "Photo price checks are coming soon. For now, tell me what the item is and I’ll show the usual price.",
+    unavailable:
+      "I can’t answer right now. Please try again in a moment. In an emergency, call 112.",
     offline: "I couldn’t reach the server. Check your connection and try again.",
-    replies: {
-      greeting:
-        "Hi! Ask me what a taxi or a product should cost, or tell me if something went wrong.",
-      help: "I can tell you the fair local price of a taxi ride or a product, and who to contact if you were cheated or need help.",
-      unknown:
-        "I can’t answer that yet. I’m best with taxi fares, market prices, and reporting a problem.",
-      fare: "Here’s what locals usually pay. Agree on the price before you get in.",
-      fareWhere: "Where are you going? Pick a route, or name a city.",
-      product: "Here’s the usual price at Namangan markets.",
-      productWhich: "Which product? Name it and I’ll show the usual price.",
-      photo:
-        "Photo price checks are coming soon. For now, tell me what the item is and I’ll show the usual price.",
-      report:
-        "I’m sorry that happened. If you were cheated or robbed, call the police. Note the car number or the stall, and keep any receipt.",
-      emergency: "If anyone is in danger, call now. 112 works from any phone.",
-    },
-    suggestions: {
-      taxiTashkent: "Taxi from Tashkent",
-      taxiAirport: "Taxi from the airport",
-      taxiCity: "Taxi in the city",
-      plov: "How much is plov?",
-      melon: "Price of a melon",
-      flowers: "Price of flowers",
-      report: "Report a problem",
-      emergency: "Emergency numbers",
-    },
-    fares: {
-      tashkent: "Tashkent → Namangan, shared taxi",
-      fergana: "Fergana → Namangan, shared taxi",
-      andijan: "Andijan → Namangan, shared taxi",
-      kokand: "Kokand → Namangan, shared taxi",
-      airport: "Airport → city center",
-      city: "Ride within Namangan",
-    },
-    products: {
-      plov: "Plov",
-      somsa: "Somsa",
-      bread: "Non (flatbread)",
-      melon: "Melon",
-      apples: "Apples",
-      driedFruit: "Dried fruit",
-      flowers: "Bouquet of flowers",
-      doppi: "Doppi (skullcap)",
-    },
-    units: {
-      seat: "per seat",
-      ride: "per ride",
-      portion: "per portion",
-      piece: "each",
-      kg: "per kg",
-      bouquet: "per bouquet",
-    },
-    fareTips: [
-      "Agree on the price before the ride starts.",
-      "A shared taxi charges per seat; buying all four seats gets you a private car.",
-    ],
-    productTips: ["Bargaining at the bazaar is normal: start lower and smile."],
-    contacts: {
-      title: "Who to contact",
-      emergency: "Emergency",
-      emergencyNote: "Any emergency, free from any phone",
-      police: "Police",
-      policeNote: "Theft, threats, violence",
-      policeReportNote: "Fraud, theft, a driver or seller who threatens you",
-      ambulance: "Ambulance",
-      fire: "Fire service",
-    },
   },
   common: { comingSoon: "Coming soon", loading: "Loading" },
   error: {
