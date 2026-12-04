@@ -27,26 +27,34 @@ export default async function HomePage() {
   const others = events.filter((e) => !e.isFeatured && eventStatus(e, now).kind !== "ended");
 
   return (
-    <PullToRefresh>
-      <HomeHeader />
-      <div className="pt-4">
-        {hero && <FestivalHero event={hero} status={eventStatus(hero, now)} />}
-      </div>
-      {trending.length > 0 && <TrendingRow items={trending} title={t.home.trending} />}
-      {others.length > 0 && (
-        <section aria-labelledby="events-title" className="px-5 pt-7.5">
-          <h2 id="events-title" className="pb-3.5 font-display text-section-title">
-            {t.home.alsoInCity}
-          </h2>
-          <ul className="flex flex-col gap-2.5">
-            {others.map((event, i) => (
-              <li key={event.slug}>
-                <EventRow event={event} index={i} locale={locale} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </PullToRefresh>
+    <>
+      {/* Solid strip under the status bar: iOS Safari tints from it instead of blurring the page there.
+          Outside PullToRefresh, whose transform would pin a fixed child to itself */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-x-0 top-0 z-10 h-[env(safe-area-inset-top)] bg-sand"
+      />
+      <PullToRefresh>
+        <HomeHeader />
+        <div className="pt-4">
+          {hero && <FestivalHero event={hero} status={eventStatus(hero, now)} />}
+        </div>
+        {trending.length > 0 && <TrendingRow items={trending} title={t.home.trending} />}
+        {others.length > 0 && (
+          <section aria-labelledby="events-title" className="px-5 pt-7.5">
+            <h2 id="events-title" className="pb-3.5 font-display text-section-title">
+              {t.home.alsoInCity}
+            </h2>
+            <ul className="flex flex-col gap-2.5">
+              {others.map((event, i) => (
+                <li key={event.slug}>
+                  <EventRow event={event} index={i} locale={locale} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </PullToRefresh>
+    </>
   );
 }

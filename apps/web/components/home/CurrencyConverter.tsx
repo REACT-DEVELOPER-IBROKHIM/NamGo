@@ -52,6 +52,19 @@ export function CurrencyConverter({ rates }: { rates: ExchangeRates }) {
     dialog.current?.showModal();
   };
 
+  // Animated by hand: Safari can't transition a dialog out of the top layer, so it'd vanish on close()
+  const close = () => {
+    const el = dialog.current;
+    if (!el?.open || el.dataset.closing !== undefined) return;
+    const done = () => {
+      el.close();
+      delete el.dataset.closing;
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+    el.dataset.closing = "";
+    el.addEventListener("transitionend", (e) => e.target === el && done(), { once: true });
+  };
+
   const pickCurrency = (next: string) => {
     setCode(next);
     localStorage.setItem(STORAGE_KEY, next);
@@ -80,8 +93,12 @@ export function CurrencyConverter({ rates }: { rates: ExchangeRates }) {
       <dialog
         ref={dialog}
         aria-labelledby="currency-title"
-        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-        className="inset-x-0 bottom-0 m-0 mx-auto mt-auto max-h-[92dvh] w-full max-w-app translate-y-full overflow-y-auto overscroll-contain rounded-t-32 bg-sand text-ink transition-[translate,overlay,display] transition-discrete duration-300 ease-[cubic-bezier(0.3,0.7,0.3,1)] backdrop:bg-ink/0 backdrop:transition-[background-color,overlay,display] backdrop:transition-discrete backdrop:duration-300 open:translate-y-0 open:backdrop:bg-ink/40 starting:open:translate-y-full starting:open:backdrop:bg-ink/0 motion-reduce:transition-none"
+        onClick={(e) => e.target === e.currentTarget && close()}
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
+        className="inset-x-0 bottom-0 m-0 mx-auto mt-auto max-h-[92dvh] w-full max-w-app translate-y-full overflow-y-auto overscroll-contain rounded-t-32 bg-sand text-ink transition-[translate] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] backdrop:bg-ink/0 backdrop:transition-[background-color] backdrop:duration-400 open:not-data-closing:translate-y-0 open:not-data-closing:backdrop:bg-ink/40 starting:open:translate-y-full starting:open:backdrop:bg-ink/0 data-closing:duration-250 data-closing:ease-[cubic-bezier(0.4,0,1,1)] data-closing:backdrop:duration-250 motion-reduce:transition-none"
       >
         <div className="px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
           <div aria-hidden="true" className="mx-auto h-1.25 w-10 rounded-pill bg-rail" />
@@ -89,15 +106,14 @@ export function CurrencyConverter({ rates }: { rates: ExchangeRates }) {
             <h2 id="currency-title" className="font-display text-form-title">
               {t.currency.title}
             </h2>
-            <form method="dialog">
-              <button
-                type="submit"
-                aria-label={t.currency.close}
-                className="flex size-10 items-center justify-center rounded-pill bg-card transition-transform duration-150 ease-out motion-safe:active:scale-95"
-              >
-                <CloseIcon />
-              </button>
-            </form>
+            <button
+              type="button"
+              onClick={close}
+              aria-label={t.currency.close}
+              className="flex size-10 items-center justify-center rounded-pill bg-card transition-transform duration-150 ease-out motion-safe:active:scale-95"
+            >
+              <CloseIcon />
+            </button>
           </header>
 
           <CurrencyChips
