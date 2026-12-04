@@ -11,7 +11,15 @@ npm install
 npm run dev
 ```
 
-In a second terminal, run `npm run seed` once to add sample places, then open http://localhost:4001.
+In a second terminal, run `npm run seed` once to add sample places, events and trending dishes, then open http://localhost:4001.
+
+The 2026 Flower Festival is over, so to see it as live, set a demo date in `apps/web/.env.local`:
+
+```sh
+DEMO_TODAY=2026-06-04
+```
+
+The app then treats that date as today. Leave it unset to use the real date. Set it in Vercel too for the demo deployment.
 
 | Command             | What it does                     |
 | ------------------- | -------------------------------- |
