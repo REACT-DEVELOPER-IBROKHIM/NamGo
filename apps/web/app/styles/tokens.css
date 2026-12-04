@@ -36,6 +36,9 @@
   --color-sun: #ffc93c;
   --color-sun-soft: #fff2cc;
 
+  /* Mobile-first: the app is a phone-width column, centered on wider screens (max-w-app) */
+  --container-app: 480px;
+
   /* Radii grow with the card's size */
   --radius-16: 16px;
   --radius-18: 18px;
