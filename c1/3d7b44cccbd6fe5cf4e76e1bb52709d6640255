@@ -1,0 +1,83 @@
+apps/api/src/i18n.ts
+  s_c3a2d68da1de12::t_ca958a25aa4600 1-22
+apps/api/src/seed.ts
+  s_c3a2d68da1de12::t_afe41a5dd60ea8 2,4,9-18,24-33,39-48,53,66-79,91-102,114-125,137-149,161-172,176,184-187,196-203,212-215,219,222-228,231
+apps/api/test/app.test.ts
+  s_c3a2d68da1de12::t_efabc365bf1aa2 33-127
+apps/web/app/(screens)/events/[id]/page.tsx
+  s_c3a2d68da1de12::t_4dc36c865a091e 4,7,14-15,20
+apps/web/app/(screens)/events/[id]/plan/page.tsx
+  s_c3a2d68da1de12::t_537a035e91de7f 3,5,9,16
+apps/web/app/(screens)/itinerary/[id]/page.tsx
+  s_c3a2d68da1de12::t_95ed4b93f21970 3,5,7-8,14
+apps/web/app/(tabs)/map/page.tsx
+  s_c3a2d68da1de12::t_7fb81c4d20b1aa 2,4,6-8
+apps/web/app/(tabs)/page.tsx
+  s_c3a2d68da1de12::t_ca7a5eaae63dbc 9,18-23,34,38,43
+apps/web/app/(tabs)/trip/page.tsx
+  s_c3a2d68da1de12::t_70856adfa089e9 2,4,6-8
+apps/web/app/layout.tsx
+  s_c3a2d68da1de12::t_066ab086a07c57 4-5,21-27,35-36,38,40-42
+apps/web/app/not-found.tsx
+  s_c3a2d68da1de12::t_86299918461eea 2,5-6,10-11,16
+apps/web/components/BackLink.tsx
+  s_c3a2d68da1de12::t_e1d4aca2e2209c 3,7-8,12
+apps/web/components/ErrorState.tsx
+  s_c3a2d68da1de12::t_40158ab5eb033a 5,9,16-17,24,30
+apps/web/components/PageSkeleton.tsx
+  s_c3a2d68da1de12::t_1c346075c9f27f 1-2,4-5,7
+apps/web/components/ScreenStub.tsx
+  s_c3a2d68da1de12::t_7a5be96bf57197 2,5-6,9
+apps/web/components/TabBar.tsx
+  s_c3a2d68da1de12::t_ba1366f1353dd2 7-8,11-15,18-20,28,32,51
+apps/web/components/home/EventRow.tsx
+  s_c3a2d68da1de12::t_693603b60ca00a 5,8-10,26
+apps/web/components/home/FestivalHero.tsx
+  s_c3a2d68da1de12::t_312f6eacedc002 6-7,9-10,14,16,19,24,27-29,33-34,52,59,67
+apps/web/components/home/TrendingRow.tsx
+  s_c3a2d68da1de12::t_816816b79f6ee2 8,12
+apps/web/lib/api.ts
+  s_c3a2d68da1de12::t_c0d487fcf92feb 4,32-36
+apps/web/lib/format.ts
+  s_c3a2d68da1de12::t_4921877f20cd42 1-2,4-9,11-13
+apps/web/lib/i18n/actions.ts
+  s_c3a2d68da1de12::t_47d6a6b0341509 1-12
+apps/web/lib/i18n/client.tsx
+  s_c3a2d68da1de12::t_34bd75ffe9cf4f 1-15
+apps/web/lib/i18n/config.ts
+  s_c3a2d68da1de12::t_d9326fc762d052 1-33
+apps/web/lib/i18n/dictionaries/index.ts
+  s_c3a2d68da1de12::t_7d94c0e38db4ed 1-8
+apps/web/lib/i18n/server.ts
+  s_c3a2d68da1de12::t_408b06e8642cb1 1-20
+packages/shared/src/index.ts
+  s_c3a2d68da1de12::t_33e2cafd2da7d7 36-38
+apps/api/src/app.ts
+  s_c3a2d68da1de12::t_4c5fa386f7b455 4,14,16-18,21-22,27-29,33,37-39,43
+apps/web/components/home/HeaderMenu.tsx
+  s_c3a2d68da1de12::t_f6b674da28bd70 4-11,15-25,47-62
+apps/web/components/home/HomeHeader.tsx
+  s_c3a2d68da1de12::t_fb4a6097c5e137 2-4,8-10,21,23-29,31,34,36-37,41
+apps/web/lib/i18n/dictionaries/en.ts
+  s_c3a2d68da1de12::t_6f570660fead2c 1-51
+apps/web/lib/i18n/dictionaries/ru.ts
+  s_c3a2d68da1de12::t_2b8a39b69d7795 1-61
+apps/web/lib/i18n/dictionaries/uz.ts
+  s_c3a2d68da1de12::t_2540def8e4606f 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "c13d7b44cccbd6fe5cf4e76e1bb52709d6640255",
+  "prompts": {},
+  "sessions": {
+    "s_c3a2d68da1de12": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4da30658-cfae-4f4f-8847-b6a663fc5a56",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
