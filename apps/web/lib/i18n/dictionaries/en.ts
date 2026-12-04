@@ -4,14 +4,13 @@ export const en = {
   nav: { main: "Main", explore: "Explore", map: "Map", trip: "My trip", back: "Back" },
   menu: {
     language: "Language",
-    city: "City",
-    namangan: "Namangan",
     current: (menu: string, value: string) => `${menu}: ${value}`,
   },
   home: {
     title: "What’s on in Namangan",
     trending: "Trending now",
     alsoInCity: "Also in the city",
+    refreshing: "Refreshing…",
   },
   status: {
     live: "Live now",

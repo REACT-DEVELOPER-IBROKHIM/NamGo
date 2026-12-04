@@ -12,14 +12,13 @@ export const uz: Dictionary = {
   },
   menu: {
     language: "Til",
-    city: "Shahar",
-    namangan: "Namangan",
     current: (menu, value) => `${menu}: ${value}`,
   },
   home: {
     title: "Namanganda nimalar boʻlyapti",
     trending: "Hozir mashhur",
     alsoInCity: "Shaharda yana",
+    refreshing: "Yangilanmoqda…",
   },
   status: {
     live: "Hozir boʻlyapti",
