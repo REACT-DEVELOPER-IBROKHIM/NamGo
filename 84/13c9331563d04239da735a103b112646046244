@@ -1,0 +1,63 @@
+.github/workflows/ci.yml
+  s_3fe925a2db8a44::t_e47aef844c95ae 62,72
+Context.md
+  s_3fe925a2db8a44::t_86261aac8cbd8d 166-167
+apps/api/package.json
+  s_3fe925a2db8a44::t_ac34b43f59b0d3 13
+apps/api/src/app.ts
+  s_3fe925a2db8a44::t_27bd956ae439ec 4-5,9-10,51
+apps/api/src/assistant.ts
+  s_3fe925a2db8a44::t_b939fea4260e17 1-55
+apps/api/src/db.ts
+  s_3fe925a2db8a44::t_9e8cd840f845bb 3
+apps/api/src/guide-tools.ts
+  s_3fe925a2db8a44::t_5b274c4446e3c1 1-192
+apps/api/src/guide.ts
+  s_3fe925a2db8a44::t_1333784f1e9ef0 1-10,12-15,17-18,20-21,23-26,28-32,34-43,45-47,49-57,59-69,71-81,83-99,101-102
+apps/api/src/i18n.ts
+  s_3fe925a2db8a44::t_2d5ef149ec29fb 6-8
+apps/api/src/seed-guide.ts
+  s_3fe925a2db8a44::t_7313a2b9acd98a 1,4,6-11,13-16,19-24,26-29,32-37,39-42,45-50,52-55,58-63,65-68,71-76,78-81,84-89,91-94,97-102,104-107,110-115,117-120,123-128,130-133,136-141,143-146,149-154,156-159,162-167,169-172,175-180,182-185,190-275
+apps/api/src/seed.ts
+  s_3fe925a2db8a44::t_e8b95ce4917563 3,186-195,211-215,226-251,287-288
+apps/api/template.yaml
+  s_3fe925a2db8a44::t_754e25efa99b4d 10-13,33-34,38
+apps/api/test/assistant.test.ts
+  s_3fe925a2db8a44::t_81020065bd0c57 1-78
+apps/api/test/guide.test.ts
+  s_3fe925a2db8a44::t_f64e64a33f7f50 1-172
+apps/web/components/guide/GuideChat.tsx
+  s_3fe925a2db8a44::t_579de36caf0270 6,39-40,45
+apps/web/lib/api.ts
+  s_3fe925a2db8a44::t_37e032a27a5843 2-8,15-16,45-56
+apps/web/lib/assistant/actions.ts
+  s_3fe925a2db8a44::t_e1bc8e711813f9 3-4,9-11,13-21
+apps/web/lib/assistant/store.ts
+  s_3fe925a2db8a44::t_635546fff892ab 1,33-39
+apps/web/lib/i18n/dictionaries/en.ts
+  s_3fe925a2db8a44::t_cab5489757fc15 103-106
+apps/web/lib/i18n/dictionaries/ru.ts
+  s_3fe925a2db8a44::t_7d8c62226bcc8a 112-115
+apps/web/lib/i18n/dictionaries/uz.ts
+  s_3fe925a2db8a44::t_6b36b3494e1b9c 108-111
+package-lock.json
+  s_3fe925a2db8a44::t_5e72eeee33f0d5 24,67-97,1720-1734,2717-2722,2778-2790,3479-3488,3607-3612
+packages/shared/src/index.ts
+  s_3fe925a2db8a44::t_6a1f0e3f9ed3dd 137-142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "8413c9331563d04239da735a103b112646046244",
+  "prompts": {},
+  "sessions": {
+    "s_3fe925a2db8a44": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b66492c5-ba6a-44a3-aedc-b5c01daf47e9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
