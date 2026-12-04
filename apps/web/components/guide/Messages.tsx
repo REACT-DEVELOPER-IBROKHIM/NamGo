@@ -1,8 +1,9 @@
 "use client";
 
-import { Logo } from "@/components/home/Logo";
 import type { ChatMessage } from "@/lib/assistant/store";
 import { useT } from "@/lib/i18n/client";
+import { GuideFace } from "./GuideFace";
+import { LiveGuideFace } from "./LiveGuideFace";
 import { ReplyCard } from "./ReplyCard";
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
   pending: boolean;
   onSuggest: (text: string) => void;
 };
+
+const AVATAR = "mt-1 size-7.5 flex-none";
 
 export function Messages({ messages, pending, onSuggest }: Props) {
   const t = useT();
@@ -37,7 +40,12 @@ export function Messages({ messages, pending, onSuggest }: Props) {
           </li>
         ) : (
           <li key={m.id} className="guide-message flex gap-2.5">
-            <Logo className="mt-1 flex-none scale-90" />
+            {/* Only the newest answer's face is alive, so a long chat isn't full of moving faces */}
+            {m === last && !pending ? (
+              <LiveGuideFace className={AVATAR} />
+            ) : (
+              <GuideFace className={AVATAR} />
+            )}
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <p className="max-w-[92%] self-start rounded-22 rounded-tl-md bg-card px-4 py-2.5 text-body-lg">
                 {m.reply.text}
@@ -65,7 +73,7 @@ export function Messages({ messages, pending, onSuggest }: Props) {
       )}
       {pending && (
         <li className="guide-message flex gap-2.5">
-          <Logo className="logo-thinking mt-1 flex-none scale-90" />
+          <LiveGuideFace className={AVATAR} />
           <p className="flex h-11 items-center gap-1 rounded-22 rounded-tl-md bg-card px-4">
             <span className="sr-only">{t.guide.thinking}</span>
             {[0, 1, 2].map((i) => (
