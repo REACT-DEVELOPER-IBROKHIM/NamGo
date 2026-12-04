@@ -1,5 +1,7 @@
 import type { TrendingItem } from "@namgo/shared";
+import Image from "next/image";
 import { TrendIcon } from "@/components/icons";
+import { dishPhoto } from "@/lib/dish-photos";
 import { cardPetalAt } from "./petals";
 
 // Where the petal sits inside each card's art, per the mockup
@@ -14,6 +16,7 @@ export function TrendingRow({ items, title }: { items: TrendingItem[]; title: st
       <ul className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 [scrollbar-width:none]">
         {items.map((item, i) => {
           const petal = cardPetalAt(i);
+          const photo = dishPhoto(item.slug);
           return (
             <li
               key={item.slug}
@@ -23,10 +26,24 @@ export function TrendingRow({ items, title }: { items: TrendingItem[]; title: st
                 aria-hidden="true"
                 className={`relative h-27.5 overflow-hidden rounded-16 ${petal.ground}`}
               >
-                <div
-                  className={`absolute size-22.5 ${PETAL_POSITION[i % PETAL_POSITION.length]} ${petal.shape} ${petal.petal}`}
-                />
-                <div className="absolute right-3 bottom-3 size-6.5 rounded-full bg-ink" />
+                {photo ? (
+                  // Petal ground shows while the blur placeholder loads
+                  <Image
+                    src={photo}
+                    alt=""
+                    fill
+                    placeholder="blur"
+                    sizes="136px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <>
+                    <div
+                      className={`absolute size-22.5 ${PETAL_POSITION[i % PETAL_POSITION.length]} ${petal.shape} ${petal.petal}`}
+                    />
+                    <div className="absolute right-3 bottom-3 size-6.5 rounded-full bg-ink" />
+                  </>
+                )}
               </div>
               <p className="flex items-center gap-1.5 text-badge tracking-normal text-coral-text">
                 <TrendIcon />

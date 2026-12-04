@@ -214,6 +214,18 @@ const trending: TrendingDoc[] = [
       ru: { dish: "Казан-кабоб", placeName: "Демо Кабоб-двор", label: "На подъёме" },
     },
   },
+  {
+    slug: "shashlik",
+    dish: "Shashlik",
+    placeName: "Demo Mangal",
+    label: "Evening pick",
+    rank: 4,
+    source: "demo",
+    translations: {
+      uz: { dish: "Shashlik", placeName: "Demo Mangal", label: "Kechki tanlov" },
+      ru: { dish: "Шашлык", placeName: "Демо Мангал", label: "Выбор вечера" },
+    },
+  },
 ];
 
 // Adds missing documents and fills fields they lack (like translations), never overwriting edited data
