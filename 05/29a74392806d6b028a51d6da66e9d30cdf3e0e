@@ -1,0 +1,19 @@
+.claude/launch.json
+  s_3fe925a2db8a44::t_6891eba52899a2 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "0529a74392806d6b028a51d6da66e9d30cdf3e0e",
+  "prompts": {},
+  "sessions": {
+    "s_3fe925a2db8a44": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b66492c5-ba6a-44a3-aedc-b5c01daf47e9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
