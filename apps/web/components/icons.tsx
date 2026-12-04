@@ -70,3 +70,15 @@ export const ChevronIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M9 6l6 6-6 6" />
   </Icon>
 );
+
+export const LanguageIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={18} height={18} {...props}>
+    <path d="M4 5h9M8.5 3v2M6 9c1.3 2.6 3.4 4.6 6 6M11 5c-.9 4-3.4 7.4-7 9.5M13 21l4-9 4 9M14.5 18h5" />
+  </Icon>
+);
+
+export const CheckIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={18} height={18} strokeWidth={2.4} {...props}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Icon>
+);
