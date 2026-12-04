@@ -131,3 +131,25 @@ export const SwapIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />
   </Icon>
 );
+
+// NamGo's guide: a flower with a friendly face, the AI's mark wherever it appears
+export const GuideIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon strokeWidth={1.8} {...props}>
+    <path d="M15.3 6.28A3.4 3.4 0 1 1 18.6 12A3.4 3.4 0 1 1 15.3 17.72A3.4 3.4 0 1 1 8.7 17.72A3.4 3.4 0 1 1 5.4 12A3.4 3.4 0 1 1 8.7 6.28A3.4 3.4 0 1 1 15.3 6.28z" />
+    <circle cx="12" cy="12" r="4.6" />
+    <path d="M10.2 10.6v.8M13.8 10.6v.8M10.6 13.4q1.4 1.1 2.8 0" />
+  </Icon>
+);
+
+export const CameraIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={20} height={20} {...props}>
+    <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.5-2h4.4l1.5 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" />
+    <circle cx="12" cy="12.5" r="3.2" />
+  </Icon>
+);
+
+export const SendIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={20} height={20} strokeWidth={2.4} {...props}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Icon>
+);
