@@ -1,0 +1,27 @@
+apps/web/app/(tabs)/map/loading.tsx
+  s_3f4fd31eacda03::t_f4d3740981b11a 10
+apps/web/app/(tabs)/page.tsx
+  s_3f4fd31eacda03::t_17e632135c653c 31-60
+apps/web/components/home/CurrencyConverter.tsx
+  s_3f4fd31eacda03::t_be401d87a44399 55-67,96-101,109-116
+apps/web/components/map/CityMap.tsx
+  s_3f4fd31eacda03::t_e5625b5cca776d 42-43,57-58,81-82,105-110,119,142,152,155
+apps/web/components/map/HotelMap.tsx
+  s_3f4fd31eacda03::t_9e77a7ada19f36 5,38-39,57-94,96-133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "0b471482d18f32903b34904acc46c2fb952d5ae3",
+  "prompts": {},
+  "sessions": {
+    "s_3f4fd31eacda03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1c6518b1-c03d-40e2-99f8-ec679e5d0d31",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
