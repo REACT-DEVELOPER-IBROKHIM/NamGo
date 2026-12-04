@@ -1,0 +1,23 @@
+CLAUDE.md
+  s_58f7a51d90f73d::t_6cf65e637ee79d 12
+README.md
+  s_58f7a51d90f73d::t_317433e1e7611c 7
+package.json
+  s_58f7a51d90f73d::t_f91838f623b65b 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "4926bcfaddb0d5195ab192646577a2c5a40b2bf3",
+  "prompts": {},
+  "sessions": {
+    "s_58f7a51d90f73d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "43b6a247-fb89-48f5-9440-c172f7c6325d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
