@@ -1,6 +1,8 @@
 import type { CityEvent } from "@namgo/shared";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/icons";
+import { eventPoster } from "@/lib/event-posters";
 import type { EventStatus } from "@/lib/event-status";
 import { formatDateRange } from "@/lib/format";
 
@@ -30,21 +32,48 @@ function StatusLine({ status }: { status: EventStatus }) {
   );
 }
 
+// Fallback art for events without a poster
+function Shapes({ edition }: { edition?: number }) {
+  return (
+    <>
+      <div className="absolute -top-15 -right-15 size-47.5 rounded-full bg-coral" />
+      <div className="absolute top-6 right-25 h-11 w-22 rounded-b-full bg-pink" />
+      <div className="absolute top-24 right-3 size-12 rounded-[48px_0] bg-sun" />
+      <div className="absolute top-21 right-34 size-6 rounded-full bg-sun" />
+      <div className="absolute -top-8 -left-8 size-24 rounded-full border-12 border-festival-raised" />
+      {edition && (
+        <div className="absolute top-4 right-7 font-display text-numeral-lg text-festival">
+          {edition}
+        </div>
+      )}
+    </>
+  );
+}
+
 export function FestivalHero({ event, status }: { event: CityEvent; status: EventStatus }) {
+  const poster = eventPoster(event.slug);
   return (
     // isolate + -z-10 keeps the decoration under the text without positioning the text,
     // so the title link's ::after can stretch over the whole card
     <article className="on-dark relative isolate mx-4 flex h-85 flex-col justify-end gap-3 overflow-hidden rounded-32 bg-festival p-5.5 text-on-dark">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="absolute -top-15 -right-15 size-47.5 rounded-full bg-coral" />
-        <div className="absolute top-6 right-25 h-11 w-22 rounded-b-full bg-pink" />
-        <div className="absolute top-24 right-3 size-12 rounded-[48px_0] bg-sun" />
-        <div className="absolute top-21 right-34 size-6 rounded-full bg-sun" />
-        <div className="absolute -top-8 -left-8 size-24 rounded-full border-12 border-festival-raised" />
-        {event.edition && (
-          <div className="absolute top-4 right-7 font-display text-numeral-lg text-festival">
-            {event.edition}
-          </div>
+        {poster ? (
+          <>
+            {/* Above the fold on Home, so it's the LCP image: preload it */}
+            <Image
+              src={poster}
+              alt=""
+              fill
+              preload
+              placeholder="blur"
+              sizes="(max-width: 480px) 100vw, 448px"
+              className="object-cover"
+            />
+            {/* Festival green fades in behind the text so it reads over any photo */}
+            <div className="absolute inset-0 bg-linear-to-t from-festival from-25% via-festival/70 via-55% to-transparent to-80%" />
+          </>
+        ) : (
+          <Shapes edition={event.edition} />
         )}
       </div>
 
