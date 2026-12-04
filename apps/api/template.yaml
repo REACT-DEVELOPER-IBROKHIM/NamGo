@@ -1,0 +1,41 @@
+# Deployed by .github/workflows/ci.yml on every push to main.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  MongoUri:
+    Type: String
+    NoEcho: true
+    MinLength: 1
+
+Resources:
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 50
+        ThrottlingBurstLimit: 100
+
+  Function:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: namgo-api
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/namgo-api-lambda
+      Runtime: nodejs24.x
+      Architectures: [arm64]
+      Handler: index.handler
+      CodeUri: dist
+      MemorySize: 512
+      Timeout: 10
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoUri
+      Events:
+        AllRoutes:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+
+Outputs:
+  Url:
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com

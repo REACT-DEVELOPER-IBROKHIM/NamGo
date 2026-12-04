@@ -1,0 +1,22 @@
+{
+  "name": "@namgo/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "seed": "node src/seed.ts",
+    "typecheck": "tsc",
+    "test": "node --test",
+    "build": "esbuild src/lambda.ts --bundle --minify --platform=node --target=node24 --outfile=dist/index.cjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23",
+    "mongodb": "^7.10.0"
+  },
+  "devDependencies": {
+    "@namgo/shared": "*",
+    "@types/node": "^24.19.4",
+    "esbuild": "^0.28.2"
+  }
+}

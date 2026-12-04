@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.vercel/
+.DS_Store
+.claude/settings.local.json
