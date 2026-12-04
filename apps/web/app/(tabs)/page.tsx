@@ -1,6 +1,7 @@
 import type { CityEvent } from "@namgo/shared";
 import { EventRow } from "@/components/home/EventRow";
 import { FestivalHero } from "@/components/home/FestivalHero";
+import { GuideCard } from "@/components/home/GuideCard";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { PullToRefresh } from "@/components/home/PullToRefresh";
 import { TrendingRow } from "@/components/home/TrendingRow";
@@ -40,6 +41,7 @@ export default async function HomePage() {
           {hero && <FestivalHero event={hero} status={eventStatus(hero, now)} />}
         </div>
         {trending.length > 0 && <TrendingRow items={trending} title={t.home.trending} />}
+        <GuideCard title={t.home.guideTitle} body={t.home.guideBody} />
         {others.length > 0 && (
           <section aria-labelledby="events-title" className="px-5 pt-7.5">
             <h2 id="events-title" className="pb-3.5 font-display text-section-title">

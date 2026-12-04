@@ -17,7 +17,8 @@
 
 /*
  * Tab bar. The pill follows the links with anchor positioning, so it needs no measuring.
- * Each edge holds a tab index (0 to 2) that animates between tabs. The easing must not
+ * Each edge holds a tab index (0 to 3) that animates between tabs, and each tab's anchor
+ * is weighted by a tent: 1 at its own index, 0 one step away. The easing must not
  * overshoot: an index outside that range breaks the formula.
  */
 @property --pill-left {
@@ -36,16 +37,20 @@
     anchor(--tab-0 left) +
     max(0, min(var(--pill-left), 2 - var(--pill-left))) *
     anchor(--tab-1 left) +
-    max(0, var(--pill-left) - 1) *
-    anchor(--tab-2 left)
+    max(0, min(var(--pill-left) - 1, 3 - var(--pill-left))) *
+    anchor(--tab-2 left) +
+    max(0, var(--pill-left) - 2) *
+    anchor(--tab-3 left)
   );
   right: calc(
     max(0, 1 - var(--pill-right)) *
     anchor(--tab-0 right) +
     max(0, min(var(--pill-right), 2 - var(--pill-right))) *
     anchor(--tab-1 right) +
-    max(0, var(--pill-right) - 1) *
-    anchor(--tab-2 right)
+    max(0, min(var(--pill-right) - 1, 3 - var(--pill-right))) *
+    anchor(--tab-2 right) +
+    max(0, var(--pill-right) - 2) *
+    anchor(--tab-3 right)
   );
 }
 @supports not (left: anchor(--tab-0 left)) {
@@ -247,4 +252,144 @@
 /* An open sheet holds the page still behind it */
 html:has(dialog:modal) {
   overflow: hidden;
+}
+
+/* Guide chat. Messages rise in; while waiting, the guide's flower thinks like the refresh loader */
+@media (prefers-reduced-motion: no-preference) {
+  .guide-message {
+    animation: guide-rise 0.35s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  }
+  .guide-dot {
+    animation: guide-dot 1s ease-in-out infinite;
+  }
+  .logo-thinking {
+    animation: logo-spin 1.4s linear infinite;
+  }
+  .logo-thinking .logo-petal {
+    animation: logo-breathe 0.7s ease-in-out infinite alternate;
+  }
+  .logo-thinking .logo-petal:nth-child(2) {
+    animation-delay: -0.175s;
+  }
+  .logo-thinking .logo-petal:nth-child(3) {
+    animation-delay: -0.35s;
+  }
+  .logo-thinking .logo-petal:nth-child(4) {
+    animation-delay: -0.525s;
+  }
+}
+@keyframes guide-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes guide-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/*
+ * The pill lights up on the Guide tab. The glow is a layer over the sand pill that fades in once
+ * it arrives; brand blobs drift inside it and bubbles rise. Text on coral, pink and sun stays ink
+ */
+.tab-pill::before,
+.tab-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+.tab-pill::before {
+  background:
+    radial-gradient(45% 90% at 15% 30%, var(--color-coral), transparent 70%),
+    radial-gradient(45% 100% at 85% 75%, var(--color-pink), transparent 70%),
+    radial-gradient(40% 90% at 55% 15%, var(--color-sun), transparent 70%), var(--color-pink-soft);
+  background-size: 160% 160%;
+  background-position:
+    0% 0%,
+    100% 100%,
+    50% 0%;
+  box-shadow:
+    0 0 14px 1px color-mix(in srgb, var(--color-coral) 55%, transparent),
+    0 0 30px 4px color-mix(in srgb, var(--color-pink) 30%, transparent);
+}
+/* Each bubble layer repeats down the pill; moving one tile per loop rises without a jump */
+.tab-pill::after {
+  background:
+    radial-gradient(circle at 22% 50%, var(--color-on-dark) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 48% 50%, var(--color-on-dark) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 50%, var(--color-on-dark) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 88% 50%, var(--color-on-dark) 0 1px, transparent 1.5px);
+  background-size:
+    100% 40px,
+    100% 28px,
+    100% 52px,
+    100% 34px;
+  mix-blend-mode: soft-light;
+}
+.tab-pill[data-glow]::before {
+  opacity: 1;
+}
+.tab-pill[data-glow]::after {
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab-pill[data-glow]::before {
+    animation:
+      glow-flow 5s ease-in-out infinite alternate,
+      glow-breathe 2.5s ease-in-out infinite alternate;
+  }
+  .tab-pill[data-glow]::after {
+    animation: glow-bubbles 3s linear infinite;
+  }
+}
+@keyframes glow-flow {
+  to {
+    background-position:
+      100% 60%,
+      0% 20%,
+      20% 100%;
+  }
+}
+@keyframes glow-breathe {
+  to {
+    box-shadow:
+      0 0 18px 2px color-mix(in srgb, var(--color-sun) 50%, transparent),
+      0 0 38px 6px color-mix(in srgb, var(--color-coral) 35%, transparent);
+  }
+}
+@keyframes glow-bubbles {
+  to {
+    background-position:
+      0 -40px,
+      0 -28px,
+      0 -52px,
+      0 -34px;
+  }
+}
+
+/* On touch screens a focused composer means the keyboard is up: the tab bar steps aside so the field sits on the keyboard */
+@media (pointer: coarse) {
+  body:has(.guide-composer:focus-within) .tab-bar {
+    opacity: 0;
+    translate: 0 100%;
+    pointer-events: none;
+  }
+  .guide-composer:focus-within {
+    bottom: 10px;
+  }
+  body:has(.guide-composer:focus-within) .guide-fade {
+    height: 90px;
+  }
 }

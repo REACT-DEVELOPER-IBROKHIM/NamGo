@@ -12,7 +12,9 @@ NamGo is a travel planning app for visitors to **Namangan, Uzbekistan**. A visit
 
 The **Namangan International Flower Festival** is the centerpiece of the product. Everything else in the app (other events, places, restaurants, hotels) exists to support a great visit, and the Flower Festival is the visit we design for first.
 
-**One-line pitch:** Pick an event in Namangan, tell us how long you are staying, and NamGo plans your whole trip with AI.
+NamGo has a **second main feature: the Guide assistant**, an AI chat that keeps visitors safe and treated fairly once they are in the city. It tells them the honest local price of a taxi ride or a product, and helps them report a problem to the right people (section 5.10).
+
+**One-line pitch:** Pick an event in Namangan, tell us how long you are staying, and NamGo plans your whole trip with AI, then stays with you as an honest local guide while you are here.
 
 **Context:** Built during a hackathon in the tourism track. Speed and a convincing demo matter more than completeness.
 
@@ -23,6 +25,8 @@ The **Namangan International Flower Festival** is the centerpiece of the product
 - Visitors coming for the Flower Festival (domestic and foreign) have no single place to plan the trip. Information about events, hotels, parking, and food is scattered across Telegram channels, government news pages, and map apps.
 - The festival runs for weeks and has many events on different days and venues, so it is hard to know what to attend and when.
 - During the festival the city is crowded, so parking, accommodation, and restaurant choices become real pain points.
+- **Tourists are often overcharged.** Taxi drivers and sellers may quote visitors a higher price than locals pay, and a visitor has no way to know the fair price for a ride or a product.
+- **Tourists do not know where to turn when something goes wrong.** They may want to complain about a driver or a seller, or report an incident, but do not know which organization handles it or how to reach them, especially without Uzbek or Russian.
 
 ---
 
@@ -67,6 +71,13 @@ At any point (bottom tab bar, or the map button on an event page)
        - Bottom sheet below the map is a feed of the same places
        - Filter chips change the pins and the feed together
        - Tap a pin or a feed card: details, route there, add to plan
+
+At any point (4th tab in the bottom bar, or the entry card on Home)
+  -> Guide assistant: a chat with NamGo's AI guide
+       - "How much is a taxi from Tashkent to Namangan?" -> usual price range
+       - Photo of a product, or "how much is plov?" -> usual local price range
+       - "A driver overcharged me" -> who to contact, and help filing a report
+       - "Emergency" -> emergency numbers right away
 ```
 
 The map and the feed are **one experience, not two separate pages**. Whatever the user filters or selects on the map is what the feed shows, and the other way round.
@@ -138,6 +149,24 @@ The map and the feed are **one experience, not two separate pages**. Whatever th
 - Itinerary stops can also be shown on the map as a numbered route for the selected day.
 - Map tiles and routing come from a third-party provider (see section 9). The places themselves (pins, categories, trending flags) come from our own data, so the map stays the same whichever provider we use.
 
+### 5.10 Guide assistant (safety and fair prices)
+
+The second main feature. A chat where the visitor asks NamGo's AI guide for help in any situation they hit in the city. It is a guide for **safety and fair treatment**, not for sightseeing (the planner covers that).
+
+- **Where it lives:** the 4th tab in the bottom bar ("Guide"), plus an entry card on Home under the festival hero. The card must stay smaller than the hero.
+- **Fair taxi fares:** "How much is a taxi from Tashkent to Namangan?" or "from the bazaar to Babur Park". The answer is a **price range** (usual low to usual high), not one number, plus tips (agree the price before you get in, shared taxi vs. private). When we have no data for the exact route, estimate from the nearest known route or from distance, and say it is an estimate.
+- **Fair product prices:** the visitor names a product or sends a photo of it. The guide answers with the usual local price range at Namangan markets and shops, and how to bargain politely.
+- **Reports and complaints:** the visitor describes what happened (overcharged, rude driver, lost item, theft, unsafe situation). The guide works out how serious it is and answers with the right organization, its phone number or contact, and what to tell them. Later the guide can draft or file the report itself, or place the call.
+- **Emergencies:** any message that sounds like an emergency gets the emergency numbers first, before anything else.
+- **Languages:** the guide answers in the UI language. Foreign tourists are the main audience, so English must always work.
+- **Honesty:** every price shows where it comes from and how fresh it is. Demo data is labeled as a demo estimate in the UI.
+
+**Build stages**
+
+1. **Now (v1, demo):** the chat screen is real. Answers come from a rule-based responder with a small set of topics (taxi fares, market prices, reports, emergency numbers, help) over demo price data. Photos are accepted, but the guide asks the visitor to name the item instead of recognizing it.
+2. **Next:** move the responder to the API behind `POST /assistant` and swap it for an LLM with tools (section 7). The web screen and the reply shape stay the same.
+3. **Later:** photo recognition for products, price data from real sources (local markets, taxi apps, crowd reports), drafting and filing reports for the visitor.
+
 ---
 
 ## 6. Flower Festival background (verified facts)
@@ -192,6 +221,20 @@ The planner is an LLM agent with tools. It should never make up places, prices, 
 | `getRoute({ from, to, mode })`                  | Distance, duration, polyline                                                    |
 | `getTrending()`                                 | Currently trending dishes and places                                            |
 | `listMapPlaces({ categories, bounds })`         | Everything to show on the map inside the visible area, for the given categories |
+
+### Guide assistant tools
+
+The Guide assistant (section 5.10) is a second agent with its own tools. The same rule applies: it never makes up a price, a phone number or an organization. If a tool returns nothing, it says it does not know.
+
+| Tool                                        | Purpose                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| `getFareRange({ from, to, mode })`          | Usual low and high fare for a route, with source and last-updated date     |
+| `getPriceRange({ item })`                   | Usual local price range for a product or dish at markets and shops         |
+| `identifyProduct({ imageUrl })`             | What product a photo shows, so `getPriceRange` can be called (later stage) |
+| `getContacts({ topic, severity })`          | The right organizations and how to reach them for a report or emergency    |
+| `fileReport({ topic, description, place })` | Save a report, or send it to the organization when they accept it (later)  |
+
+Guide replies are structured too: short text, plus optional cards (price range, contacts) and suggested follow-up questions. The `AssistantReply` type in section 8 is the contract.
 
 ### Agent behavior
 
@@ -299,6 +342,17 @@ interface Itinerary {
   stay?: { placeId: string; nights: number };
   days: ItineraryDay[];
 }
+
+// Guide assistant (section 5.10). Lives in packages/shared
+type AssistantCard =
+  | { kind: "price"; title: string; min: number; max: number; unit: string; source: DataSource }
+  | { kind: "contacts"; title: string; contacts: { name: string; phone: string; note?: string }[] };
+
+interface AssistantReply {
+  text: string;
+  card?: AssistantCard;
+  suggestions?: string[]; // follow-up questions shown as chips
+}
 ```
 
 ---
@@ -327,6 +381,7 @@ The repo is an npm workspaces monorepo on Node 24 and TypeScript. `CLAUDE.md` at
 4. AI-generated day-by-day itinerary rendered as a timeline plus a map.
 5. Trending dishes/places carousel.
 6. City map with category pins and the feed in a bottom sheet, filtered together.
+7. Guide assistant tab: a working chat that answers taxi fare, market price, report and emergency questions (rule-based v1 is enough for the demo).
 
 **Nice to have**
 
@@ -335,6 +390,7 @@ The repo is an npm workspaces monorepo on Node 24 and TypeScript. `CLAUDE.md` at
 - Parking availability indicator.
 - Language switcher.
 - Share plan as a link.
+- Guide assistant on a real LLM, and photo price checks.
 
 **Out of scope for now**
 
@@ -353,6 +409,7 @@ The repo is an npm workspaces monorepo on Node 24 and TypeScript. `CLAUDE.md` at
 5. Show a trending dish card popping up in the plan.
 6. Open the Map tab: tap "Festival" to see the venue zone, then "Landmarks", then tap the Mullah Kyrgyz Madrasah card and show its pin and route.
 7. (If built) ask the AI "make the second day more relaxed" and show the updated plan.
+8. Open the Guide tab: ask "How much is a taxi from Tashkent?" and show the fare range card. Then type "a driver overcharged me" and show the contacts card.
 
 ---
 
@@ -376,3 +433,6 @@ The repo is an npm workspaces monorepo on Node 24 and TypeScript. `CLAUDE.md` at
 - Which local language ships first, Uzbek or Russian?
 - Do we have any real data partners (hotels, restaurants, city tourism office) for the demo, or is it all seed data?
 - Is the trending section curated by us or generated from some signal (reviews, social posts)?
+- Where do the Guide assistant's prices come from after the demo (market visits, taxi apps, crowd reports), and how often are they refreshed?
+- Which organizations handle tourist complaints in Namangan (tourist police, regional tourism department, consumer protection), and what are their verified contacts?
+- Can the guide file reports or place calls for the visitor, and does any organization accept reports from us directly?

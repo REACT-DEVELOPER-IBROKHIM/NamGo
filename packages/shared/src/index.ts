@@ -108,3 +108,29 @@ export type HotelFilters = {
 
 /** Languages the app and API serve. Uzbek is Latin script. */
 export type Locale = "en" | "uz" | "ru";
+
+/** A usual price range in so'm, e.g. a taxi fare or a product at the bazaar */
+export type PriceCard = {
+  kind: "price";
+  title: string;
+  min: number;
+  max: number;
+  /** What one price buys: "per seat", "per kg" */
+  unit: string;
+  tips: string[];
+  source: DataSource;
+};
+
+export type Contact = { name: string; phone: string; note?: string };
+
+export type ContactsCard = { kind: "contacts"; title: string; contacts: Contact[] };
+
+export type AssistantCard = PriceCard | ContactsCard;
+
+/** One answer from the Guide assistant. Structured so the chat never renders raw model text */
+export type AssistantReply = {
+  text: string;
+  card?: AssistantCard;
+  /** Follow-up questions shown as tappable chips */
+  suggestions?: string[];
+};

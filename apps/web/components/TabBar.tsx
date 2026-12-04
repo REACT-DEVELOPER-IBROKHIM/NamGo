@@ -6,19 +6,22 @@ import { usePathname } from "next/navigation";
 import { type ComponentType, type CSSProperties, type SVGProps, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { ExploreIcon, MapIcon, TripIcon } from "./icons";
+import { ExploreIcon, GuideIcon, MapIcon, TripIcon } from "./icons";
 import { TabFlower } from "./TabFlower";
 
 type Tab = {
   href: Route;
   label: keyof Dictionary["nav"];
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  /** The pill lights up on this tab, marking it as the AI's space */
+  glow?: boolean;
 };
 
 const TABS: Tab[] = [
   { href: "/", label: "explore", Icon: ExploreIcon },
   { href: "/map", label: "map", Icon: MapIcon },
   { href: "/trip", label: "trip", Icon: TripIcon },
+  { href: "/guide", label: "guide", Icon: GuideIcon, glow: true },
 ];
 
 const isActive = (pathname: string, href: string) =>
@@ -39,10 +42,10 @@ export function TabBar() {
   return (
     <nav
       aria-label={t.nav.main}
-      className="on-dark fixed inset-x-0 bottom-[max(20px,env(safe-area-inset-bottom))] mx-auto max-w-app px-4"
+      className="tab-bar on-dark fixed inset-x-0 transition-[opacity,translate] duration-200 bottom-[max(20px,env(safe-area-inset-bottom))] mx-auto max-w-app px-4"
     >
-      {/* isolate keeps the pill above the bar but under the icons */}
-      <ul className="relative isolate flex h-17 items-center justify-around rounded-pill bg-ink px-2">
+      {/* isolate keeps the pill above the bar but under the icons; overflow keeps the Guide glow inside the bar */}
+      <ul className="relative isolate flex overflow-hidden h-17 items-center justify-around rounded-pill bg-ink px-2">
         {TABS.map(({ href, label, Icon }, i) => {
           const current = i === active;
           return (
@@ -74,6 +77,7 @@ export function TabBar() {
         <li
           aria-hidden="true"
           data-direction={previous !== null && active < previous ? "left" : "right"}
+          data-glow={TABS[active]?.glow || undefined}
           style={{ "--pill-left": active, "--pill-right": active } as CSSProperties}
           className="tab-pill absolute inset-y-2.5 -z-10 rounded-24 bg-sand"
         />
