@@ -1,0 +1,19 @@
+README.md
+  s_58f7a51d90f73d::t_96f5aebcdb14ed 14-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "f5b4f85a2015d38a5e2cbdfcbba36b1cf9969e1e",
+  "prompts": {},
+  "sessions": {
+    "s_58f7a51d90f73d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "43b6a247-fb89-48f5-9440-c172f7c6325d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
