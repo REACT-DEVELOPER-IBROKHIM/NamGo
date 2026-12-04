@@ -1,5 +1,5 @@
 import "server-only";
-import type { CityEvent, TrendingItem } from "@namgo/shared";
+import type { CityEvent, HotelList, TrendingItem } from "@namgo/shared";
 import { connection } from "next/server";
 import { getLocale } from "./i18n/server";
 
@@ -34,3 +34,5 @@ const localized = async (path: string) => `${path}?lang=${await getLocale()}`;
 
 export const getEvents = async () => apiGet<CityEvent[]>(await localized("/events"));
 export const getTrending = async () => apiGet<TrendingItem[]>(await localized("/trending"));
+// 50 is the API's page limit. Past that, load hotels by map area instead
+export const getHotels = () => apiGet<HotelList>("/hotels?limit=50");

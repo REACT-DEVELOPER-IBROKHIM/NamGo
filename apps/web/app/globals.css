@@ -118,6 +118,62 @@
   }
 }
 
+/* Map skeleton. The dashes repeat every 50, so moving one whole repeat loops without a jump */
+@media (prefers-reduced-motion: no-preference) {
+  .map-traffic {
+    animation: map-traffic 4s linear infinite;
+  }
+  .map-hop {
+    animation: map-hop 1.2s ease-in-out infinite;
+  }
+}
+@keyframes map-traffic {
+  to {
+    stroke-dashoffset: -50;
+  }
+}
+@keyframes map-hop {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-10px);
+  }
+}
+
+/* The person on the user's map pin pops up once, then waves now and then */
+@media (prefers-reduced-motion: no-preference) {
+  .map-person {
+    animation: map-person-rise 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .map-arm {
+    animation: map-arm-wave 2.5s 0.6s ease-in-out infinite;
+  }
+}
+@keyframes map-person-rise {
+  from {
+    scale: 0;
+  }
+}
+@keyframes map-arm-wave {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+  }
+  10%,
+  30%,
+  50% {
+    rotate: -16deg;
+  }
+  20%,
+  40% {
+    rotate: 16deg;
+  }
+}
+
 /* Pull to refresh on Home. Home handles the pull itself, so the browser's own refresh and bounce stay out of the way */
 :root:has(.pull-refresh) {
   overscroll-behavior-y: none;

@@ -2,8 +2,10 @@ import type { Dictionary } from "./en";
 
 // Russian picks the noun form by number: 1 день, 2 дня, 5 дней, 21 день
 const plural = new Intl.PluralRules("ru");
-const DAYS: Partial<Record<Intl.LDMLPluralRule, string>> = { one: "день", few: "дня" };
-const days = (n: number) => `${n} ${DAYS[plural.select(n)] ?? "дней"}`;
+const count = (n: number, one: string, few: string, many: string) => {
+  const forms: Partial<Record<Intl.LDMLPluralRule, string>> = { one, few };
+  return `${n} ${forms[plural.select(n)] ?? many}`;
+};
 
 export const ru: Dictionary = {
   meta: { description: "Спланируйте поездку по Намангану" },
@@ -28,7 +30,8 @@ export const ru: Dictionary = {
     live: "Идёт сейчас",
     dayOf: (day, total) => `День ${day} из ${total}`,
     ended: "Завершено",
-    opensIn: (n) => (n === 1 ? "Откроется завтра" : `Откроется через ${days(n)}`),
+    opensIn: (n) =>
+      n === 1 ? "Откроется завтра" : `Откроется через ${count(n, "день", "дня", "дней")}`,
   },
   event: {
     title: "О событии",
@@ -42,7 +45,33 @@ export const ru: Dictionary = {
   },
   map: {
     title: "Карта города",
-    body: "Площадки фестиваля, достопримечательности, еда, жильё и парковки на одной карте.",
+    hotels: "Отели",
+    restaurants: "Рестораны",
+    restaurantsSoon: "Рестораны скоро появятся",
+    satellite: "Спутник",
+    locate: "Показать, где я",
+    youAreHere: "Вы здесь",
+    locationErrors: {
+      blocked: "Разрешите доступ к геопозиции в настройках",
+      notFound: "Не удалось определить, где вы",
+    },
+  },
+  hotel: {
+    types: {
+      hotel: "Отель",
+      hostel: "Хостел",
+      resort: "Курортный отель",
+      bed_and_breakfast: "Отель с завтраком",
+      serviced_accommodation: "Апартаменты с обслуживанием",
+      apartment_hotel: "Апарт-отель",
+    },
+    reviews: (n) => count(n, "отзыв", "отзыва", "отзывов"),
+    stars: (n) => count(n, "звезда", "звезды", "звёзд"),
+    priceFrom: (price) => `От ${price}`,
+    perNight: "/ ночь",
+    directions: "Маршрут",
+    call: "Позвонить",
+    close: "Закрыть",
   },
   trip: { body: "Здесь появится ваш сохранённый план." },
   common: { comingSoon: "Скоро", loading: "Загрузка" },
