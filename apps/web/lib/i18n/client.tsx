@@ -11,5 +11,7 @@ export function LocaleProvider({ locale, children }: { locale: Locale; children:
   return <LocaleContext value={locale}>{children}</LocaleContext>;
 }
 
+export const useLocale = () => use(LocaleContext);
+
 /** Dictionary for client components; server components use getT() */
-export const useT = () => dictionaries[use(LocaleContext)];
+export const useT = () => dictionaries[useLocale()];

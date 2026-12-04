@@ -20,6 +20,17 @@ export const ru: Dictionary = {
     language: "Язык",
     current: (menu, value) => `${menu}: ${value}`,
   },
+  currency: {
+    open: "Конвертер валют",
+    title: "Валюта",
+    close: "Закрыть",
+    yourCurrency: "Ваша валюта",
+    swap: "Поменять направление",
+    today: (change: string) => `${change} за день`,
+    banknotes: (code: string) => `Купюры сума в ${code}`,
+    source: (date: string) =>
+      `Официальный курс Центробанка на ${date}. В обменниках и банках курс может немного отличаться.`,
+  },
   home: {
     title: "Что происходит в Намангане",
     trending: "Сейчас в тренде",

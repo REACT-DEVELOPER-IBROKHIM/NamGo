@@ -11,3 +11,6 @@ const monthDay = Object.fromEntries(
 /** "May 24 – Jul 12" / "24 мая – 12 июл." / "24-may – 12-iyl", or one date for a one-day event */
 export const formatDateRange = (start: string, end: string, locale: Locale) =>
   monthDay[locale].formatRange(new Date(start), new Date(end));
+
+/** "Dec 4" / "4 дек." / "4-dek" */
+export const formatDay = (date: string, locale: Locale) => monthDay[locale].format(new Date(date));

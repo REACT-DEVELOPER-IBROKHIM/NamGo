@@ -36,8 +36,9 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
     let vertical: boolean | null = null; // decided on the first move, so sideways swipes on carousels never pull
 
     const onStart = (e: TouchEvent) => {
-      if (window.scrollY > 0 || root.dataset.refreshing !== undefined || e.touches.length > 1)
-        return;
+      // An open sheet (like the currency converter) owns its own drags
+      const busy = root.dataset.refreshing !== undefined || document.querySelector("dialog:modal");
+      if (window.scrollY > 0 || busy || e.touches.length > 1) return;
       start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       vertical = null;
     };
