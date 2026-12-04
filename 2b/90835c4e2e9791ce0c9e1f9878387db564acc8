@@ -1,0 +1,21 @@
+apps/web/app/(tabs)/page.tsx
+  s_e17d062085768d::t_5027b5af04c446 30-58
+apps/web/components/home/CurrencyConverter.tsx
+  s_e17d062085768d::t_d5cd90a66b8e5e 55-67,96-101,109-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "2b90835c4e2e9791ce0c9e1f9878387db564acc8",
+  "prompts": {},
+  "sessions": {
+    "s_e17d062085768d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d1110ac6-4669-4ef5-8e69-0431804e16eb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
