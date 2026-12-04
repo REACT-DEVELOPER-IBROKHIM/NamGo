@@ -9,7 +9,7 @@ Tour planner for Namangan city. npm workspaces monorepo, TypeScript, Node 24.
 
 ## Commands
 
-- `npm run dev`: MongoDB (Docker), API on :4000, web on :4001
+- `npm run dev`: MongoDB (Docker, skipped when `apps/api/.env` sets `MONGODB_URI`), API on :4000, web on :4001
 - `npm run seed`: add sample places
 - `npm run format`, `npm run typecheck`, `npm test`, `npm run build`: run all four before calling a change done. Tests need MongoDB running (`npm run db`).
 

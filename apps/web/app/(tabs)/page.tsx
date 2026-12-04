@@ -1,21 +1,45 @@
-import { getPlaces } from "@/lib/api";
+import type { CityEvent } from "@namgo/shared";
+import { EventRow } from "@/components/home/EventRow";
+import { FestivalHero } from "@/components/home/FestivalHero";
+import { HomeHeader } from "@/components/home/HomeHeader";
+import { TrendingRow } from "@/components/home/TrendingRow";
+import { getEvents, getTrending } from "@/lib/api";
+import { today } from "@/lib/clock";
+import { eventStatus } from "@/lib/event-status";
 
-// Temporary: proves the web → API wiring until the events feed replaces it
+// Prefer the featured event that hasn't ended; otherwise the most recent one
+function pickFeatured(events: CityEvent[], now: string) {
+  const featured = events.filter((e) => e.isFeatured);
+  return featured.find((e) => eventStatus(e, now).kind !== "ended") ?? featured.at(-1);
+}
+
 export default async function HomePage() {
-  const places = await getPlaces();
+  const [events, trending] = await Promise.all([getEvents(), getTrending()]);
+  const now = today();
+  const hero = pickFeatured(events, now);
+  const others = events.filter((e) => !e.isFeatured && eventStatus(e, now).kind !== "ended");
 
   return (
-    <section className="px-5 pt-5">
-      <p className="text-eyebrow uppercase text-ink-muted">The City of Flowers</p>
-      <h1 className="mt-1.5 font-display text-heading-1">What’s on in Namangan</h1>
-      <ul className="mt-6 flex flex-col gap-2.5">
-        {places.map((place) => (
-          <li key={place.slug} className="rounded-22 bg-card p-4">
-            <p className="text-card-title">{place.name}</p>
-            <p className="mt-0.5 text-meta text-ink-muted">{place.description}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <HomeHeader />
+      <div className="pt-4.5">
+        {hero && <FestivalHero event={hero} status={eventStatus(hero, now)} />}
+      </div>
+      {trending.length > 0 && <TrendingRow items={trending} />}
+      {others.length > 0 && (
+        <section aria-labelledby="events-title" className="px-5 pt-7.5">
+          <h2 id="events-title" className="pb-3.5 font-display text-section-title">
+            Also in the city
+          </h2>
+          <ul className="flex flex-col gap-2.5">
+            {others.map((event, i) => (
+              <li key={event.slug}>
+                <EventRow event={event} index={i} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }
