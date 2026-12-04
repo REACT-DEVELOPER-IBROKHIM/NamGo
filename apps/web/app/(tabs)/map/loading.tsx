@@ -7,7 +7,7 @@ export default async function MapLoading() {
     <div
       role="status"
       aria-label={t.common.loading}
-      className="fixed inset-0 mx-auto max-w-app overflow-hidden"
+      className="fixed inset-0 mx-auto max-w-app touch-none overflow-hidden"
     >
       <MapSkeleton hasPins />
       <div className="absolute top-4 left-4 flex gap-2">

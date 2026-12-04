@@ -39,6 +39,8 @@ export type MapPin = {
 };
 
 type CityMapProps = {
+  isLoaded: boolean;
+  onLoad: () => void;
   pins: MapPin[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -52,6 +54,8 @@ type CityMapProps = {
 };
 
 export function CityMap({
+  isLoaded,
+  onLoad,
   pins,
   selectedId,
   onSelect,
@@ -64,7 +68,6 @@ export function CityMap({
   const container = useRef<HTMLDivElement>(null);
   const wasDragged = useRef(false);
   const [map, setMap] = useState<MapLibreMap | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
   const [details, setDetails] = useState<PinDetail[]>([]);
 
   useEffect(() => {
@@ -75,11 +78,11 @@ export function CityMap({
       ...START,
       minZoom: 9,
       maxZoom: 18,
-      dragRotate: false,
+      // Rotates but stays flat
+      pitchWithRotate: false,
       touchPitch: false,
       attributionControl: false,
     });
-    map.touchZoomRotate.disableRotation();
     map.on("style.load", () => {
       map.addSource("satellite", SATELLITE);
       const labels = map.getStyle().layers.filter((layer) => layer.type === "symbol");
@@ -99,7 +102,12 @@ export function CityMap({
         labels[0]?.id,
       );
     });
-    map.on("load", () => setIsLoaded(true));
+    map.on("load", onLoad);
+    map.on("error", ({ error }) => {
+      console.error(error);
+      // Without its style the map never loads, but the hotels should still open
+      if (!map.getLayer("satellite")) onLoad();
+    });
     map.on("mousedown", () => {
       wasDragged.current = false;
     });
@@ -108,7 +116,7 @@ export function CityMap({
     });
     setMap(map);
     return () => map.remove();
-  }, []);
+  }, [onLoad]);
 
   useEffect(() => {
     if (!map) return;
@@ -131,7 +139,7 @@ export function CityMap({
     };
   }, [map, isSatellite]);
 
-  // Panning doesn't change which pins overlap, so only zooming needs a new layout
+  // Panning doesn't change which pins overlap, so only zooming and rotating need a new layout
   useEffect(() => {
     if (!map) return;
     const update = () => {
@@ -141,8 +149,10 @@ export function CityMap({
     };
     update();
     map.on("zoom", update);
+    map.on("rotate", update);
     return () => {
       map.off("zoom", update);
+      map.off("rotate", update);
     };
   }, [map, pins]);
 
