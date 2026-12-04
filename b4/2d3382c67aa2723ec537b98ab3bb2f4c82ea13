@@ -1,0 +1,29 @@
+apps/api/src/seed.ts
+  s_9accb0cd679207::t_41c90ce8afd34d 217-228
+apps/web/assets/CREDITS.md
+  s_9accb0cd679207::t_d93da6c18228da 1-16
+apps/web/components/home/EventRow.tsx
+  s_9accb0cd679207::t_0e9fcc55f05985 2,5,14,24-35
+apps/web/components/home/TrendingRow.tsx
+  s_9accb0cd679207::t_aec3ada50d3e2f 2,4,19,29-46
+apps/web/lib/dish-photos.ts
+  s_9accb0cd679207::t_2b6e52a5f8a575 1-17
+apps/web/lib/event-posters.ts
+  s_9accb0cd679207::t_f7f3a343519c9e 2-3,5-6,8,11-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "b42d3382c67aa2723ec537b98ab3bb2f4c82ea13",
+  "prompts": {},
+  "sessions": {
+    "s_9accb0cd679207": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a06a8d6-bc5f-45a5-af3c-ec9df38ccbc9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
