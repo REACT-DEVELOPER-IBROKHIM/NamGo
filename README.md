@@ -4,7 +4,7 @@ Tour planner for Namangan city.
 
 ## Run it locally
 
-You need Node 24 and Docker.
+You need Node 24, plus either Docker (for a local MongoDB) or a MongoDB connection string. To use a connection string, put it in `apps/api/.env` as `MONGODB_URI=...` and `npm run dev` skips Docker.
 
 ```sh
 npm install

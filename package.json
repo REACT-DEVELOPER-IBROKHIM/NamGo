@@ -9,7 +9,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "npm run db && concurrently -k -n api,web \"npm run dev -w @namgo/api\" \"npm run dev -w @namgo/web\"",
+    "dev": "(grep -qs '^MONGODB_URI=' apps/api/.env || npm run db) && concurrently -k -n api,web \"npm run dev -w @namgo/api\" \"npm run dev -w @namgo/web\"",
     "db": "docker start namgo-mongo || docker run -d --name namgo-mongo -p 127.0.0.1:27017:27017 -v namgo-mongo:/data/db mongo:8",
     "seed": "npm run seed -w @namgo/api",
     "lint": "biome ci .",
