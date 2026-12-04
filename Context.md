@@ -76,44 +76,53 @@ The map and the feed are **one experience, not two separate pages**. Whatever th
 ## 5. Features
 
 ### 5.1 Events feed (Home)
+
 - List of events happening in Namangan, sorted by date.
 - **Flower Festival gets priority placement**: large hero card, banner, countdown to opening when it is upcoming, "Live now" badge when it is running.
 - Other events appear as smaller cards (concerts, exhibitions, sports, food events).
 - Filters: date range, category.
 
 ### 5.2 Event detail
+
 - Name, dates, main venue(s), short description, photo gallery.
 - Program highlights by day (for the festival: opening car parade, exhibitions, concerts, food events, etc.).
 - Map of venues.
 - Primary call to action: **Plan my visit**.
 
 ### 5.3 Trip planner (AI itinerary)
+
 - Input: event, arrival date, number of days, starting location, travel mode, budget, interests.
 - Output: a structured, day-by-day itinerary (see the data model in section 8).
 - Each item has a time slot, place, type (event, sight, meal, hotel, parking, transfer), short reason, and coordinates.
 - The user can chat with the planner to adjust ("make day 2 more relaxed", "I want plov for lunch", "we have kids").
 
 ### 5.4 Getting there
+
 - Route from the user's current location (or chosen city) to Namangan.
 - Show distance and estimated travel time for the selected travel mode.
 - Inside the city, routes between consecutive itinerary stops.
 
 ### 5.5 Stay
+
 - Hotel and guesthouse suggestions near the festival venues, filtered by budget.
 - Show distance to the main venue and whether parking is available.
 
 ### 5.6 Parking
+
 - Parking spots near each itinerary stop, with a simple availability indicator.
 - For the hackathon, availability can be mocked (clearly labeled as demo data).
 
 ### 5.7 Food and trending
+
 - Restaurant suggestions for each meal slot, matched to budget and location.
 - **"Trending now" section**: popular dishes or places right now (example: a specific dish at a specific restaurant that is getting attention). Shown as a pop-up card or a horizontal carousel on Home and inside the itinerary.
 
 ### 5.8 Famous places
+
 - Must-see places in Namangan (parks, historical sites, bazaars, viewpoints) that the planner can include in free time slots.
 
 ### 5.9 City map (map + feed in one)
+
 - A full-screen map of Namangan with a draggable bottom sheet. The sheet is a feed of places, and it always matches what the map shows.
 - **Pin categories**, each with its own shape and color from the brand's flower geometry:
   - Festival: the main venue (Babur Park), event locations, the parade route
@@ -159,6 +168,7 @@ Sources: Wikipedia (Namangan), Wikivoyage (Namangan), uzbekistan.travel (Namanga
 **Important:** festival dates change every year (recent editions opened in late May and ran from about one month to 50 days). Never hardcode dates in logic. Store them as event data.
 
 Sources:
+
 - gov.uz, Namangan region: "The 65th International Flower Festival will take place in Namangan" (May 2026)
 - gov.uz, Uzbektourism: "Winners of the 65th International Flower Festival honored in Namangan" (July 2026)
 - gov.uz, Namangan region: "Namangan included in the Guinness World Records" (2026)
@@ -172,17 +182,19 @@ Sources:
 The planner is an LLM agent with tools. It should never make up places, prices, or availability. It must only use data returned by tools.
 
 ### Suggested tools
-| Tool | Purpose |
-|------|---------|
-| `getEvent(eventId)` | Event details, dates, venues, daily program |
-| `listPlaces({ category, near, budget })` | Sights, restaurants, cafes |
-| `listHotels({ near, budget, checkIn, nights })` | Accommodation options |
-| `listParking({ near })` | Parking spots and availability |
-| `getRoute({ from, to, mode })` | Distance, duration, polyline |
-| `getTrending()` | Currently trending dishes and places |
-| `listMapPlaces({ categories, bounds })` | Everything to show on the map inside the visible area, for the given categories |
+
+| Tool                                            | Purpose                                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| `getEvent(eventId)`                             | Event details, dates, venues, daily program                                     |
+| `listPlaces({ category, near, budget })`        | Sights, restaurants, cafes                                                      |
+| `listHotels({ near, budget, checkIn, nights })` | Accommodation options                                                           |
+| `listParking({ near })`                         | Parking spots and availability                                                  |
+| `getRoute({ from, to, mode })`                  | Distance, duration, polyline                                                    |
+| `getTrending()`                                 | Currently trending dishes and places                                            |
+| `listMapPlaces({ categories, bounds })`         | Everything to show on the map inside the visible area, for the given categories |
 
 ### Agent behavior
+
 - Fit festival events into the days the user is in town first, then fill gaps with sights, meals, and rest.
 - Respect realistic timing: travel time between stops, meal times, not too many stops per day.
 - Keep evenings for festival concerts and shows when the program has them.
@@ -195,14 +207,14 @@ The planner is an LLM agent with tools. It should never make up places, prices, 
 ## 8. Data model (TypeScript sketch)
 
 ```ts
-type EventCategory = 'festival' | 'concert' | 'exhibition' | 'sport' | 'food' | 'other';
+type EventCategory = "festival" | "concert" | "exhibition" | "sport" | "food" | "other";
 
 interface CityEvent {
   id: string;
   title: string;
   category: EventCategory;
-  isFeatured: boolean;          // true for the Flower Festival
-  startDate: string;            // ISO date
+  isFeatured: boolean; // true for the Flower Festival
+  startDate: string; // ISO date
   endDate: string;
   venues: Venue[];
   description: string;
@@ -224,17 +236,17 @@ interface Venue {
   lng: number;
 }
 
-type PlaceType = 'sight' | 'restaurant' | 'cafe' | 'hotel' | 'parking' | 'venue';
+type PlaceType = "sight" | "restaurant" | "cafe" | "hotel" | "parking" | "venue";
 
 // Map filter groups (what the chips on the map screen show)
-type MapCategory = 'festival' | 'landmark' | 'food' | 'stay' | 'parking';
+type MapCategory = "festival" | "landmark" | "food" | "stay" | "parking";
 
 interface MapPin {
   id: string;
   category: MapCategory;
-  refId: string;                // id of the Place, Venue or ProgramItem it points to
+  refId: string; // id of the Place, Venue or ProgramItem it points to
   title: string;
-  subtitle?: string;            // e.g. "Main festival venue", "On now: evening concert"
+  subtitle?: string; // e.g. "Main festival venue", "On now: evening concert"
   lat: number;
   lng: number;
   isTrending?: boolean;
@@ -249,7 +261,7 @@ interface Place {
   priceLevel?: 1 | 2 | 3;
   tags: string[];
   isTrending?: boolean;
-  trendingNote?: string;        // e.g. "Everyone is ordering the somsa here this week"
+  trendingNote?: string; // e.g. "Everyone is ordering the somsa here this week"
   parkingAvailable?: boolean;
 }
 
@@ -258,12 +270,12 @@ interface TripRequest {
   arrivalDate: string;
   days: number;
   origin: { lat: number; lng: number; label: string };
-  travelMode: 'car' | 'bus' | 'train' | 'taxi';
-  budget: 'economy' | 'mid' | 'premium';
+  travelMode: "car" | "bus" | "train" | "taxi";
+  budget: "economy" | "mid" | "premium";
   interests: string[];
 }
 
-type ItineraryItemType = 'transfer' | 'event' | 'sight' | 'meal' | 'hotel' | 'parking' | 'free';
+type ItineraryItemType = "transfer" | "event" | "sight" | "meal" | "hotel" | "parking" | "free";
 
 interface ItineraryItem {
   startTime: string;
@@ -304,6 +316,7 @@ interface Itinerary {
 ## 10. Hackathon MVP scope
 
 **Must have for the demo**
+
 1. Home with events list and the Flower Festival as the hero card.
 2. Flower Festival detail page.
 3. Trip setup form (days, origin, budget, interests).
@@ -312,6 +325,7 @@ interface Itinerary {
 6. City map with category pins and the feed in a bottom sheet, filtered together.
 
 **Nice to have**
+
 - Itinerary stops drawn as a route on the map.
 - Chat to edit the itinerary.
 - Parking availability indicator.
@@ -319,6 +333,7 @@ interface Itinerary {
 - Share plan as a link.
 
 **Out of scope for now**
+
 - Real hotel booking or payments.
 - User accounts beyond a simple local save.
 - Live parking sensors.
@@ -333,7 +348,7 @@ interface Itinerary {
 4. Show the generated plan: route to Namangan, hotel near Babur Park with parking, day 1 and day 2 timelines with festival events, meals, and sights.
 5. Show a trending dish card popping up in the plan.
 6. Open the Map tab: tap "Festival" to see the venue zone, then "Landmarks", then tap the Mullah Kyrgyz Madrasah card and show its pin and route.
-6. (If built) ask the AI "make the second day more relaxed" and show the updated plan.
+7. (If built) ask the AI "make the second day more relaxed" and show the updated plan.
 
 ---
 
