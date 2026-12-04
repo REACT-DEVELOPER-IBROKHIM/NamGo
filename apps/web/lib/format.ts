@@ -1,10 +1,13 @@
-// UTC so a date-only string never shifts a day with the server's time zone
-const monthDay = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
+import { LOCALES, type Locale } from "./i18n/config";
 
-/** "May 24 – Jul 12", or "May 24" for a one-day event */
-export const formatDateRange = (start: string, end: string) =>
-  monthDay.formatRange(new Date(start), new Date(end));
+// UTC so a date-only string never shifts a day with the server's time zone
+const monthDay = Object.fromEntries(
+  LOCALES.map((locale) => [
+    locale,
+    new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }),
+  ]),
+) as Record<Locale, Intl.DateTimeFormat>;
+
+/** "May 24 – Jul 12" / "24 мая – 12 июл." / "24-may – 12-iyl", or one date for a one-day event */
+export const formatDateRange = (start: string, end: string, locale: Locale) =>
+  monthDay[locale].formatRange(new Date(start), new Date(end));

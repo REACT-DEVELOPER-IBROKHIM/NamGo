@@ -33,3 +33,6 @@ export type TrendingItem = {
   rank: number;
   source: DataSource;
 };
+
+/** Languages the app and API serve. Uzbek is Latin script. */
+export type Locale = "en" | "uz" | "ru";

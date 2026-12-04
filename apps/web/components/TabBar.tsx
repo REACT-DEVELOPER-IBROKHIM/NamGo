@@ -4,14 +4,20 @@ import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
+import { useT } from "@/lib/i18n/client";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { ExploreIcon, MapIcon, TripIcon } from "./icons";
 
-type Tab = { href: Route; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> };
+type Tab = {
+  href: Route;
+  label: keyof Dictionary["nav"];
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+};
 
 const TABS: Tab[] = [
-  { href: "/", label: "Explore", Icon: ExploreIcon },
-  { href: "/map", label: "Map", Icon: MapIcon },
-  { href: "/trip", label: "My trip", Icon: TripIcon },
+  { href: "/", label: "explore", Icon: ExploreIcon },
+  { href: "/map", label: "map", Icon: MapIcon },
+  { href: "/trip", label: "trip", Icon: TripIcon },
 ];
 
 const isActive = (pathname: string, href: string) =>
@@ -19,10 +25,11 @@ const isActive = (pathname: string, href: string) =>
 
 export function TabBar() {
   const pathname = usePathname();
+  const t = useT();
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t.nav.main}
       className="on-dark fixed inset-x-0 bottom-[max(20px,env(safe-area-inset-bottom))] mx-auto max-w-app px-4"
     >
       <ul className="flex h-17 items-center justify-around rounded-pill bg-ink px-2">
@@ -41,7 +48,7 @@ export function TabBar() {
                 }
               >
                 <Icon width={active ? 20 : 22} height={active ? 20 : 22} />
-                <span className={active ? undefined : "sr-only"}>{label}</span>
+                <span className={active ? undefined : "sr-only"}>{t.nav[label]}</span>
               </Link>
             </li>
           );

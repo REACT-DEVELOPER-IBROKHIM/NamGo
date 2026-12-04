@@ -5,11 +5,11 @@ import { cardPetalAt } from "./petals";
 // Where the petal sits inside each card's art, per the mockup
 const PETAL_POSITION = ["top-8.5 left-10", "top-2.5 left-6", "-top-5 left-7.5"];
 
-export function TrendingRow({ items }: { items: TrendingItem[] }) {
+export function TrendingRow({ items, title }: { items: TrendingItem[]; title: string }) {
   return (
     <section aria-labelledby="trending-title" className="pt-7.5">
       <h2 id="trending-title" className="px-5 pb-3.5 font-display text-section-title">
-        Trending now
+        {title}
       </h2>
       <ul className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 [scrollbar-width:none]">
         {items.map((item, i) => {
