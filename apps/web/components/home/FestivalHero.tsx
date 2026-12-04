@@ -34,15 +34,15 @@ export function FestivalHero({ event, status }: { event: CityEvent; status: Even
   return (
     // isolate + -z-10 keeps the decoration under the text without positioning the text,
     // so the title link's ::after can stretch over the whole card
-    <article className="on-dark relative isolate mx-4 flex h-110 flex-col justify-end gap-3 overflow-hidden rounded-32 bg-festival p-5.5 text-on-dark">
+    <article className="on-dark relative isolate mx-4 flex h-85 flex-col justify-end gap-3 overflow-hidden rounded-32 bg-festival p-5.5 text-on-dark">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="absolute -top-17.5 -right-17.5 size-62.5 rounded-full bg-coral" />
-        <div className="absolute top-10 right-30 h-15 w-30 rounded-b-full bg-pink" />
-        <div className="absolute top-42 right-7 size-21 rounded-[84px_0] bg-sun" />
-        <div className="absolute top-29.5 right-37.5 size-7.5 rounded-full bg-sun" />
-        <div className="absolute top-37.5 -left-7.5 size-27.5 rounded-full border-14 border-festival-raised" />
+        <div className="absolute -top-15 -right-15 size-47.5 rounded-full bg-coral" />
+        <div className="absolute top-6 right-25 h-11 w-22 rounded-b-full bg-pink" />
+        <div className="absolute top-24 right-3 size-12 rounded-[48px_0] bg-sun" />
+        <div className="absolute top-21 right-34 size-6 rounded-full bg-sun" />
+        <div className="absolute -top-8 -left-8 size-24 rounded-full border-12 border-festival-raised" />
         {event.edition && (
-          <div className="absolute top-9 right-10 font-display text-numeral-xl text-festival">
+          <div className="absolute top-4 right-7 font-display text-numeral-lg text-festival">
             {event.edition}
           </div>
         )}

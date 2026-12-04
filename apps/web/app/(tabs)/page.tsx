@@ -22,7 +22,7 @@ export default async function HomePage() {
   return (
     <>
       <HomeHeader />
-      <div className="pt-4.5">
+      <div className="pt-4">
         {hero && <FestivalHero event={hero} status={eventStatus(hero, now)} />}
       </div>
       {trending.length > 0 && <TrendingRow items={trending} />}
