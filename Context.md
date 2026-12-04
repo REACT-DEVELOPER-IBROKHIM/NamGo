@@ -305,11 +305,15 @@ interface Itinerary {
 
 ## 9. Tech stack (default, change if the team decides otherwise)
 
-- **Frontend:** React + Vite + TypeScript, Tailwind CSS, Zustand for client state, React Query for server state. Mobile-first layout (most users will be on phones).
-- **Backend:** Node.js + Express + TypeScript.
+The repo is an npm workspaces monorepo on Node 24 and TypeScript. `CLAUDE.md` at the root has the commands and deploy rules.
+
+- **Frontend (`apps/web`):** Next.js App Router, deployed by Vercel. Tailwind CSS v4 with the NamGo design tokens in `app/styles/tokens.css`. Zustand for client state. Mobile-first layout (most users will be on phones).
+- **Server data in the frontend:** only server code in `apps/web` calls the API; `API_URL` is never exposed to the browser and there is no CORS. Fetch in server components. When a client component needs async data (React Query), it calls a Next.js route handler or server action, never the API directly.
+- **Backend (`apps/api`):** Hono on AWS Lambda, MongoDB with the native driver. Keep API changes backward compatible, because web and API deploy separately.
+- **Shared types (`packages/shared`):** the types for the JSON the API returns, used by both apps. The data model in section 8 belongs here as it gets built.
 - **AI:** LLM with tool calling for the planner. API keys live only on the backend, never in the frontend.
 - **Maps and routing:** a third-party provider, to be decided by the team. Options that work in Uzbekistan include Yandex Maps, 2GIS, and Google Maps. Wrap it behind our own small map layer (a `<CityMap>` component that takes `MapPin[]`, plus a backend `getRoute` service) so the provider can be swapped without touching screens. Style the map tiles in muted tones so our colored pins stand out. Keep the selected category and selected pin in Zustand so the map and the feed share one source of truth.
-- **Data for the hackathon:** seeded JSON files (events, places, hotels, parking, trending). Real integrations come later.
+- **Data for the hackathon:** seed data in MongoDB, added by `npm run seed` (events, places, hotels, parking, trending). Real integrations come later.
 
 ---
 
