@@ -1,0 +1,42 @@
+apps/web/lib/i18n/dictionaries/ru.ts
+  s_e721832d5321d7::t_ede005f2bb4bbe 25
+apps/web/app/globals.css
+  s_e721832d5321d7::t_71ab7f09582872 120-189
+apps/web/components/home/PullToRefresh.tsx
+  s_81dee8924c5423::t_2fc439637c693d 1-105
+apps/web/app/(tabs)/page.tsx
+  s_81dee8924c5423::t_7846e3d5b2f061 5,30,50
+apps/web/components/home/HomeHeader.tsx
+  s_e721832d5321d7::t_db72d642beee7e 1,18-22
+  s_e721832d5321d7::t_5c3752f6287f63 23-29
+apps/web/lib/i18n/dictionaries/uz.ts
+  s_e721832d5321d7::t_175d32d291d2da 21
+apps/web/lib/i18n/dictionaries/en.ts
+  s_e721832d5321d7::t_e11d8c122cd7ce 13
+apps/web/components/home/Logo.tsx
+  s_81dee8924c5423::t_37cd8930172fde 1-12,14-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "5ac5a8a9d3274d4c525bcb94e7f919c259962e9a",
+  "prompts": {},
+  "sessions": {
+    "s_81dee8924c5423": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2061db3a-1556-43a6-ae96-cb2e79640449",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    },
+    "s_e721832d5321d7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3127408f-ecaf-4d47-8954-8ad10a2763a3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
