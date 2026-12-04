@@ -117,3 +117,73 @@
     transform: scale(0) rotate(-90deg);
   }
 }
+
+/* Pull to refresh on Home. Home handles the pull itself, so the browser's own refresh and bounce stay out of the way */
+:root:has(.pull-refresh) {
+  overscroll-behavior-y: none;
+}
+.pull-refresh {
+  --pull: 0px;
+  --open: 0;
+}
+.pull-content {
+  transform: translateY(var(--pull));
+}
+/* Centered in the gap the page leaves as it moves down */
+.pull-indicator {
+  opacity: min(1, calc(var(--open) * 2));
+  transform: translateY(calc(var(--pull) / 2 - 50%));
+}
+/* Petals grow out of the center and the flower turns into place as the pull reaches the trigger */
+.pull-logo {
+  transform: scale(calc(0.6 + var(--open) * 0.4)) rotate(calc((var(--open) - 1) * 180deg));
+}
+.pull-logo .logo-petal {
+  transform: translate(calc(var(--tx) * (1 - var(--open))), calc(var(--ty) * (1 - var(--open))))
+    scale(var(--open));
+}
+/* Springs back on release; follows the finger exactly while dragging */
+.pull-refresh:not([data-dragging])
+  :is(.pull-content, .pull-indicator, .pull-logo, .pull-logo .logo-petal) {
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1),
+    opacity 0.3s ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* While loading the flower keeps spinning, petals drawing in and out one after another */
+  .pull-refresh[data-refreshing] .pull-logo {
+    animation: logo-spin 1.4s linear infinite;
+  }
+  .pull-refresh[data-refreshing] .pull-logo .logo-petal {
+    animation: logo-breathe 0.7s ease-in-out infinite alternate;
+  }
+  .pull-refresh[data-refreshing] .pull-logo .logo-petal:nth-child(2) {
+    animation-delay: -0.175s;
+  }
+  .pull-refresh[data-refreshing] .pull-logo .logo-petal:nth-child(3) {
+    animation-delay: -0.35s;
+  }
+  .pull-refresh[data-refreshing] .pull-logo .logo-petal:nth-child(4) {
+    animation-delay: -0.525s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pull-refresh[data-refreshing] .pull-logo {
+    animation: logo-fade 0.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes logo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes logo-breathe {
+  to {
+    transform: translate(calc(var(--tx) * 0.4), calc(var(--ty) * 0.4)) scale(0.75);
+  }
+}
+@keyframes logo-fade {
+  to {
+    opacity: 0.4;
+  }
+}

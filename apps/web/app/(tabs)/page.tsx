@@ -2,6 +2,7 @@ import type { CityEvent } from "@namgo/shared";
 import { EventRow } from "@/components/home/EventRow";
 import { FestivalHero } from "@/components/home/FestivalHero";
 import { HomeHeader } from "@/components/home/HomeHeader";
+import { PullToRefresh } from "@/components/home/PullToRefresh";
 import { TrendingRow } from "@/components/home/TrendingRow";
 import { getEvents, getTrending } from "@/lib/api";
 import { today } from "@/lib/clock";
@@ -26,7 +27,7 @@ export default async function HomePage() {
   const others = events.filter((e) => !e.isFeatured && eventStatus(e, now).kind !== "ended");
 
   return (
-    <>
+    <PullToRefresh>
       <HomeHeader />
       <div className="pt-4">
         {hero && <FestivalHero event={hero} status={eventStatus(hero, now)} />}
@@ -46,6 +47,6 @@ export default async function HomePage() {
           </ul>
         </section>
       )}
-    </>
+    </PullToRefresh>
   );
 }

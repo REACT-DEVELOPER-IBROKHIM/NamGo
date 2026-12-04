@@ -16,14 +16,13 @@ export const ru: Dictionary = {
   },
   menu: {
     language: "Язык",
-    city: "Город",
-    namangan: "Наманган",
     current: (menu, value) => `${menu}: ${value}`,
   },
   home: {
     title: "Что происходит в Намангане",
     trending: "Сейчас в тренде",
     alsoInCity: "Ещё в городе",
+    refreshing: "Обновляем…",
   },
   status: {
     live: "Идёт сейчас",

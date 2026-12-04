@@ -46,13 +46,6 @@ export const BackIcon = (props: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
-export const PinIcon = (props: SVGProps<SVGSVGElement>) => (
-  <Icon width={16} height={16} {...props}>
-    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-    <circle cx="12" cy="9.5" r="2.5" />
-  </Icon>
-);
-
 export const ArrowIcon = (props: SVGProps<SVGSVGElement>) => (
   <Icon width={18} height={18} strokeWidth={2.4} {...props}>
     <path d="M5 12h14M13 6l6 6-6 6" />
