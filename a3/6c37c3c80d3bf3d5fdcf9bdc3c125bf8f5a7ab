@@ -1,0 +1,19 @@
+Context.md
+  s_0c2ca0e7f7fc1e::t_7f37959335055c 308-313,316
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "a36c37c3c80d3bf3d5fdcf9bdc3c125bf8f5a7ab",
+  "prompts": {},
+  "sessions": {
+    "s_0c2ca0e7f7fc1e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "587fdab4-b07d-4867-9f01-3e26afe69d92",
+        "model": "unknown"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
