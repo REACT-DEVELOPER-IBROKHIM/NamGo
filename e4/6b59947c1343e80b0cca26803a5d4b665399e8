@@ -1,0 +1,27 @@
+apps/web/app/(tabs)/page.tsx
+  s_58f7a51d90f73d::t_930133f4990e9c 25
+apps/web/components/home/FestivalHero.tsx
+  s_58f7a51d90f73d::t_a78e712423396c 37,39-43,45
+apps/web/components/home/HeaderMenu.tsx
+  s_58f7a51d90f73d::t_4c05a72b0574da 1-43
+apps/web/components/home/HomeHeader.tsx
+  s_58f7a51d90f73d::t_b32d9ed042fbd6 1-2,7,13-33,35
+apps/web/components/icons.tsx
+  s_58f7a51d90f73d::t_41ab1b401019c1 73-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "e46b59947c1343e80b0cca26803a5d4b665399e8",
+  "prompts": {},
+  "sessions": {
+    "s_58f7a51d90f73d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "43b6a247-fb89-48f5-9440-c172f7c6325d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
