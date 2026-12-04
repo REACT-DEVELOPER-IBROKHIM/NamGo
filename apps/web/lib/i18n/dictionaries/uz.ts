@@ -14,6 +14,17 @@ export const uz: Dictionary = {
     language: "Til",
     current: (menu, value) => `${menu}: ${value}`,
   },
+  currency: {
+    open: "Valyuta kalkulyatori",
+    title: "Valyuta",
+    close: "Yopish",
+    yourCurrency: "Valyutangiz",
+    swap: "Yoʻnalishni almashtirish",
+    today: (change: string) => `bugun ${change}`,
+    banknotes: (code: string) => `Soʻm kupyuralari ${code} hisobida`,
+    source: (date: string) =>
+      `Markaziy bankning ${date} uchun rasmiy kursi. Ayirboshlash shoxobchalari va banklarda kurs biroz farq qilishi mumkin.`,
+  },
   home: {
     title: "Namanganda nimalar boʻlyapti",
     trending: "Hozir mashhur",

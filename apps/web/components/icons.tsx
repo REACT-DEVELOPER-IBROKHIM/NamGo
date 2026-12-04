@@ -119,3 +119,15 @@ export const CheckIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </Icon>
 );
+
+export const CurrencyIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={18} height={18} {...props}>
+    <path d="M12 3v18M16.5 7.5C15.8 6 14.2 5 12 5c-2.5 0-4.5 1.3-4.5 3.4S9.5 11.4 12 12s4.5 1.5 4.5 3.6S14.5 19 12 19c-2.2 0-3.8-1-4.5-2.5" />
+  </Icon>
+);
+
+export const SwapIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={20} height={20} strokeWidth={2.4} {...props}>
+    <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />
+  </Icon>
+);

@@ -6,6 +6,17 @@ export const en = {
     language: "Language",
     current: (menu: string, value: string) => `${menu}: ${value}`,
   },
+  currency: {
+    open: "Currency converter",
+    title: "Currency",
+    close: "Close",
+    yourCurrency: "Your currency",
+    swap: "Swap direction",
+    today: (change: string) => `${change} today`,
+    banknotes: (code: string) => `Uzbek banknotes in ${code}`,
+    source: (date: string) =>
+      `Official Central Bank rate for ${date}. Exchange booths and banks may differ slightly.`,
+  },
   home: {
     title: "What’s on in Namangan",
     trending: "Trending now",
