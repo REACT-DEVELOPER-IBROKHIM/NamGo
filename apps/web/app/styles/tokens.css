@@ -1,0 +1,113 @@
+/*
+ * NamGo design tokens. Mirrors the NamGo Design System (its README has the usage rules).
+ * Each --color-* / --radius-* / --text-* here becomes a Tailwind utility: bg-sand, rounded-22, text-heading-1.
+ * Spacing and control heights use Tailwind's default 4px scale: p-5.5 = 22px, h-15 = 60px.
+ */
+
+@theme {
+  /* Brand palette only: drop Tailwind's default colors so off-brand ones can't creep in */
+  --color-*: initial;
+
+  /* Grounds and lines */
+  --color-sand: #f5f3ef;
+  --color-card: #ffffff;
+  --color-line: #e2ded7;
+  --color-rail: #d9d4cc;
+
+  /* Ink: text and dark surfaces */
+  --color-ink: #141414;
+  --color-ink-body: #3a3733;
+  --color-ink-muted: #5e5a55;
+  --color-ink-raised: #262626;
+  --color-on-dark: #ffffff;
+  --color-on-ink-muted: #c9c5bf;
+
+  /* Festival green: the festival itself and selected states */
+  --color-festival: #0f3b2e;
+  --color-festival-raised: #1d5a47;
+  --color-on-festival-muted: #cfe3da;
+
+  /* Petal colors. Text on coral, pink and sun is always ink */
+  --color-coral: #ff5a36;
+  --color-coral-text: #c2381a;
+  --color-coral-soft: #ffe7df;
+  --color-pink: #f7b2c8;
+  --color-pink-soft: #fce3ec;
+  --color-sun: #ffc93c;
+  --color-sun-soft: #fff2cc;
+
+  /* Radii grow with the card's size */
+  --radius-16: 16px;
+  --radius-18: 18px;
+  --radius-20: 20px;
+  --radius-22: 22px;
+  --radius-24: 24px;
+  --radius-28: 28px;
+  --radius-32: 32px;
+  --radius-36: 36px;
+  --radius-pill: 999px;
+
+  /* Type styles set size, line height, tracking and weight. Pair display ones with font-display */
+  --text-numeral-xl: 96px;
+  --text-numeral-xl--line-height: 1;
+  --text-numeral-xl--letter-spacing: -6px;
+  --text-numeral-xl--font-weight: 800;
+  --text-numeral-lg: 76px;
+  --text-numeral-lg--line-height: 1;
+  --text-numeral-lg--letter-spacing: -3px;
+  --text-numeral-lg--font-weight: 800;
+  --text-heading-1: 30px;
+  --text-heading-1--line-height: 1.1;
+  --text-heading-1--letter-spacing: -1px;
+  --text-heading-1--font-weight: 700;
+  --text-hero-title: 27px;
+  --text-hero-title--line-height: 1.12;
+  --text-hero-title--letter-spacing: -0.8px;
+  --text-hero-title--font-weight: 700;
+  --text-form-title: 22px;
+  --text-form-title--line-height: 1.2;
+  --text-form-title--font-weight: 700;
+  --text-wordmark: 22px;
+  --text-wordmark--letter-spacing: -0.5px;
+  --text-wordmark--font-weight: 800;
+  --text-stat-value: 20px;
+  --text-stat-value--font-weight: 700;
+  --text-section-title: 19px;
+  --text-section-title--font-weight: 700;
+  --text-route-city: 18px;
+  --text-route-city--font-weight: 700;
+  --text-time: 14px;
+  --text-time--font-weight: 700;
+
+  --text-button-lg: 17px;
+  --text-button-lg--font-weight: 700;
+  --text-card-title: 16px;
+  --text-card-title--line-height: 1.2;
+  --text-card-title--font-weight: 700;
+  --text-input: 16px;
+  --text-input--font-weight: 500;
+  --text-body-lg: 15px;
+  --text-body-lg--line-height: 1.55;
+  --text-body-lg--font-weight: 400;
+  --text-label: 15px;
+  --text-label--font-weight: 700;
+  --text-button-md: 14px;
+  --text-button-md--font-weight: 600;
+  --text-reason: 14px;
+  --text-reason--line-height: 1.4;
+  --text-reason--font-weight: 400;
+  --text-eyebrow: 13px;
+  --text-eyebrow--letter-spacing: 0.8px;
+  --text-eyebrow--font-weight: 700;
+  --text-meta: 13px;
+  --text-meta--font-weight: 400;
+  --text-badge: 12px;
+  --text-badge--letter-spacing: 0.6px;
+  --text-badge--font-weight: 700;
+}
+
+/* Font families come from next/font variables set on <html> in app/layout.tsx */
+@theme inline {
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-display: var(--font-unbounded), sans-serif;
+}
