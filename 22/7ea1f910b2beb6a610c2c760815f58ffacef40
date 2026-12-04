@@ -1,0 +1,21 @@
+apps/web/components/home/FestivalHero.tsx
+  s_81dee8924c5423::t_37d20d5fe2f078 2,5,35-52,54,60-76
+apps/web/lib/event-posters.ts
+  s_81dee8924c5423::t_a615a1e7d2ddb2 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "227ea1f910b2beb6a610c2c760815f58ffacef40",
+  "prompts": {},
+  "sessions": {
+    "s_81dee8924c5423": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2061db3a-1556-43a6-ae96-cb2e79640449",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
