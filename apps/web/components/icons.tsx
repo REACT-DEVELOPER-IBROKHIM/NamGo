@@ -70,3 +70,47 @@ export const ChevronIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M9 6l6 6-6 6" />
   </Icon>
 );
+
+export const BedIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon {...props}>
+    <path d="M3 19V6M3 16h18M21 19v-5a3 3 0 0 0-3-3h-7v5" />
+    <circle cx="7" cy="11.5" r="1.8" />
+  </Icon>
+);
+
+export const RestaurantIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon {...props}>
+    <path d="M7 3v18M4 3v4a3 3 0 0 0 6 0V3M17 21V3c-2 1.5-3 4.5-3 8.5 0 1 .5 1.5 1.5 1.5H17" />
+  </Icon>
+);
+
+export const StarIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={14} height={14} fill="currentColor" className="text-sun" {...props}>
+    <path d="M12 4l2.5 5.1 5.5.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z" />
+  </Icon>
+);
+
+export const PhoneIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={18} height={18} {...props}>
+    <path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z" />
+  </Icon>
+);
+
+export const RouteIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={18} height={18} {...props}>
+    <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />
+  </Icon>
+);
+
+export const LocateIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={20} height={20} {...props}>
+    <circle cx="12" cy="12" r="6.5" />
+    <path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" />
+  </Icon>
+);
+
+export const CloseIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={20} height={20} strokeWidth={2.4} {...props}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);

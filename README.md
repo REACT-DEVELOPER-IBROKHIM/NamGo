@@ -28,6 +28,29 @@ The app then treats that date as today. Leave it unset to use the real date. Set
 | `npm test`          | Run tests (needs `npm run db`)   |
 | `npm run build`     | Build both apps                  |
 
+## Hotels API
+
+Read-only. Hotels live in the Atlas database and `npm run seed` doesn't add them, so a local Docker database shows an empty map.
+
+| Endpoint              | Returns                                                             |
+| --------------------- | ------------------------------------------------------------------- |
+| `GET /hotels`         | `{ data, meta }`, filtered, sorted and paged                        |
+| `GET /hotels/near`    | Hotels around a point, nearest first, each with `distance_m`        |
+| `GET /hotels/filters` | Types, cities, amenities and stars with counts, and the price range |
+| `GET /hotels/:slug`   | One hotel, or 404                                                   |
+
+- **`/hotels` filters:** `q`, `type`, `city`, `stars`, `min_stars`, `min_rating`, `price_min`, `price_max`, `has_price=true`, `amenities`. `type` and `amenities` take comma-separated lists.
+- **`/hotels` sorting and paging:** `sort` is `rating`, `price`, `reviews` or `name`, with `-` in front for descending. Hotels without a value come last. `limit` is 20 by default and 50 at most.
+- **`/hotels/near`:** needs `lat` and `lng`. Also takes `radius_km` (3 by default, 50 at most), `type`, `min_rating` and `limit`.
+- Bad parameters return 400 with `{ "error": "..." }`. Prices are whole UZS per night.
+
+```sh
+curl "http://localhost:4000/hotels?type=hotel,hostel&min_rating=4.5&sort=price"
+curl "http://localhost:4000/hotels/near?lat=41.0007&lng=71.6683&radius_km=1"
+curl "http://localhost:4000/hotels/filters"
+curl "http://localhost:4000/hotels/milliy-hotel"
+```
+
 ## How changes ship
 
 1. Open a pull request. GitHub Actions runs lint, types, tests and builds, and Vercel posts a preview link.

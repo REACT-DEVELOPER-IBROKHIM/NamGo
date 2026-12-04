@@ -1,5 +1,5 @@
 import "server-only";
-import type { CityEvent, TrendingItem } from "@namgo/shared";
+import type { CityEvent, HotelList, TrendingItem } from "@namgo/shared";
 import { connection } from "next/server";
 
 export class ApiError extends Error {
@@ -30,3 +30,5 @@ async function apiGet<T>(path: string): Promise<T> {
 
 export const getEvents = () => apiGet<CityEvent[]>("/events");
 export const getTrending = () => apiGet<TrendingItem[]>("/trending");
+// 50 is the API's page limit. Past that, load hotels by map area instead
+export const getHotels = () => apiGet<HotelList>("/hotels?limit=50");
