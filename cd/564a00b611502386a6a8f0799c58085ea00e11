@@ -1,0 +1,40 @@
+apps/web/lib/i18n/dictionaries/uz.ts
+  s_e721832d5321d7::t_175d32d291d2da 19-29
+apps/web/lib/i18n/dictionaries/ru.ts
+  s_e721832d5321d7::t_ede005f2bb4bbe 25-35
+apps/web/app/globals.css
+  s_e721832d5321d7::t_71ab7f09582872 176-180
+apps/web/lib/i18n/dictionaries/en.ts
+  s_e721832d5321d7::t_e11d8c122cd7ce 11-21
+apps/web/components/icons.tsx
+  s_e721832d5321d7::t_ad7340bb40b1cb 129-142
+apps/web/components/home/HomeHeader.tsx
+  s_e721832d5321d7::t_db72d642beee7e 6-7,22-25,52-55
+  s_e721832d5321d7::t_255145123856da 1,56
+apps/web/components/home/CurrencyConverter.tsx
+  s_e721832d5321d7::t_6a757c46efd940 1-269
+apps/web/lib/currency.ts
+  s_e721832d5321d7::t_f23fada83e785b 1-63
+apps/web/lib/format.ts
+  s_e721832d5321d7::t_da2749559b2d0b 14-16
+apps/web/lib/i18n/client.tsx
+  s_e721832d5321d7::t_cc75a35bab1c14 14-15,17
+apps/web/lib/rates.ts
+  s_e721832d5321d7::t_1ca60744876bcf 1-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "cd564a00b611502386a6a8f0799c58085ea00e11",
+  "prompts": {},
+  "sessions": {
+    "s_e721832d5321d7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3127408f-ecaf-4d47-8954-8ad10a2763a3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
