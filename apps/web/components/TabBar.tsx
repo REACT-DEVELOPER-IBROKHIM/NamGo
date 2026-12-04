@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { type ComponentType, type CSSProperties, type SVGProps, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { ExploreIcon, GuideIcon, MapIcon, TripIcon } from "./icons";
+import { LiveGuideFace } from "./guide/LiveGuideFace";
+import { ExploreIcon, MapIcon, TripIcon } from "./icons";
 import { TabFlower } from "./TabFlower";
 
 type Tab = {
@@ -15,13 +16,15 @@ type Tab = {
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
   /** The pill lights up on this tab, marking it as the AI's space */
   glow?: boolean;
+  /** Overrides the icon's size in both states; the Guide's face runs larger so it reads */
+  iconSize?: string;
 };
 
 const TABS: Tab[] = [
   { href: "/", label: "explore", Icon: ExploreIcon },
   { href: "/map", label: "map", Icon: MapIcon },
   { href: "/trip", label: "trip", Icon: TripIcon },
-  { href: "/guide", label: "guide", Icon: GuideIcon, glow: true },
+  { href: "/guide", label: "guide", Icon: LiveGuideFace, glow: true, iconSize: "size-7" },
 ];
 
 const isActive = (pathname: string, href: string) =>
@@ -46,7 +49,7 @@ export function TabBar() {
     >
       {/* isolate keeps the pill above the bar but under the icons; overflow keeps the Guide glow inside the bar */}
       <ul className="relative isolate flex overflow-hidden h-17 items-center justify-around rounded-pill bg-ink px-2">
-        {TABS.map(({ href, label, Icon }, i) => {
+        {TABS.map(({ href, label, Icon, iconSize }, i) => {
           const current = i === active;
           return (
             <li key={href}>
@@ -59,7 +62,9 @@ export function TabBar() {
                   current ? "px-4.5 text-ink" : "px-3.25 text-sand"
                 }`}
               >
-                <span className={`tab-icon relative ${current ? "size-5" : "size-5.5"}`}>
+                <span
+                  className={`tab-icon relative ${iconSize ?? (current ? "size-5" : "size-5.5")}`}
+                >
                   {current && previous !== null && <TabFlower />}
                   <Icon width="100%" height="100%" />
                 </span>

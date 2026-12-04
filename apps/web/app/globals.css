@@ -254,7 +254,7 @@ html:has(dialog:modal) {
   overflow: hidden;
 }
 
-/* Guide chat. Messages rise in; while waiting, the guide's flower thinks like the refresh loader */
+/* Guide chat. Messages rise in */
 @media (prefers-reduced-motion: no-preference) {
   .guide-message {
     animation: guide-rise 0.35s cubic-bezier(0.3, 0.7, 0.3, 1) both;
@@ -262,20 +262,53 @@ html:has(dialog:modal) {
   .guide-dot {
     animation: guide-dot 1s ease-in-out infinite;
   }
-  .logo-thinking {
-    animation: logo-spin 1.4s linear infinite;
+}
+
+/* Guide face. Live faces blink and glance around; blink and glance run on different clocks so they rarely line up.
+   The outline's morph is SVG <animate>, switched off in GuideFace under reduced motion */
+.guide-face .face-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-face[data-live] .face-eye {
+    animation: face-blink 4.2s infinite;
   }
-  .logo-thinking .logo-petal {
-    animation: logo-breathe 0.7s ease-in-out infinite alternate;
+  .guide-face[data-live] .face-look {
+    animation: face-look 7s ease-in-out infinite;
   }
-  .logo-thinking .logo-petal:nth-child(2) {
-    animation-delay: -0.175s;
+  .guide-face .face-mood {
+    animation: face-mood-in 0.2s ease-out both;
   }
-  .logo-thinking .logo-petal:nth-child(3) {
-    animation-delay: -0.35s;
+}
+@keyframes face-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
   }
-  .logo-thinking .logo-petal:nth-child(4) {
-    animation-delay: -0.525s;
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes face-look {
+  0%,
+  40%,
+  100% {
+    transform: translate(0, 0);
+  }
+  48%,
+  60% {
+    transform: translate(4px, -1px);
+  }
+  68%,
+  78% {
+    transform: translate(-3px, 0);
+  }
+}
+@keyframes face-mood-in {
+  from {
+    opacity: 0;
   }
 }
 @keyframes guide-rise {

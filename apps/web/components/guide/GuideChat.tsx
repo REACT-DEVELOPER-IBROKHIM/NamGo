@@ -1,7 +1,6 @@
 "use client";
 
-import type { AssistantReply } from "@namgo/shared";
-import { type ComponentType, type SVGProps, useEffect, useRef, useTransition } from "react";
+import { type ComponentType, type SVGProps, useEffect, useRef } from "react";
 import { GuideIcon, PhoneIcon, RestaurantIcon, RouteIcon } from "@/components/icons";
 import { askGuide } from "@/lib/assistant/actions";
 import { useGuideStore } from "@/lib/assistant/store";
@@ -25,8 +24,7 @@ const STARTERS: Starter[] = [
 
 export function GuideChat() {
   const t = useT();
-  const { messages, add } = useGuideStore();
-  const [pending, startTransition] = useTransition();
+  const { messages, add, pending, setPending } = useGuideStore();
   const end = useRef<HTMLDivElement>(null);
 
   // Keeps the newest message and the typing bubble in view
@@ -35,19 +33,25 @@ export function GuideChat() {
       end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, pending]);
 
-  const send = (input: string, photoUrl?: string) => {
+  const send = async (input: string, photoUrl?: string) => {
     const text = input.trim();
     if (pending || (!text && !photoUrl)) return;
     add({ id: crypto.randomUUID(), role: "user", text, photoUrl });
-    startTransition(async () => {
-      let reply: AssistantReply;
-      try {
-        reply = await askGuide(text, photoUrl !== undefined);
-      } catch {
-        reply = { text: t.guide.offline };
-      }
+    // Pending lives in the store, so the tab-bar face thinks even if the user leaves the chat
+    setPending(true);
+    try {
+      const reply = await askGuide(text, photoUrl !== undefined);
       add({ id: crypto.randomUUID(), role: "guide", reply });
-    });
+    } catch {
+      add({
+        id: crypto.randomUUID(),
+        role: "guide",
+        reply: { text: t.guide.offline },
+        failed: true,
+      });
+    } finally {
+      setPending(false);
+    }
   };
 
   return (

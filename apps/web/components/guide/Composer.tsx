@@ -1,7 +1,8 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { CameraIcon, CloseIcon, SendIcon } from "@/components/icons";
+import { useGuideStore } from "@/lib/assistant/store";
 import { useT } from "@/lib/i18n/client";
 
 type Props = {
@@ -14,7 +15,15 @@ export function Composer({ pending, onSend }: Props) {
   const t = useT();
   const [text, setText] = useState("");
   const [photoUrl, setPhotoUrl] = useState<string>();
-  const canSend = !pending && (text.trim() !== "" || photoUrl !== undefined);
+  const hasDraft = text.trim() !== "" || photoUrl !== undefined;
+  const canSend = !pending && hasDraft;
+  const setHasDraft = useGuideStore((s) => s.setHasDraft);
+
+  // The face listens while there's a draft; leaving the tab clears it so it can't stay stuck listening
+  useEffect(() => {
+    setHasDraft(hasDraft);
+  }, [hasDraft, setHasDraft]);
+  useEffect(() => () => setHasDraft(false), [setHasDraft]);
 
   const removePhoto = () => {
     if (photoUrl) URL.revokeObjectURL(photoUrl);

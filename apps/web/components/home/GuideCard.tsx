@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowIcon, GuideIcon } from "@/components/icons";
+import { LiveGuideFace } from "@/components/guide/LiveGuideFace";
+import { ArrowIcon } from "@/components/icons";
 
 // Compact on purpose: the festival hero stays the loudest thing on Home
 export function GuideCard({ title, body }: { title: string; body: string }) {
@@ -9,9 +10,7 @@ export function GuideCard({ title, body }: { title: string; body: string }) {
         href="/guide"
         className="flex items-center gap-3.5 rounded-24 bg-card p-4 transition-transform duration-150 ease-out motion-safe:active:scale-[0.98]"
       >
-        <span className="flex size-11 flex-none items-center justify-center rounded-pill bg-coral-soft text-coral-text">
-          <GuideIcon />
-        </span>
+        <LiveGuideFace className="size-11 flex-none" />
         <span className="min-w-0 flex-1">
           <span className="block text-card-title">{title}</span>
           <span className="block pt-0.5 text-meta text-ink-muted">{body}</span>
