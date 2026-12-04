@@ -1,0 +1,276 @@
+import type { ContactDoc, PriceDoc } from "./guide-tools.ts";
+
+// Demo ballparks in so'm, to be replaced by real price data (Context.md, section 5.10)
+export const prices: PriceDoc[] = [
+  {
+    slug: "tashkent",
+    kind: "fare",
+    title: "Tashkent → Namangan, shared taxi",
+    unit: "per seat",
+    min: 120000,
+    max: 180000,
+    source: "demo",
+    translations: {
+      uz: { title: "Toshkent → Namangan, yoʻlovchi taksi", unit: "bir oʻrin" },
+      ru: { title: "Ташкент → Наманган, попутное такси", unit: "за место" },
+    },
+  },
+  {
+    slug: "fergana",
+    kind: "fare",
+    title: "Fergana → Namangan, shared taxi",
+    unit: "per seat",
+    min: 50000,
+    max: 80000,
+    source: "demo",
+    translations: {
+      uz: { title: "Fargʻona → Namangan, yoʻlovchi taksi", unit: "bir oʻrin" },
+      ru: { title: "Фергана → Наманган, попутное такси", unit: "за место" },
+    },
+  },
+  {
+    slug: "andijan",
+    kind: "fare",
+    title: "Andijan → Namangan, shared taxi",
+    unit: "per seat",
+    min: 40000,
+    max: 70000,
+    source: "demo",
+    translations: {
+      uz: { title: "Andijon → Namangan, yoʻlovchi taksi", unit: "bir oʻrin" },
+      ru: { title: "Андижан → Наманган, попутное такси", unit: "за место" },
+    },
+  },
+  {
+    slug: "kokand",
+    kind: "fare",
+    title: "Kokand → Namangan, shared taxi",
+    unit: "per seat",
+    min: 50000,
+    max: 80000,
+    source: "demo",
+    translations: {
+      uz: { title: "Qoʻqon → Namangan, yoʻlovchi taksi", unit: "bir oʻrin" },
+      ru: { title: "Коканд → Наманган, попутное такси", unit: "за место" },
+    },
+  },
+  {
+    slug: "airport",
+    kind: "fare",
+    title: "Airport → city center",
+    unit: "per ride",
+    min: 30000,
+    max: 60000,
+    source: "demo",
+    translations: {
+      uz: { title: "Aeroport → shahar markazi", unit: "bir safar" },
+      ru: { title: "Аэропорт → центр города", unit: "за поездку" },
+    },
+  },
+  {
+    slug: "city",
+    kind: "fare",
+    title: "Ride within Namangan",
+    unit: "per ride",
+    min: 12000,
+    max: 30000,
+    source: "demo",
+    translations: {
+      uz: { title: "Namangan ichida", unit: "bir safar" },
+      ru: { title: "Поездка по Намангану", unit: "за поездку" },
+    },
+  },
+  {
+    slug: "plov",
+    kind: "product",
+    title: "Plov",
+    unit: "per portion",
+    min: 35000,
+    max: 50000,
+    source: "demo",
+    translations: {
+      uz: { title: "Osh", unit: "bir porsiya" },
+      ru: { title: "Плов", unit: "за порцию" },
+    },
+  },
+  {
+    slug: "somsa",
+    kind: "product",
+    title: "Somsa",
+    unit: "each",
+    min: 6000,
+    max: 10000,
+    source: "demo",
+    translations: {
+      uz: { title: "Somsa", unit: "donasi" },
+      ru: { title: "Самса", unit: "за штуку" },
+    },
+  },
+  {
+    slug: "bread",
+    kind: "product",
+    title: "Non (flatbread)",
+    unit: "each",
+    min: 4000,
+    max: 8000,
+    source: "demo",
+    translations: {
+      uz: { title: "Non", unit: "donasi" },
+      ru: { title: "Лепёшка", unit: "за штуку" },
+    },
+  },
+  {
+    slug: "melon",
+    kind: "product",
+    title: "Melon",
+    unit: "each",
+    min: 15000,
+    max: 40000,
+    source: "demo",
+    translations: {
+      uz: { title: "Qovun", unit: "donasi" },
+      ru: { title: "Дыня", unit: "за штуку" },
+    },
+  },
+  {
+    slug: "apples",
+    kind: "product",
+    title: "Apples",
+    unit: "per kg",
+    min: 12000,
+    max: 20000,
+    source: "demo",
+    translations: {
+      uz: { title: "Olma", unit: "1 kg" },
+      ru: { title: "Яблоки", unit: "за кг" },
+    },
+  },
+  {
+    slug: "dried-fruit",
+    kind: "product",
+    title: "Dried fruit",
+    unit: "per kg",
+    min: 40000,
+    max: 80000,
+    source: "demo",
+    translations: {
+      uz: { title: "Quruq mevalar", unit: "1 kg" },
+      ru: { title: "Сухофрукты", unit: "за кг" },
+    },
+  },
+  {
+    slug: "flowers",
+    kind: "product",
+    title: "Bouquet of flowers",
+    unit: "per bouquet",
+    min: 50000,
+    max: 150000,
+    source: "demo",
+    translations: {
+      uz: { title: "Guldasta", unit: "bir guldasta" },
+      ru: { title: "Букет цветов", unit: "за букет" },
+    },
+  },
+  {
+    slug: "doppi",
+    kind: "product",
+    title: "Doppi (skullcap)",
+    unit: "each",
+    min: 50000,
+    max: 150000,
+    source: "demo",
+    translations: {
+      uz: { title: "Doʻppi", unit: "donasi" },
+      ru: { title: "Тюбетейка (дуппи)", unit: "за штуку" },
+    },
+  },
+];
+
+// Nationwide short numbers. Verify against an official source before launch
+export const contacts: ContactDoc[] = [
+  {
+    slug: "emergency-112",
+    topic: "emergency",
+    rank: 1,
+    phone: "112",
+    name: "Emergency",
+    note: "Any emergency, free from any phone",
+    translations: {
+      uz: {
+        name: "Favqulodda xizmat",
+        note: "Har qanday favqulodda holat, istalgan telefondan bepul",
+      },
+      ru: {
+        name: "Экстренная служба",
+        note: "Любая экстренная ситуация, бесплатно с любого телефона",
+      },
+    },
+  },
+  {
+    slug: "emergency-police",
+    topic: "emergency",
+    rank: 2,
+    phone: "102",
+    name: "Police",
+    note: "Theft, threats, violence",
+    translations: {
+      uz: { name: "Politsiya", note: "Oʻgʻirlik, tahdid, zoʻravonlik" },
+      ru: { name: "Полиция", note: "Кража, угрозы, насилие" },
+    },
+  },
+  {
+    slug: "emergency-ambulance",
+    topic: "emergency",
+    rank: 3,
+    phone: "103",
+    name: "Ambulance",
+    translations: { uz: { name: "Tez yordam" }, ru: { name: "Скорая помощь" } },
+  },
+  {
+    slug: "emergency-fire",
+    topic: "emergency",
+    rank: 4,
+    phone: "101",
+    name: "Fire service",
+    translations: {
+      uz: { name: "Yongʻin xizmati" },
+      ru: { name: "Пожарная служба" },
+    },
+  },
+  {
+    slug: "report-police",
+    topic: "report",
+    rank: 1,
+    phone: "102",
+    name: "Police",
+    note: "Fraud, theft, a driver or seller who threatens you",
+    translations: {
+      uz: {
+        name: "Politsiya",
+        note: "Firibgarlik, oʻgʻirlik, sizga tahdid qilgan haydovchi yoki sotuvchi",
+      },
+      ru: {
+        name: "Полиция",
+        note: "Обман, кража, водитель или продавец, который вам угрожает",
+      },
+    },
+  },
+  {
+    slug: "report-112",
+    topic: "report",
+    rank: 2,
+    phone: "112",
+    name: "Emergency",
+    note: "Any emergency, free from any phone",
+    translations: {
+      uz: {
+        name: "Favqulodda xizmat",
+        note: "Har qanday favqulodda holat, istalgan telefondan bepul",
+      },
+      ru: {
+        name: "Экстренная служба",
+        note: "Любая экстренная ситуация, бесплатно с любого телефона",
+      },
+    },
+  },
+];

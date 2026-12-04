@@ -163,8 +163,8 @@ The second main feature. A chat where the visitor asks NamGo's AI guide for help
 
 **Build stages**
 
-1. **Now (v1, demo):** the chat screen is real. Answers come from a rule-based responder with a small set of topics (taxi fares, market prices, reports, emergency numbers, help) over demo price data. Photos are accepted, but the guide asks the visitor to name the item instead of recognizing it.
-2. **Next:** move the responder to the API behind `POST /assistant` and swap it for an LLM with tools (section 7). The web screen and the reply shape stay the same.
+1. **Done (v1, demo):** the chat screen, answered by a rule-based responder over demo price data.
+2. **Now:** the API's `POST /assistant` runs an LLM (Claude Haiku 5.5 while building) with the tools in section 7: `get_fare_range`, `get_price_range` and `get_contacts`, over the `prices` and `contacts` collections (`npm run seed`). Cards are built from tool results, never from the model's text. The web app sends recent turns as `history`, and shows a short "try again, or call 112" message when the API fails. Photos are accepted, but the guide asks the visitor to name the item.
 3. **Later:** photo recognition for products, price data from real sources (local markets, taxi apps, crowd reports), drafting and filing reports for the visitor.
 
 ---

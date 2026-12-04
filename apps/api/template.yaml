@@ -7,6 +7,10 @@ Parameters:
     Type: String
     NoEcho: true
     MinLength: 1
+  AiProviderKey:
+    Type: String
+    NoEcho: true
+    MinLength: 1
 
 Resources:
   Api:
@@ -26,10 +30,12 @@ Resources:
       Handler: index.handler
       CodeUri: dist
       MemorySize: 512
-      Timeout: 10
+      # HTTP API stops waiting at 30s; Guide replies need more room than a DB read
+      Timeout: 29
       Environment:
         Variables:
           MONGODB_URI: !Ref MongoUri
+          AI_PROVIDER_KEY: !Ref AiProviderKey
       Events:
         AllRoutes:
           Type: HttpApi

@@ -1,4 +1,4 @@
-import type { AssistantReply } from "@namgo/shared";
+import type { AssistantReply, GuideTurn } from "@namgo/shared";
 import { create } from "zustand";
 
 export type ChatMessage =
@@ -30,3 +30,10 @@ export const useGuideStore = create<GuideStore>((set) => ({
   setPending: (pending) => set({ pending }),
   setHasDraft: (hasDraft) => set({ hasDraft }),
 }));
+
+/** The conversation as the guide reads it: text only, without cards, photos or connection errors */
+export const toHistory = (messages: ChatMessage[]): GuideTurn[] =>
+  messages.flatMap((m): GuideTurn[] => {
+    if (m.role === "user") return [{ role: "user", text: m.text }];
+    return m.failed ? [] : [{ role: "guide", text: m.reply.text }];
+  });

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "namgo-dev",
+      "runtimeExecutable": "mise",
+      "runtimeArgs": ["exec", "node@24", "--", "npm", "run", "dev"],
+      "port": 4001
+    }
+  ]
+}

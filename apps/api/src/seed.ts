@@ -1,5 +1,6 @@
 import { client, db } from "./db.ts";
 import type { EventDoc, PlaceDoc, TrendingDoc } from "./i18n.ts";
+import { contacts, prices } from "./seed-guide.ts";
 
 const places: PlaceDoc[] = [
   {
@@ -182,8 +183,16 @@ const trending: TrendingDoc[] = [
     rank: 1,
     source: "demo",
     translations: {
-      uz: { dish: "Toʻy oshi", placeName: "Demo Osh markazi", label: "Bu hafta ommabop" },
-      ru: { dish: "Свадебный плов", placeName: "Демо Плов-хаус", label: "Хит недели" },
+      uz: {
+        dish: "Toʻy oshi",
+        placeName: "Demo Osh markazi",
+        label: "Bu hafta ommabop",
+      },
+      ru: {
+        dish: "Свадебный плов",
+        placeName: "Демо Плов-хаус",
+        label: "Хит недели",
+      },
     },
   },
   {
@@ -199,7 +208,11 @@ const trending: TrendingDoc[] = [
         placeName: "Demo Tandir novvoyxonasi",
         label: "Eng koʻp saqlangan",
       },
-      ru: { dish: "Тандырная самса", placeName: "Демо Тандырная пекарня", label: "Чаще сохраняют" },
+      ru: {
+        dish: "Тандырная самса",
+        placeName: "Демо Тандырная пекарня",
+        label: "Чаще сохраняют",
+      },
     },
   },
   {
@@ -210,8 +223,32 @@ const trending: TrendingDoc[] = [
     rank: 3,
     source: "demo",
     translations: {
-      uz: { dish: "Qozon kabob", placeName: "Demo Kabob hovlisi", label: "Ommalashmoqda" },
-      ru: { dish: "Казан-кабоб", placeName: "Демо Кабоб-двор", label: "На подъёме" },
+      uz: {
+        dish: "Qozon kabob",
+        placeName: "Demo Kabob hovlisi",
+        label: "Ommalashmoqda",
+      },
+      ru: {
+        dish: "Казан-кабоб",
+        placeName: "Демо Кабоб-двор",
+        label: "На подъёме",
+      },
+    },
+  },
+  {
+    slug: "shashlik",
+    dish: "Shashlik",
+    placeName: "Demo Mangal",
+    label: "Evening pick",
+    rank: 4,
+    source: "demo",
+    translations: {
+      uz: {
+        dish: "Shashlik",
+        placeName: "Demo Mangal",
+        label: "Kechki tanlov",
+      },
+      ru: { dish: "Шашлык", placeName: "Демо Мангал", label: "Выбор вечера" },
     },
   },
   {
@@ -247,4 +284,6 @@ async function insertMissing<T extends { slug: string }>(name: string, docs: T[]
 await insertMissing("places", places);
 await insertMissing("events", events);
 await insertMissing("trending", trending);
+await insertMissing("prices", prices);
+await insertMissing("contacts", contacts);
 await client.close();

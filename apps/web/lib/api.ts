@@ -1,13 +1,19 @@
 import "server-only";
-import type { CityEvent, HotelList, TrendingItem } from "@namgo/shared";
+import type {
+  AssistantReply,
+  AssistantRequest,
+  CityEvent,
+  HotelList,
+  TrendingItem,
+} from "@namgo/shared";
 import { connection } from "next/server";
 import { getLocale } from "./i18n/server";
 
 export class ApiError extends Error {
   readonly status: number;
 
-  constructor(path: string, status: number) {
-    super(`GET ${path} failed: ${status}`);
+  constructor(path: string, status: number, method = "GET") {
+    super(`${method} ${path} failed: ${status}`);
     this.name = "ApiError";
     this.status = status;
   }
@@ -36,3 +42,15 @@ export const getEvents = async () => apiGet<CityEvent[]>(await localized("/event
 export const getTrending = async () => apiGet<TrendingItem[]>(await localized("/trending"));
 // 50 is the API's page limit. Past that, load hotels by map area instead
 export const getHotels = () => apiGet<HotelList>("/hotels?limit=50");
+
+export async function askAssistant(request: AssistantRequest): Promise<AssistantReply> {
+  const path = await localized("/assistant");
+  const res = await fetch(`${apiUrl()}${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(request),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new ApiError(path, res.status, "POST");
+  return res.json() as Promise<AssistantReply>;
+}
