@@ -17,7 +17,9 @@ import { fromMinutes, toMinutes } from "../opening-hours.ts";
 import type { Catalog } from "./catalog.ts";
 import { CITY_CENTRE, DEFAULT_EVENT_MINUTES, DEFAULT_VISIT_MINUTES, PACES } from "./constants.ts";
 import { type Reasons, reasons } from "./copy.ts";
+import { times, tripCost } from "./cost.ts";
 import { distanceKm, travel } from "./geo.ts";
+import { planMeals } from "./meals.ts";
 import { layoutStop, stop, visitStop } from "./stops.ts";
 import { type Block, dayBlocks, hoursAllow, scheduleDay, type Visit } from "./timeline.ts";
 
@@ -55,14 +57,28 @@ export function arrange(catalog: Catalog, request: ArrangeRequest, locale: Local
 
   const days = planDays(prefs, picks, copy, unplaced);
   const sights = sortByBearing(
-    picks.sights.map((sight) => sightVisit(sight, copy)),
+    picks.sights.map((sight) => sightVisit(sight, copy, prefs.people)),
     base,
   );
   spreadSights(days, sights, prefs, unplaced);
   for (const day of days) day.visits = orderByNearest(day.visits, base);
   fitVisits(days, prefs, unplaced);
 
-  const tripDays = days.map((day) => buildDay(day, prefs, copy));
+  const visitStops = days.map((day) => placedVisits(day, prefs));
+  const mealStops = planMeals({
+    days: days.map((day, i) => ({ date: day.date, blocks: day.blocks, visits: visitStops[i] })),
+    dishes: picks.dishes,
+    picked: picks.restaurants,
+    restaurants: catalog.restaurants,
+    hotel: picks.hotel,
+    base,
+    prefs,
+    copy,
+    unplaced,
+  });
+  const tripDays = days.map((day, i) =>
+    buildDay(day, [...visitStops[i], ...mealStops[i]], prefs, copy),
+  );
   return {
     version: 1,
     plannedBy: "auto",
@@ -70,8 +86,7 @@ export function arrange(catalog: Catalog, request: ArrangeRequest, locale: Local
     layout: tripDays.map((day) => day.stops.map(layoutStop)),
     hotel: picks.hotel && { slug: picks.hotel.slug, name: picks.hotel.name },
     unplaced,
-    // Stop and trip costs come with meals
-    cost: { currency: "UZS", min: 0, max: 0, unknownFees: false },
+    cost: tripCost(tripDays, picks.hotel, prefs),
   };
 }
 
@@ -156,7 +171,7 @@ function planDays(prefs: TripPrefs, picks: Picks, copy: Reasons, unplaced: Unpla
   return days;
 }
 
-function sightVisit(sight: Sight, copy: Reasons): Visit {
+function sightVisit(sight: Sight, copy: Reasons, people: number): Visit {
   return {
     pick: { kind: "sight", slug: sight.slug },
     kind: "sight",
@@ -167,6 +182,7 @@ function sightVisit(sight: Sight, copy: Reasons): Visit {
     location: sight.location?.coordinates ?? null,
     hours: sight.opening_hours,
     runsOn: () => true,
+    cost: times(sight.price, people),
   };
 }
 
@@ -181,6 +197,7 @@ function eventVisit(event: CityEvent, copy: Reasons): Visit {
     location: event.location?.coordinates ?? null,
     hours: null,
     runsOn: (date) => event.startDate <= date && date <= event.endDate,
+    cost: null,
   };
 }
 
@@ -276,28 +293,31 @@ function fitVisits(days: PlanDay[], prefs: TripPrefs, unplaced: Unplaced) {
   });
 }
 
-/** Steps 5 and 6: one day's stops in time order, with the travel between located stops */
-function buildDay(day: PlanDay, prefs: TripPrefs, copy: Reasons): TripDay {
-  const timed: { start: number; stop: TripStop }[] = [
-    ...day.fixed.map(({ visit, start }) => ({ start, stop: visitStop(visit, start, []) })),
+/** Step 5: the day's fixed events and scheduled visits as stops */
+function placedVisits(day: PlanDay, prefs: TripPrefs): TripStop[] {
+  return [
+    ...day.fixed.map(({ visit, start }) => visitStop(visit, start, [])),
     ...scheduleDay(day.date, day.visits, day.blocks, prefs).placed.map(
-      ({ visit, start, warnings }) => ({ start, stop: visitStop(visit, start, warnings) }),
+      ({ visit, start, warnings }) => visitStop(visit, start, warnings),
     ),
-    ...day.blocks
-      .filter((block) => block.name === "rest")
-      .map((block) => ({
-        start: block.start,
-        stop: stop({
-          kind: "rest",
-          slug: null,
-          title: copy.restTitle,
-          reason: copy.rest,
-          start: fromMinutes(block.start),
-          minutes: block.end - block.start,
-        }),
-      })),
   ];
-  const stops = timed.sort((a, b) => a.start - b.start).map((t) => t.stop);
+}
+
+/** Steps 5 and 6: one day's stops and rest in time order, with the travel between located stops */
+function buildDay(day: PlanDay, placed: TripStop[], prefs: TripPrefs, copy: Reasons): TripDay {
+  const rest = day.blocks
+    .filter((block) => block.name === "rest")
+    .map((block) =>
+      stop({
+        kind: "rest",
+        slug: null,
+        title: copy.restTitle,
+        reason: copy.rest,
+        start: fromMinutes(block.start),
+        minutes: block.end - block.start,
+      }),
+    );
+  const stops = [...placed, ...rest].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
 
   // Rest happens wherever the visitor is, so travel runs past it to the next place
   stops.forEach((current, i) => {

@@ -1,4 +1,4 @@
-import type { OpeningHours, TripPick, TripPrefs, TripWarning } from "@namgo/shared";
+import type { OpeningHours, TripPick, TripPrefs, TripStop, TripWarning } from "@namgo/shared";
 import { isOpenDuring, toMinutes, weekdayOf } from "../opening-hours.ts";
 import { BLOCKS, type BlockName, PACES } from "./constants.ts";
 import { distanceKm, travel } from "./geo.ts";
@@ -16,6 +16,8 @@ export type Visit = {
   hours: OpeningHours | null;
   /** The trip dates the visit can go on */
   runsOn: (date: string) => boolean;
+  /** For the whole party; null for events and for sights with no known price */
+  cost: TripStop["cost"];
 };
 
 /**

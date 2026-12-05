@@ -8,7 +8,16 @@ import { CITY_CENTRE } from "../src/planner/constants.ts";
 import { reasons } from "../src/planner/copy.ts";
 import { distanceKm, travel } from "../src/planner/geo.ts";
 import { dayBlocks } from "../src/planner/timeline.ts";
-import { catalog, event, everyDay, prefs, sight } from "./fixtures/trip.ts";
+import {
+  catalog,
+  dish,
+  event,
+  everyDay,
+  hotel,
+  prefs,
+  restaurant,
+  sight,
+} from "./fixtures/trip.ts";
 
 // 0.0089° of latitude north of the centre is about 0.99 km away
 const NORTH: [number, number] = [CITY_CENTRE[0], CITY_CENTRE[1] + 0.0089];
@@ -365,4 +374,284 @@ test("fixed events at the same time come out the same whatever the pick order", 
     forward.days[0].stops.map((s) => s.slug),
     ["x", "y"],
   );
+});
+
+const meals = (stops: TripStop[]) => stops.filter((s) => s.kind === "meal");
+const mealOf = (stops: TripStop[], meal: "breakfast" | "lunch" | "dinner") =>
+  stops.find((s) => s.kind === "meal" && s.meal === meal);
+const priced = (min: number | null, max: number | null) => ({
+  currency: "UZS" as const,
+  per: "person" as const,
+  min,
+  max,
+  label: null,
+  source: null,
+});
+
+test("a picked dish goes to the nearest open restaurant that serves it", () => {
+  const plov = dish("plov", { meal: ["lunch"], served_by_cuisine: ["Uzbek"] });
+  const near = restaurant("near", {
+    cuisines: ["uzbek"],
+    opening_hours: everyDay({ open: "00:00", close: "24:00" }),
+  });
+  const far = restaurant("far", { location: at([CITY_CENTRE[0] + 0.05, CITY_CENTRE[1]]) });
+  const turk = restaurant("turk", { cuisines: ["Turkish"] });
+  const c = catalog({ dishes: [plov], restaurants: [far, turk, near] });
+  const trip = plan(c, prefs(), [{ kind: "dish", slug: "plov" }]);
+
+  const lunch = mealOf(trip.days[0].stops, "lunch");
+  assert.ok(lunch);
+  assert.equal(lunch.slug, "near");
+  assert.equal(lunch.at, "restaurant");
+  assert.deepEqual(lunch.dish, { slug: "plov", name: "Dish plov" });
+  assert.equal(lunch.start, "12:30");
+  assert.equal(lunch.minutes, 60);
+  assert.equal(lunch.suggested, false);
+  assert.equal(lunch.reason, reasons("en").serves("Dish plov"));
+  assert.deepEqual(lunch.location, CITY_CENTRE);
+  assert.deepEqual(trip.layout[0], [
+    { kind: "meal", meal: "lunch", at: "restaurant", slug: "near", dish: "plov" },
+  ]);
+  assert.deepEqual(trip.unplaced, []);
+});
+
+test("a dish with no restaurant is not available and the plan still comes back", () => {
+  const plov = dish("plov", { served_by_cuisine: ["Uzbek"] });
+  const trip = plan(catalog({ dishes: [plov], restaurants: [] }), prefs(), [
+    { kind: "dish", slug: "plov" },
+  ]);
+  assert.deepEqual(trip.unplaced, [
+    { pick: { kind: "dish", slug: "plov" }, reason: "not_available" },
+  ]);
+  assert.deepEqual(meals(trip.days[0].stops), []);
+});
+
+test("a dish goes to a later slot when the first has no open place, and is closed with none", () => {
+  const lagman = dish("lagman", { meal: ["lunch", "dinner"], served_at: ["late"] });
+  const late = restaurant("late", { opening_hours: everyDay({ open: "17:00", close: "23:00" }) });
+  const early = dish("early", { meal: ["dinner"], served_at: ["day"] });
+  const day = restaurant("day", { opening_hours: everyDay({ open: "09:00", close: "17:00" }) });
+  const c = catalog({ dishes: [lagman, early], restaurants: [late, day] });
+  // early is tried first, while dinner is still free, so it is closed rather than out of room
+  const trip = plan(c, prefs(), [
+    { kind: "dish", slug: "early" },
+    { kind: "dish", slug: "lagman" },
+  ]);
+  assert.equal(mealOf(trip.days[0].stops, "dinner")?.slug, "late");
+  assert.deepEqual(trip.unplaced, [{ pick: { kind: "dish", slug: "early" }, reason: "closed" }]);
+});
+
+test("dishes beyond the free slots have no room", () => {
+  const dishes = ["d1", "d2", "d3"].map((slug) =>
+    dish(slug, { meal: ["lunch", "dinner"], served_by_cuisine: ["Uzbek"] }),
+  );
+  const trip = plan(
+    catalog({ dishes, restaurants: [restaurant("r")] }),
+    prefs(),
+    dishes.map((d) => ({ kind: "dish", slug: d.slug })),
+  );
+  assert.deepEqual(
+    meals(trip.days[0].stops).map((s) => [s.meal, s.dish?.slug]),
+    [
+      ["lunch", "d1"],
+      ["dinner", "d2"],
+    ],
+  );
+  assert.deepEqual(trip.unplaced, [{ pick: { kind: "dish", slug: "d3" }, reason: "no_room" }]);
+});
+
+test("a picked restaurant takes the first slot it is open for", () => {
+  const evening = restaurant("evening", {
+    opening_hours: everyDay({ open: "17:00", close: "23:00" }),
+  });
+  const shut = restaurant("shut", { opening_hours: everyDay(null) });
+  const trip = plan(catalog({ restaurants: [evening, shut] }), prefs({ budget: "premium" }), [
+    { kind: "restaurant", slug: "evening" },
+    { kind: "restaurant", slug: "shut" },
+  ]);
+  const dinner = mealOf(trip.days[0].stops, "dinner");
+  assert.equal(dinner?.slug, "evening");
+  assert.equal(dinner?.reason, reasons("en").picked);
+  assert.equal(dinner?.suggested, false);
+  assert.equal(mealOf(trip.days[0].stops, "lunch"), undefined);
+  assert.deepEqual(trip.unplaced, [
+    { pick: { kind: "restaurant", slug: "shut" }, reason: "closed" },
+  ]);
+});
+
+test("empty meals get a suggestion within the budget", () => {
+  const cheap = restaurant("cheap", { price: priced(30_000, 50_000) });
+  const posh = restaurant("posh", { price: priced(200_000, 250_000) });
+  const c = catalog({ restaurants: [cheap, posh] });
+
+  const economy = plan(c, prefs({ budget: "economy" }), []);
+  const lunch = mealOf(economy.days[0].stops, "lunch");
+  assert.ok(lunch);
+  assert.equal(lunch.slug, "cheap");
+  assert.equal(lunch.suggested, true);
+  assert.equal(lunch.reason, reasons("en").suggested(null));
+  assert.ok(!lunch.alternatives.includes("posh"));
+  assert.deepEqual(economy.layout[0][0], {
+    kind: "meal",
+    meal: "lunch",
+    at: "restaurant",
+    slug: "cheap",
+    suggested: true,
+  });
+
+  const premium = plan(c, prefs({ budget: "premium" }), []);
+  assert.equal(mealOf(premium.days[0].stops, "lunch")?.slug, "posh");
+});
+
+test("a price range that only touches the budget band is left out", () => {
+  const edge = restaurant("edge", { price: priced(60_000, 80_000) });
+  const unpriced = restaurant("unpriced", { price: priced(10_000, null) });
+  const trip = plan(catalog({ restaurants: [edge, unpriced] }), prefs({ budget: "economy" }), []);
+  assert.deepEqual(meals(trip.days[0].stops), []);
+});
+
+test("suggestions rank near places first, then by rating, then by slug", () => {
+  const rating = (average: number | null) => ({
+    google: null,
+    yandex: null,
+    average,
+    total_reviews: 0,
+  });
+  const far = at([CITY_CENTRE[0] + 0.05, CITY_CENTRE[1]]);
+  const c = catalog({
+    restaurants: [
+      restaurant("far-best", { location: far, rating: rating(5) }),
+      restaurant("b-unrated", { rating: rating(null) }),
+      restaurant("a-good", { rating: rating(4.2) }),
+      restaurant("c-good", { rating: rating(4.2) }),
+      restaurant("best", { rating: rating(4.8) }),
+    ],
+  });
+  const trip = plan(c, prefs({ budget: "economy" }), []);
+  const lunch = mealOf(trip.days[0].stops, "lunch");
+  assert.equal(lunch?.slug, "best");
+  assert.equal(lunch?.reason, reasons("en").suggested(4.8));
+  assert.deepEqual(lunch?.alternatives, ["a-good", "c-good", "b-unrated"]);
+});
+
+test("a restaurant closed in the evening is never the dinner stop", () => {
+  const day = restaurant("day", { opening_hours: everyDay({ open: "09:00", close: "17:00" }) });
+  const trip = plan(catalog({ restaurants: [day] }), prefs({ budget: "economy", days: 2 }), []);
+  for (const tripDay of trip.days) {
+    assert.notEqual(mealOf(tripDay.stops, "dinner")?.slug, "day");
+  }
+  assert.equal(mealOf(trip.days[0].stops, "lunch")?.slug, "day");
+});
+
+test("a suggested meal never repeats a restaurant", () => {
+  const slugs = ["r1", "r2", "r3", "r4", "r5"];
+  const c = catalog({ restaurants: slugs.map((slug) => restaurant(slug)) });
+  const trip = plan(c, prefs({ budget: "economy", days: 2 }), []);
+  const used = trip.days.flatMap((d) => meals(d.stops).map((s) => s.slug));
+  assert.equal(used.length, 4);
+  assert.equal(new Set(used).size, used.length);
+});
+
+test("a meal pushed back by a fixed event starts when the event ends", () => {
+  const talk = event("talk", { startTime: "12:00", minutes: 90 });
+  const trip = plan(
+    catalog({ events: [talk], restaurants: [restaurant("r")] }),
+    prefs({ budget: "economy" }),
+    [{ kind: "event", slug: "talk" }],
+  );
+  const stops = trip.days[0].stops;
+  assert.deepEqual(
+    stops.map((s) => [s.kind, s.start]),
+    [
+      ["event", "12:00"],
+      ["meal", "13:30"],
+    ],
+  );
+  assert.deepEqual(stops[0].travelNext, { mode: "walk", minutes: 0 });
+});
+
+test("breakfast is at the hotel only when one is picked", () => {
+  const h = hotel("inn", { location: at(NORTH) });
+  const c = catalog({ hotel: h });
+  const withHotel = plan(c, prefs(), [{ kind: "hotel", slug: "inn" }]);
+  const breakfast = mealOf(withHotel.days[0].stops, "breakfast");
+  assert.ok(breakfast);
+  assert.equal(breakfast.start, "08:30");
+  assert.equal(breakfast.minutes, 45);
+  assert.equal(breakfast.at, "hotel");
+  assert.equal(breakfast.slug, "inn");
+  assert.equal(breakfast.title, reasons("en").breakfastTitle);
+  assert.equal(breakfast.reason, reasons("en").breakfast);
+  assert.equal(breakfast.cost, null);
+  assert.deepEqual(breakfast.location, NORTH);
+  assert.deepEqual(withHotel.hotel, { slug: "inn", name: "Hotel inn" });
+
+  const without = plan(c, prefs(), []);
+  assert.equal(mealOf(without.days[0].stops, "breakfast"), undefined);
+});
+
+test("the trip cost adds sights and meals for the whole party", () => {
+  const entry = sight("museum", { price: { currency: "UZS", min: 10_000, max: 10_000 } });
+  const c = catalog({ sights: [entry], restaurants: [restaurant("r")] });
+  const p = prefs({ people: 2, budget: "economy" });
+  const trip = plan(c, p, sights("museum"));
+
+  const stops = trip.days[0].stops;
+  assert.deepEqual(stops.find((s) => s.slug === "museum")?.cost, { min: 20_000, max: 20_000 });
+  assert.deepEqual(mealOf(stops, "lunch")?.cost, { min: 80_000, max: 110_000 });
+  assert.equal(mealOf(stops, "dinner"), undefined);
+  assert.deepEqual(trip.cost, { currency: "UZS", min: 100_000, max: 130_000, unknownFees: false });
+
+  const free = sight("museum", { price: null });
+  const unknown = plan(
+    catalog({ sights: [free], restaurants: [restaurant("r")] }),
+    p,
+    sights("museum"),
+  );
+  assert.equal(unknown.days[0].stops.find((s) => s.slug === "museum")?.cost, null);
+  assert.equal(unknown.cost.unknownFees, true);
+});
+
+test("a meal with only a top price costs that price for both ends", () => {
+  const under = restaurant("under", { price: priced(null, 50_000) });
+  const trip = plan(catalog({ restaurants: [under] }), prefs({ budget: "economy" }), [
+    { kind: "restaurant", slug: "under" },
+  ]);
+  assert.deepEqual(mealOf(trip.days[0].stops, "lunch")?.cost, { min: 100_000, max: 100_000 });
+});
+
+test("a picked restaurant with no price leaves the fees unknown", () => {
+  const mystery = restaurant("mystery", { price: priced(null, null) });
+  const trip = plan(catalog({ restaurants: [mystery] }), prefs(), [
+    { kind: "restaurant", slug: "mystery" },
+  ]);
+  assert.equal(mealOf(trip.days[0].stops, "lunch")?.cost, null);
+  assert.equal(trip.cost.unknownFees, true);
+});
+
+test("the hotel costs its nights for every two people", () => {
+  const c = catalog({
+    hotel: hotel("inn", { price: { ...hotel("inn").price, min: 300_000, max: 500_000 } }),
+  });
+  const trip = plan(c, prefs({ days: 3, people: 3 }), [{ kind: "hotel", slug: "inn" }]);
+  assert.deepEqual(trip.cost, {
+    currency: "UZS",
+    min: 300_000 * 2 * 2,
+    max: 500_000 * 2 * 2,
+    unknownFees: false,
+  });
+
+  const unpriced = hotel("inn", { price: { ...hotel("inn").price, min: null, max: null } });
+  const unknown = plan(catalog({ hotel: unpriced }), prefs({ days: 3 }), [
+    { kind: "hotel", slug: "inn" },
+  ]);
+  assert.equal(unknown.cost.unknownFees, true);
+});
+
+test("a restaurant with unknown hours counts as open and is flagged", () => {
+  const unknown = restaurant("unknown", { opening_hours: null });
+  const trip = plan(catalog({ restaurants: [unknown] }), prefs(), [
+    { kind: "restaurant", slug: "unknown" },
+  ]);
+  assert.deepEqual(mealOf(trip.days[0].stops, "lunch")?.warnings, ["hours_unknown"]);
 });

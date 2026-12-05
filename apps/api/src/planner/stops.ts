@@ -32,6 +32,7 @@ export function visitStop(visit: Visit, start: number, warnings: TripWarning[]):
     start: fromMinutes(start),
     minutes: visit.minutes,
     location: visit.location,
+    cost: visit.cost,
     warnings,
   });
 }

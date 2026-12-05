@@ -109,6 +109,40 @@ export function dish(slug: string, overrides: Partial<Dish> = {}): Dish {
   };
 }
 
+export function hotel(slug: string, overrides: Partial<Hotel> = {}): Hotel {
+  return {
+    slug,
+    name: `Hotel ${slug}`,
+    alt_names: [],
+    type: "hotel",
+    stars: null,
+    city: "Namangan",
+    region: "Namangan Region",
+    country: "Uzbekistan",
+    address: "",
+    plus_code: null,
+    location: point(CITY_CENTRE),
+    contacts: { phone: null, website: null },
+    price: {
+      currency: "UZS",
+      min: 300_000,
+      max: 500_000,
+      per: "night",
+      checked_on: null,
+      note: null,
+    },
+    rating: { google: null, yandex: null, average: null, total_reviews: 0 },
+    amenities: [],
+    check_in: null,
+    check_out: null,
+    images: [],
+    links: { google_maps: "", yandex_maps: null },
+    sources: ["google"],
+    scraped_at: "2026-12-01",
+    ...overrides,
+  };
+}
+
 type CatalogParts = {
   sights: Sight[];
   events: CityEvent[];
