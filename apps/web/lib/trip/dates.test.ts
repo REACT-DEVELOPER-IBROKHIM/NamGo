@@ -31,8 +31,8 @@ const template = (slug: string, rank: number, festival: boolean): TripTemplate =
 test("festival templates need a featured event over the trip", () => {
   const templates = [template("a", 1, true), template("b", 2, false)];
   const events = [
-    { isFeatured: true, startDate: "2026-05-24", endDate: "2026-07-12" },
-    { isFeatured: false, startDate: "2026-12-01", endDate: "2026-12-31" },
+    { slug: "flowers", isFeatured: true, startDate: "2026-05-24", endDate: "2026-07-12" },
+    { slug: "concerts", isFeatured: false, startDate: "2026-12-01", endDate: "2026-12-31" },
   ];
   assert.deepEqual(
     visibleTemplates(templates, events, "2026-06-01", 2).map((t) => t.slug),
@@ -47,4 +47,27 @@ test("festival templates need a featured event over the trip", () => {
 test("copyStart never starts in the past", () => {
   assert.equal(copyStart("2026-01-10", "2026-12-05"), "2026-12-05");
   assert.equal(copyStart("2026-12-20", "2026-12-05"), "2026-12-20");
+});
+
+test("a festival template follows the events it picks, not any featured event", () => {
+  const flowers = {
+    ...template("flowers-day", 1, true),
+    picks: [{ kind: "event" as const, slug: "flowers" }],
+  };
+  const winter = {
+    ...template("winter-day", 2, true),
+    picks: [{ kind: "event" as const, slug: "winter" }],
+  };
+  const events = [
+    { slug: "flowers", isFeatured: true, startDate: "2026-05-24", endDate: "2026-07-12" },
+    { slug: "winter", isFeatured: true, startDate: "2026-12-01", endDate: "2027-01-15" },
+  ];
+  assert.deepEqual(
+    visibleTemplates([flowers, winter], events, "2026-12-05", 1).map((t) => t.slug),
+    ["winter-day"],
+  );
+  assert.deepEqual(
+    visibleTemplates([flowers, winter], events, "2026-06-01", 1).map((t) => t.slug),
+    ["flowers-day"],
+  );
 });
