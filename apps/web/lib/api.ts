@@ -1,15 +1,22 @@
 import "server-only";
 import type {
+  ArrangeRequest,
   AssistantReply,
   AssistantRequest,
   AtmList,
   CityEvent,
+  Dish,
+  DishDetail,
   HotelList,
   RestaurantList,
+  SharedTrip,
+  SharedTripRequest,
   SightList,
   SightMap,
   TrendingItem,
   TrendingPlace,
+  Trip,
+  TripTemplate,
 } from "@namgo/shared";
 import { connection } from "next/server";
 import { getLocale } from "./i18n/server";
@@ -78,14 +85,48 @@ export const getSightsMap = async () => apiGet<SightMap>(await localized("/sight
 export const getSights = async () =>
   (await apiGet<SightList>(`${await localized("/sights")}&limit=100`)).data;
 
-export async function askAssistant(request: AssistantRequest): Promise<AssistantReply> {
-  const path = await localized("/assistant");
+async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${apiUrl()}${path}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(request),
+    body: JSON.stringify(body),
     cache: "no-store",
   });
   if (!res.ok) throw new ApiError(path, res.status, "POST");
-  return res.json() as Promise<AssistantReply>;
+  return res.json() as Promise<T>;
+}
+
+export const askAssistant = async (request: AssistantRequest) =>
+  apiPost<AssistantReply>(await localized("/assistant"), request);
+
+export const getDishes = async () => apiGet<Dish[]>(await localized("/dishes"));
+
+/** A 404 gives null */
+export async function getDish(slug: string): Promise<DishDetail | null> {
+  try {
+    return await apiGet<DishDetail>(await localized(`/dishes/${encodeURIComponent(slug)}`));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export const getTripTemplates = async () =>
+  apiGet<TripTemplate[]>(await localized("/trips/templates"));
+
+export const arrangeTrip = async (request: ArrangeRequest) =>
+  apiPost<Trip>(await localized("/trips/arrange"), request);
+
+/** Shared trips hold no text, so there is no language */
+export const shareTrip = (request: SharedTripRequest) =>
+  apiPost<{ id: string }>("/trips/shared", request);
+
+/** A 404 gives null */
+export async function getSharedTrip(id: string): Promise<SharedTrip | null> {
+  try {
+    return await apiGet<SharedTrip>(await localized(`/trips/shared/${encodeURIComponent(id)}`));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
 }

@@ -53,6 +53,7 @@ export default async function HomePage() {
               title: d.dish,
               meta: d.placeName,
               photo: dishPhoto(d.slug),
+              pick: { kind: "dish" as const, slug: d.slug },
             }))}
           />
         )}

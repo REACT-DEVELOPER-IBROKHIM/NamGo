@@ -94,6 +94,12 @@
   --text-body-lg: 15px;
   --text-body-lg--line-height: 1.55;
   --text-body-lg--font-weight: 400;
+  /* Planner screens: nothing smaller than 17px */
+  --text-plan-body: 17px;
+  --text-plan-body--line-height: 26px;
+  --text-plan-body--font-weight: 400;
+  --text-plan-title: 20px;
+  --text-plan-title--font-weight: 700;
   --text-label: 15px;
   --text-label--font-weight: 700;
   --text-button-md: 14px;

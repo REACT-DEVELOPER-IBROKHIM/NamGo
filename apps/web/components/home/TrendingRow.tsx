@@ -1,5 +1,7 @@
+import type { TripPick } from "@namgo/shared";
 import Image, { type StaticImageData } from "next/image";
 import { TrendIcon } from "@/components/icons";
+import { AddToTripButton } from "@/components/trip/AddToTripButton";
 import { cardPetalAt } from "./petals";
 
 // Where the petal sits inside each card's art, per the mockup
@@ -12,6 +14,8 @@ export type TrendingCard = {
   title: string;
   meta: string;
   photo?: StaticImageData;
+  /** Set on dish cards: shows "Add to my trip" */
+  pick?: TripPick;
 };
 
 export function TrendingRow({
@@ -65,6 +69,7 @@ export function TrendingRow({
               </p>
               <p className="text-card-title">{card.title}</p>
               <p className="text-meta text-ink-muted">{card.meta}</p>
+              {card.pick && <AddToTripButton pick={card.pick} name={card.title} />}
             </li>
           );
         })}

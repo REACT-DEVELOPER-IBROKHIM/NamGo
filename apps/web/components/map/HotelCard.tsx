@@ -1,6 +1,7 @@
 import type { Hotel } from "@namgo/shared";
 import { useState } from "react";
 import { CloseIcon, PhoneIcon, RouteIcon, StarIcon } from "@/components/icons";
+import { AddToTripButton } from "@/components/trip/AddToTripButton";
 import { formatPrice, type HotelBadgeKind } from "@/lib/hotels";
 import { useT } from "@/lib/i18n/client";
 import { HotelBadge } from "./HotelBadge";
@@ -104,6 +105,7 @@ export function HotelCard({ hotel, badge, onClose }: HotelCardProps) {
             {t.hotel.call}
           </a>
         )}
+        <AddToTripButton pick={{ kind: "hotel", slug: hotel.slug }} name={hotel.name} />
       </div>
       {openPhoto !== null && (
         <HotelGallery hotel={hotel} startIndex={openPhoto} onClose={() => setOpenPhoto(null)} />
