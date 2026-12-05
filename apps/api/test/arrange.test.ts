@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Locale, TripPick, TripPrefs, TripStop } from "@namgo/shared";
+import type { Locale, TripLayout, TripPick, TripPrefs, TripStop } from "@namgo/shared";
 import { toMinutes } from "../src/opening-hours.ts";
 import { arrange } from "../src/planner/arrange.ts";
 import type { Catalog } from "../src/planner/catalog.ts";
@@ -656,4 +656,266 @@ test("a restaurant with unknown hours counts as open and is flagged", () => {
     { kind: "restaurant", slug: "unknown" },
   ]);
   assert.deepEqual(mealOf(trip.days[0].stops, "lunch")?.warnings, ["hours_unknown"]);
+});
+
+function replan(
+  c: Catalog,
+  p: TripPrefs,
+  layout: TripLayout,
+  picks: TripPick[] = [],
+  locale: Locale = "en",
+) {
+  return arrange(c, { prefs: p, picks, layout }, locale);
+}
+
+test("a saved layout keeps the visitor's order", () => {
+  const c = catalog({ sights: [sight("a"), sight("b", { location: at(NORTH) })] });
+  const auto = plan(c, prefs(), sights("a", "b"));
+  assert.deepEqual(
+    auto.days[0].stops.map((s) => s.slug),
+    ["a", "b"],
+  );
+
+  const layout: TripLayout = [
+    [
+      { kind: "sight", slug: "b" },
+      { kind: "sight", slug: "a" },
+    ],
+  ];
+  const trip = replan(c, prefs(), layout, sights("a", "b"));
+  assert.deepEqual(
+    trip.days[0].stops.map((s) => [s.slug, s.start]),
+    [
+      ["b", "09:30"],
+      ["a", "10:45"],
+    ],
+  );
+  assert.deepEqual(trip.days[0].stops[0].travelNext, { mode: "walk", minutes: 15 });
+  assert.deepEqual(trip.layout, layout);
+  assert.deepEqual(trip.unplaced, []);
+});
+
+test("a saved layout never moves a closed stop", () => {
+  const m = sight("m", {
+    opening_hours: { ...everyDay({ open: "09:00", close: "18:00" }), mon: null },
+  });
+  const trip = replan(catalog({ sights: [m] }), prefs({ days: 2 }), [
+    [{ kind: "sight", slug: "m" }],
+  ]);
+  assert.deepEqual(
+    trip.days[0].stops.map((s) => [s.slug, s.warnings]),
+    [["m", ["closed"]]],
+  );
+  assert.deepEqual(trip.days[1].stops, []);
+  assert.deepEqual(trip.unplaced, []);
+});
+
+test("a saved lunch starts no earlier than its block", () => {
+  const c = catalog({ sights: [sight("a")], restaurants: [restaurant("near")] });
+  const trip = replan(c, prefs(), [
+    [
+      { kind: "sight", slug: "a" },
+      { kind: "meal", meal: "lunch", at: "restaurant", slug: "near" },
+    ],
+  ]);
+  assert.deepEqual(
+    trip.days[0].stops.map((s) => [s.slug, s.start, s.minutes]),
+    [
+      ["a", "09:30", 60],
+      ["near", "12:30", 60],
+    ],
+  );
+  assert.equal(trip.days[0].stops[1].reason, reasons("en").picked);
+});
+
+test("an old layout naming deleted places keeps the rest of the plan", () => {
+  const c = catalog({ sights: [sight("a")] });
+  const trip = replan(c, prefs(), [
+    [
+      { kind: "sight", slug: "gone" },
+      { kind: "sight", slug: "a" },
+    ],
+  ]);
+  assert.deepEqual(trip.unplaced, [
+    { pick: { kind: "sight", slug: "gone" }, reason: "not_available" },
+  ]);
+  assert.deepEqual(
+    trip.days[0].stops.map((s) => [s.slug, s.start]),
+    [["a", "09:30"]],
+  );
+});
+
+test("a saved layout drops missing events, restaurants, dishes and old hotels", () => {
+  const c = catalog({ restaurants: [restaurant("r")], hotel: hotel("inn") });
+  const trip = replan(c, prefs(), [
+    [
+      { kind: "meal", meal: "breakfast", at: "hotel", slug: "old-inn" },
+      { kind: "event", slug: "gone-show" },
+      { kind: "meal", meal: "lunch", at: "restaurant", slug: "r", dish: "gone-dish" },
+      { kind: "meal", meal: "dinner", at: "restaurant", slug: "gone-place" },
+    ],
+  ]);
+  const lunch = mealOf(trip.days[0].stops, "lunch");
+  assert.equal(trip.days[0].stops.length, 1);
+  assert.equal(lunch?.dish, null);
+  assert.deepEqual(trip.layout, [[{ kind: "meal", meal: "lunch", at: "restaurant", slug: "r" }]]);
+  assert.deepEqual(trip.unplaced, [
+    { pick: { kind: "hotel", slug: "old-inn" }, reason: "not_available" },
+    { pick: { kind: "event", slug: "gone-show" }, reason: "not_available" },
+    { pick: { kind: "dish", slug: "gone-dish" }, reason: "not_available" },
+    { pick: { kind: "restaurant", slug: "gone-place" }, reason: "not_available" },
+  ]);
+});
+
+test("a saved layout follows the language without changing", () => {
+  const c = catalog({ sights: [sight("a")] });
+  const layout: TripLayout = [[{ kind: "sight", slug: "a" }]];
+  const en = replan(c, prefs(), layout, [], "en");
+  const ru = replan(c, prefs(), layout, [], "ru");
+  assert.deepEqual(en.layout, layout);
+  assert.deepEqual(ru.layout, layout);
+  assert.notEqual(en.days[0].stops[0].reason, ru.days[0].stops[0].reason);
+  assert.equal(ru.days[0].stops[0].reason, reasons("ru").picked);
+});
+
+test("an auto plan's layout comes back unchanged", () => {
+  const plov = dish("plov", { meal: ["lunch"], served_at: ["near"] });
+  const c = catalog({
+    sights: [
+      sight("a"),
+      sight("b", { location: at(NORTH) }),
+      sight("c", { location: at([71.66, 41.0]) }),
+    ],
+    events: [event("talk", { startTime: "16:00", minutes: 60 })],
+    dishes: [plov],
+    restaurants: [restaurant("near"), restaurant("r2"), restaurant("r3"), restaurant("r4")],
+    hotel: hotel("inn", { location: at(NORTH) }),
+  });
+  const p = prefs({ days: 2, withElders: true, budget: "economy" });
+  const picks: TripPick[] = [
+    ...sights("a", "b", "c"),
+    { kind: "event", slug: "talk" },
+    { kind: "dish", slug: "plov" },
+    { kind: "hotel", slug: "inn" },
+  ];
+  const auto = plan(c, p, picks);
+  const again = arrange(c, { prefs: p, picks, layout: auto.layout }, "en");
+  assert.deepEqual(again.layout, auto.layout);
+  assert.deepEqual(again.hotel, auto.hotel);
+  assert.ok(auto.layout.flat().some((s) => s.kind === "rest"));
+  assert.ok(auto.layout.flat().some((s) => s.kind === "meal" && s.suggested));
+  assert.ok(auto.layout.flat().some((s) => s.kind === "meal" && s.dish === "plov"));
+});
+
+test("a saved layout is cut or padded to the trip's days, and ignores picks but the hotel", () => {
+  const c = catalog({ sights: [sight("a"), sight("b")] });
+  const layout: TripLayout = [[{ kind: "sight", slug: "a" }], [{ kind: "sight", slug: "b" }]];
+
+  const one = replan(c, prefs({ days: 1 }), layout, sights("b"));
+  assert.deepEqual(one.layout, [[{ kind: "sight", slug: "a" }]]);
+  assert.equal(one.days.length, 1);
+
+  const three = replan(c, prefs({ days: 3 }), layout);
+  assert.deepEqual(three.layout, [...layout, []]);
+  assert.deepEqual(
+    three.days.map((d) => d.date),
+    ["2026-12-07", "2026-12-08", "2026-12-09"],
+  );
+});
+
+test("a saved day times events, meals and rest from their blocks", () => {
+  const h = hotel("inn");
+  const c = catalog({
+    sights: [sight("a")],
+    events: [event("talk", { startTime: "15:00", minutes: 60 }), event("walk", { minutes: 30 })],
+    restaurants: [restaurant("r", { price: priced(30_000, 50_000) })],
+    hotel: h,
+  });
+  const trip = replan(
+    c,
+    prefs(),
+    [
+      [
+        { kind: "meal", meal: "breakfast", at: "hotel", slug: "inn" },
+        { kind: "event", slug: "walk" },
+        { kind: "rest" },
+        { kind: "event", slug: "talk" },
+        { kind: "sight", slug: "a" },
+      ],
+    ],
+    [{ kind: "hotel", slug: "inn" }],
+  );
+  assert.deepEqual(
+    trip.days[0].stops.map((s) => [s.kind, s.start, s.minutes]),
+    [
+      ["meal", "08:30", 45],
+      ["event", "09:15", 30],
+      ["rest", "14:00", 90],
+      ["event", "15:30", 60],
+      ["sight", "16:30", 60],
+    ],
+  );
+  const [breakfast, , rest] = trip.days[0].stops;
+  assert.equal(breakfast.reason, reasons("en").breakfast);
+  assert.equal(rest.title, reasons("en").restTitle);
+  // Travel runs past the rest stop to the next place
+  assert.deepEqual(trip.days[0].stops[1].travelNext, { mode: "walk", minutes: 0 });
+  assert.deepEqual(trip.hotel, { slug: "inn", name: "Hotel inn" });
+});
+
+test("a saved suggested meal gets fresh alternatives and costs its price", () => {
+  const c = catalog({
+    restaurants: [
+      restaurant("chosen", { price: priced(30_000, 50_000) }),
+      restaurant("picked", { price: priced(30_000, 50_000) }),
+      restaurant("other", { price: priced(30_000, 50_000) }),
+      restaurant("posh", { price: priced(200_000, 250_000) }),
+      restaurant("late", {
+        price: priced(30_000, 50_000),
+        opening_hours: everyDay({ open: "17:00", close: "23:00" }),
+      }),
+      restaurant("shut", {
+        price: priced(30_000, 50_000),
+        opening_hours: everyDay({ open: "09:00", close: "11:00" }),
+      }),
+    ],
+  });
+  const trip = replan(c, prefs({ budget: "economy" }), [
+    [
+      { kind: "meal", meal: "lunch", at: "restaurant", slug: "chosen", suggested: true },
+      { kind: "meal", meal: "dinner", at: "restaurant", slug: "picked" },
+      { kind: "meal", meal: "dinner", at: "restaurant", slug: "shut" },
+    ],
+  ]);
+  const [lunch, dinner, shut] = trip.days[0].stops;
+  assert.equal(lunch.suggested, true);
+  assert.equal(lunch.reason, reasons("en").suggested(null));
+  assert.deepEqual(lunch.alternatives, ["other"]);
+  assert.equal(dinner.suggested, false);
+  assert.deepEqual(dinner.alternatives, []);
+  assert.deepEqual(shut.warnings, ["closed"]);
+  assert.equal(shut.start, "19:45");
+  assert.deepEqual(lunch.cost, { min: 60_000, max: 100_000 });
+  assert.deepEqual(trip.cost, { currency: "UZS", min: 180_000, max: 300_000, unknownFees: false });
+});
+
+test("a saved event off its dates is closed, and unknown sight hours are flagged", () => {
+  const c = catalog({
+    sights: [sight("open-air", { opening_hours: null })],
+    events: [event("over", { startDate: "2026-11-01", endDate: "2026-11-02" })],
+  });
+  const trip = replan(c, prefs(), [
+    [
+      { kind: "event", slug: "over" },
+      { kind: "sight", slug: "open-air" },
+    ],
+  ]);
+  assert.deepEqual(
+    trip.days[0].stops.map((s) => [s.slug, s.start, s.warnings]),
+    [
+      ["over", "09:30", ["closed"]],
+      ["open-air", "11:30", ["hours_unknown"]],
+    ],
+  );
+  assert.deepEqual(trip.unplaced, []);
 });

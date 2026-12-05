@@ -15,7 +15,7 @@ import { MEAL_BANDS } from "./constants.ts";
 import type { Reasons } from "./copy.ts";
 import { times } from "./cost.ts";
 import { distanceKm } from "./geo.ts";
-import { stop } from "./stops.ts";
+import { hoursWarnings, stop } from "./stops.ts";
 import type { Block } from "./timeline.ts";
 
 /** Suggestions this close to the stop before the meal rank first */
@@ -41,7 +41,7 @@ export type MealInput = {
 };
 
 /** A meal block on one day, and the stop that fills it */
-type Slot = {
+export type Slot = {
   day: number;
   date: string;
   meal: Meal;
@@ -113,18 +113,16 @@ export function planMeals(input: MealInput): TripStop[][] {
     if (reason) unplaced.push({ pick: { kind: "restaurant", slug: restaurant.slug }, reason });
   }
 
-  const used = new Set(slots.flatMap((s) => (s.stop?.at === "restaurant" ? [s.stop.slug] : [])));
+  const used = new Set<string>();
+  for (const s of slots) if (s.stop?.at === "restaurant" && s.stop.slug) used.add(s.stop.slug);
   for (const slot of free(["lunch", "dinner"])) {
-    const here = from(slot);
-    const [first, ...others] = input.restaurants
-      .filter((r) => !used.has(r.slug) && inBudget(r, prefs.budget) && openFor(r, slot) !== false)
-      .sort(bySuggestion(here));
+    const [first, ...others] = suggestions(input.restaurants, used, slot, from(slot), prefs);
     if (!first) continue;
     used.add(first.slug);
     slot.stop = meal(first, slot, {
       reason: copy.suggested(first.rating.average),
       suggested: true,
-      alternatives: others.slice(0, ALTERNATIVES).map((r) => r.slug),
+      alternatives: alternatives(others),
     });
   }
 
@@ -178,6 +176,26 @@ function inBudget(restaurant: RestaurantSummary, budget: TripBudget) {
   return (min ?? 0) < high && low < max;
 }
 
+/**
+ * Restaurants that may be suggested for the slot, best first: not in `used`, in the budget and
+ * open for the whole meal. `here` is where the visitor is just before it
+ */
+export function suggestions(
+  restaurants: RestaurantSummary[],
+  used: Set<string>,
+  slot: Slot,
+  here: [number, number],
+  prefs: TripPrefs,
+) {
+  return restaurants
+    .filter((r) => !used.has(r.slug) && inBudget(r, prefs.budget) && openFor(r, slot) !== false)
+    .sort(bySuggestion(here));
+}
+
+/** The slugs offered for Swap on a suggested meal */
+export const alternatives = (others: RestaurantSummary[]) =>
+  others.slice(0, ALTERNATIVES).map((r) => r.slug);
+
 /** Near the stop before first, then best rated (unrated last), then by slug */
 function bySuggestion(here: [number, number]) {
   const far = (r: RestaurantSummary) =>
@@ -188,7 +206,8 @@ function bySuggestion(here: [number, number]) {
     far(a) - far(b) || rating(b) - rating(a) || bySlug(a, b);
 }
 
-function mealStop(
+/** A meal at a restaurant. Flagged `closed` or `hours_unknown` by its hours for the slot */
+export function mealStop(
   restaurant: RestaurantSummary,
   slot: Slot,
   prefs: TripPrefs,
@@ -205,12 +224,12 @@ function mealStop(
     location: restaurant.location.coordinates,
     phone: restaurant.contacts.phone,
     cost: times(restaurant.price, prefs.people),
-    warnings: openFor(restaurant, slot) === null ? ["hours_unknown"] : [],
+    warnings: hoursWarnings(openFor(restaurant, slot)),
     ...fields,
   });
 }
 
-function breakfastStop(hotel: Hotel, slot: Slot, copy: Reasons): TripStop {
+export function breakfastStop(hotel: Hotel, slot: Slot, copy: Reasons): TripStop {
   return stop({
     kind: "meal",
     slug: hotel.slug,

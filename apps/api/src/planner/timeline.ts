@@ -68,7 +68,7 @@ export function dayBlocks(prefs: TripPrefs, hasHotel: boolean, events: Block[]):
 }
 
 /** Whether the visit is open for its whole length; null when its hours are unknown */
-function openFor(visit: Visit, date: string, start: number) {
+export function openFor(visit: Visit, date: string, start: number) {
   if (visit.kind === "event") return true;
   return isOpenDuring(visit.hours, date, start, visit.minutes);
 }
@@ -154,4 +154,10 @@ export function hoursAllow(visit: Visit, date: string, prefs: TripPrefs) {
   return starts.some(
     (start) => start + visit.minutes <= pace.end && openFor(visit, date, start) !== false,
   );
+}
+
+/** "YYYY-MM-DD" plus a number of days, worked out in UTC so the server's time zone can't shift it */
+export function addDays(date: string, days: number) {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }

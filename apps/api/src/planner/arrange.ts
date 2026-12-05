@@ -13,15 +13,16 @@ import type {
   TripStop,
   UnplacedReason,
 } from "@namgo/shared";
-import { fromMinutes, toMinutes } from "../opening-hours.ts";
+import { toMinutes } from "../opening-hours.ts";
 import type { Catalog } from "./catalog.ts";
-import { CITY_CENTRE, DEFAULT_EVENT_MINUTES, DEFAULT_VISIT_MINUTES, PACES } from "./constants.ts";
+import { CITY_CENTRE, PACES } from "./constants.ts";
 import { type Reasons, reasons } from "./copy.ts";
-import { times, tripCost } from "./cost.ts";
-import { distanceKm, travel } from "./geo.ts";
+import { tripCost } from "./cost.ts";
+import { distanceKm } from "./geo.ts";
+import { keepOrder } from "./keep-order.ts";
 import { planMeals } from "./meals.ts";
-import { layoutStop, stop, visitStop } from "./stops.ts";
-import { type Block, dayBlocks, hoursAllow, scheduleDay, type Visit } from "./timeline.ts";
+import { eventVisit, layoutStop, linkTravel, restStop, sightVisit, visitStop } from "./stops.ts";
+import { addDays, type Block, dayBlocks, hoursAllow, scheduleDay, type Visit } from "./timeline.ts";
 
 type Unplaced = Trip["unplaced"];
 
@@ -47,11 +48,22 @@ type PlanDay = {
 /**
  * Turns a visitor's picks into timed days. Pure and deterministic: ties are broken by slug.
  * Catalog contents are already in `locale`; only the planner's own reasons are written here.
+ * With a saved `layout`, keeps the visitor's order and reads no pick but the hotel.
  */
 export function arrange(catalog: Catalog, request: ArrangeRequest, locale: Locale): Trip {
   const { prefs } = request;
   const copy = reasons(locale);
   const unplaced: Unplaced = [];
+
+  if (request.layout) {
+    const hotels = request.picks.filter((pick) => pick.kind === "hotel");
+    const { hotel } = resolvePicks(catalog, hotels, unplaced);
+    const base = hotel?.location.coordinates ?? CITY_CENTRE;
+    const layout = request.layout;
+    const days = keepOrder({ catalog, layout, hotel, base, prefs, copy, unplaced });
+    return trip(days, hotel, unplaced, prefs);
+  }
+
   const picks = resolvePicks(catalog, request.picks, unplaced);
   const base = picks.hotel?.location.coordinates ?? CITY_CENTRE;
 
@@ -79,14 +91,19 @@ export function arrange(catalog: Catalog, request: ArrangeRequest, locale: Local
   const tripDays = days.map((day, i) =>
     buildDay(day, [...visitStops[i], ...mealStops[i]], prefs, copy),
   );
+  return trip(tripDays, picks.hotel, unplaced, prefs);
+}
+
+/** The finished trip; the layout is always read back from the stops */
+function trip(days: TripDay[], hotel: Hotel | null, unplaced: Unplaced, prefs: TripPrefs): Trip {
   return {
     version: 1,
     plannedBy: "auto",
-    days: tripDays,
-    layout: tripDays.map((day) => day.stops.map(layoutStop)),
-    hotel: picks.hotel && { slug: picks.hotel.slug, name: picks.hotel.name },
+    days,
+    layout: days.map((day) => day.stops.map(layoutStop)),
+    hotel: hotel && { slug: hotel.slug, name: hotel.name },
     unplaced,
-    cost: tripCost(tripDays, picks.hotel, prefs),
+    cost: tripCost(days, hotel, prefs),
   };
 }
 
@@ -119,12 +136,6 @@ function resolvePicks(catalog: Catalog, picks: TripPick[], unplaced: Unplaced): 
 function add<T>(list: T[], item: T | undefined) {
   if (item !== undefined) list.push(item);
   return item !== undefined;
-}
-
-/** "YYYY-MM-DD" plus a number of days, worked out in UTC so the server's time zone can't shift it */
-function addDays(date: string, days: number) {
-  const [year, month, day] = date.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 
 /**
@@ -169,36 +180,6 @@ function planDays(prefs: TripPrefs, picks: Picks, copy: Reasons, unplaced: Unpla
     day.blocks = dayBlocks(prefs, picks.hotel !== null, events);
   }
   return days;
-}
-
-function sightVisit(sight: Sight, copy: Reasons, people: number): Visit {
-  return {
-    pick: { kind: "sight", slug: sight.slug },
-    kind: "sight",
-    slug: sight.slug,
-    title: sight.name,
-    reason: copy.picked,
-    minutes: sight.visit_minutes ?? DEFAULT_VISIT_MINUTES,
-    location: sight.location?.coordinates ?? null,
-    hours: sight.opening_hours,
-    runsOn: () => true,
-    cost: times(sight.price, people),
-  };
-}
-
-function eventVisit(event: CityEvent, copy: Reasons): Visit {
-  return {
-    pick: { kind: "event", slug: event.slug },
-    kind: "event",
-    slug: event.slug,
-    title: event.title,
-    reason: event.category === "festival" ? copy.festival : copy.picked,
-    minutes: event.minutes ?? DEFAULT_EVENT_MINUTES,
-    location: event.location?.coordinates ?? null,
-    hours: null,
-    runsOn: (date) => event.startDate <= date && date <= event.endDate,
-    cost: null,
-  };
 }
 
 /** Orders by slug, then kind, so a sight and an event sharing a slug still sort the same way */
@@ -307,24 +288,8 @@ function placedVisits(day: PlanDay, prefs: TripPrefs): TripStop[] {
 function buildDay(day: PlanDay, placed: TripStop[], prefs: TripPrefs, copy: Reasons): TripDay {
   const rest = day.blocks
     .filter((block) => block.name === "rest")
-    .map((block) =>
-      stop({
-        kind: "rest",
-        slug: null,
-        title: copy.restTitle,
-        reason: copy.rest,
-        start: fromMinutes(block.start),
-        minutes: block.end - block.start,
-      }),
-    );
+    .map((block) => restStop(block.start, block.end - block.start, copy));
   const stops = [...placed, ...rest].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
-
-  // Rest happens wherever the visitor is, so travel runs past it to the next place
-  stops.forEach((current, i) => {
-    const next = stops.slice(i + 1).find((s) => s.kind !== "rest");
-    if (current.location && next?.location) {
-      current.travelNext = travel(distanceKm(current.location, next.location), prefs);
-    }
-  });
+  linkTravel(stops, prefs);
   return { date: day.date, stops };
 }

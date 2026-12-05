@@ -1,5 +1,17 @@
-import type { LayoutStop, Meal, TripStop, TripWarning } from "@namgo/shared";
+import type {
+  CityEvent,
+  LayoutStop,
+  Meal,
+  Sight,
+  TripPrefs,
+  TripStop,
+  TripWarning,
+} from "@namgo/shared";
 import { fromMinutes } from "../opening-hours.ts";
+import { DEFAULT_EVENT_MINUTES, DEFAULT_VISIT_MINUTES } from "./constants.ts";
+import type { Reasons } from "./copy.ts";
+import { times } from "./cost.ts";
+import { distanceKm, travel } from "./geo.ts";
 import type { Visit } from "./timeline.ts";
 
 /** A stop with every optional field empty */
@@ -23,6 +35,36 @@ export function stop(
   return { ...empty, ...fields };
 }
 
+export function sightVisit(sight: Sight, copy: Reasons, people: number): Visit {
+  return {
+    pick: { kind: "sight", slug: sight.slug },
+    kind: "sight",
+    slug: sight.slug,
+    title: sight.name,
+    reason: copy.picked,
+    minutes: sight.visit_minutes ?? DEFAULT_VISIT_MINUTES,
+    location: sight.location?.coordinates ?? null,
+    hours: sight.opening_hours,
+    runsOn: () => true,
+    cost: times(sight.price, people),
+  };
+}
+
+export function eventVisit(event: CityEvent, copy: Reasons): Visit {
+  return {
+    pick: { kind: "event", slug: event.slug },
+    kind: "event",
+    slug: event.slug,
+    title: event.title,
+    reason: event.category === "festival" ? copy.festival : copy.picked,
+    minutes: event.minutes ?? DEFAULT_EVENT_MINUTES,
+    location: event.location?.coordinates ?? null,
+    hours: null,
+    runsOn: (date) => event.startDate <= date && date <= event.endDate,
+    cost: null,
+  };
+}
+
 export function visitStop(visit: Visit, start: number, warnings: TripWarning[]): TripStop {
   return stop({
     kind: visit.kind,
@@ -35,6 +77,36 @@ export function visitStop(visit: Visit, start: number, warnings: TripWarning[]):
     cost: visit.cost,
     warnings,
   });
+}
+
+export function restStop(start: number, minutes: number, copy: Reasons): TripStop {
+  return stop({
+    kind: "rest",
+    slug: null,
+    title: copy.restTitle,
+    reason: copy.rest,
+    start: fromMinutes(start),
+    minutes,
+  });
+}
+
+/**
+ * Sets each located stop's travel to the next located one. Rest happens wherever the visitor is,
+ * so travel runs past it to the next place
+ */
+export function linkTravel(stops: TripStop[], prefs: TripPrefs) {
+  stops.forEach((current, i) => {
+    const next = stops.slice(i + 1).find((s) => s.kind !== "rest");
+    if (current.location && next?.location) {
+      current.travelNext = travel(distanceKm(current.location, next.location), prefs);
+    }
+  });
+}
+
+/** The warnings for an `isOpenDuring` answer: false is closed and null is unknown */
+export function hoursWarnings(open: boolean | null): TripWarning[] {
+  if (open === null) return ["hours_unknown"];
+  return open ? [] : ["closed"];
 }
 
 /** The stop without its text, as the phone and share links store it */
