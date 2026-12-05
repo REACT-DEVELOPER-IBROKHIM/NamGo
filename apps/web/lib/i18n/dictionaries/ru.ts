@@ -125,6 +125,8 @@ export const ru: Dictionary = {
     directions: "Маршрут",
     call: "Позвонить",
     close: "Закрыть",
+    previousPhoto: "Предыдущее фото",
+    nextPhoto: "Следующее фото",
   },
   restaurant: {
     types: {

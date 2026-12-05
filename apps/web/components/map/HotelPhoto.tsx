@@ -5,21 +5,30 @@ import { BedIcon } from "@/components/icons";
 type HotelPhotoProps = {
   image: Hotel["images"][number];
   alt: string;
+  /** Larger, and not cropped */
+  isFullSize?: boolean;
   /** Shown when the photo fails to load */
   Fallback?: ComponentType<SVGProps<SVGSVGElement>>;
   className: string;
 };
 
 /** The only place that knows how photo URLs work, so moving to our own storage only changes this file */
-export function HotelPhoto({ image, alt, Fallback = BedIcon, className }: HotelPhotoProps) {
+export function HotelPhoto({
+  image,
+  alt,
+  isFullSize = false,
+  Fallback = BedIcon,
+  className,
+}: HotelPhotoProps) {
   const [hasFailed, setHasFailed] = useState(false);
-  // Google resizes on request. One size everywhere lets the browser reuse each photo
-  const src = image.source === "google" ? image.url.replace(/=[^=/]*$/, "=w600") : image.url;
+  // Google resizes on request. One small size everywhere lets the browser reuse each photo
+  const size = isFullSize ? "=w1600" : "=w600";
+  const src = image.source === "google" ? image.url.replace(/=[^=/]*$/, size) : image.url;
 
   // Google limits how many photos other sites can load, so some will fail
   if (hasFailed) {
     return (
-      <span className={`grid place-items-center bg-pink-soft ${className}`}>
+      <span className={`grid place-items-center ${isFullSize ? "" : "bg-pink-soft"} ${className}`}>
         <Fallback />
       </span>
     );
@@ -31,7 +40,7 @@ export function HotelPhoto({ image, alt, Fallback = BedIcon, className }: HotelP
       alt={alt}
       loading="lazy"
       onError={() => setHasFailed(true)}
-      className={`bg-line object-cover ${className}`}
+      className={`${isFullSize ? "object-contain" : "bg-line object-cover"} ${className}`}
     />
   );
 }

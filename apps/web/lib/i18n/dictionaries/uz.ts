@@ -121,6 +121,8 @@ export const uz: Dictionary = {
     directions: "Yoʻnalish",
     call: "Qoʻngʻiroq",
     close: "Yopish",
+    previousPhoto: "Oldingi surat",
+    nextPhoto: "Keyingi surat",
   },
   restaurant: {
     types: {

@@ -1,13 +1,16 @@
 import type { RestaurantSummary } from "@namgo/shared";
+import { useState } from "react";
 import { CloseIcon, PhoneIcon, RestaurantIcon, RouteIcon, StarIcon } from "@/components/icons";
 import { useT } from "@/lib/i18n/client";
 import { hoursToday } from "@/lib/restaurants";
+import { HotelGallery } from "./HotelGallery";
 import { HotelPhoto } from "./HotelPhoto";
 
 type RestaurantCardProps = { restaurant: RestaurantSummary; onClose: () => void };
 
 export function RestaurantCard({ restaurant, onClose }: RestaurantCardProps) {
   const t = useT();
+  const [openPhoto, setOpenPhoto] = useState<number | null>(null);
   const { name, type, cuisines, rating, price, services, images, contacts, location } = restaurant;
   const [lng, lat] = location.coordinates;
   // Cuisine names come from the map sources, in English
@@ -25,12 +28,24 @@ export function RestaurantCard({ restaurant, onClose }: RestaurantCardProps) {
         <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-20 [scrollbar-width:none]">
           {images.map((image, i) => (
             <li key={image.url} className="w-[85%] flex-none snap-start only:w-full">
-              <HotelPhoto
-                image={image}
-                alt={`${name}, ${i + 1}/${images.length}`}
-                Fallback={RestaurantIcon}
-                className="h-30 w-full rounded-20"
-              />
+              <button
+                type="button"
+                aria-label={`${name}, ${i + 1}/${images.length}`}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  // Gives the browser's Back button something to close
+                  window.history.pushState(null, "");
+                  setOpenPhoto(i);
+                }}
+                className="block w-full cursor-pointer"
+              >
+                <HotelPhoto
+                  image={image}
+                  alt=""
+                  Fallback={RestaurantIcon}
+                  className="h-30 w-full rounded-20"
+                />
+              </button>
             </li>
           ))}
         </ul>
@@ -102,6 +117,14 @@ export function RestaurantCard({ restaurant, onClose }: RestaurantCardProps) {
           </a>
         )}
       </div>
+      {openPhoto !== null && (
+        <HotelGallery
+          hotel={restaurant}
+          startIndex={openPhoto}
+          onClose={() => setOpenPhoto(null)}
+          Fallback={RestaurantIcon}
+        />
+      )}
     </section>
   );
 }
