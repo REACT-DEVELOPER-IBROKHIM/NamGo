@@ -347,7 +347,8 @@ test("travel to the next place skips a rest stop", () => {
     [
       ["sight", "09:30"],
       ["rest", "14:00"],
-      ["event", "15:30"],
+      // The 7-minute ride from where the visitor rests is counted
+      ["event", "15:37"],
     ],
   );
   assert.deepEqual(stops[0].travelNext, { mode: "taxi", minutes: 7 });
@@ -557,7 +558,9 @@ test("suggestions rank near places first, then by rating, then by slug", () => {
   const lunch = mealOf(trip.days[0].stops, "lunch");
   assert.equal(lunch?.slug, "best");
   assert.equal(lunch?.reason, reasons("en").suggested(4.8));
-  assert.deepEqual(lunch?.alternatives, ["a-good", "c-good", "b-unrated"]);
+  // a-good is the dinner stop, so Swap leaves it out
+  assert.equal(mealOf(trip.days[0].stops, "dinner")?.slug, "a-good");
+  assert.deepEqual(lunch?.alternatives, ["c-good", "b-unrated", "far-best"]);
 });
 
 test("a restaurant closed in the evening is never the dinner stop", () => {
@@ -849,6 +852,82 @@ test("an auto plan's layout comes back unchanged", () => {
   assert.ok(auto.layout.flat().some((s) => s.kind === "meal" && s.dish === "plov"));
 });
 
+/** The reviewer's probe catalog: five spread-out sights, a far restaurant, a 19:00 concert */
+function roundTripCatalog() {
+  const fee = priced(70_000, 120_000);
+  return catalog({
+    sights: [
+      sight("a", { location: at([71.66, 41.0]) }),
+      sight("b", { location: at([71.62, 41.02]) }),
+      sight("c", { location: at([71.7, 40.99]) }),
+      sight("d", { location: at([71.6, 40.98]), entry_fee: "Free" }),
+      sight("e", { location: at([71.68, 41.03]) }),
+    ],
+    restaurants: [
+      restaurant("r1", { location: at([71.75, 41.05]), price: fee }),
+      restaurant("r2", { location: at([71.58, 40.96]), price: fee }),
+      restaurant("r3", { location: at([71.64, 41.01]), price: priced(null, 50_000) }),
+      // About 11 km east of the centre: a long taxi ride to and from lunch
+      restaurant("far", { location: at([71.78, 41.008]), price: fee }),
+    ],
+    dishes: [dish("plov", { served_by_cuisine: ["Uzbek"], meal: ["lunch", "dinner"] })],
+    hotel: hotel("h", { location: at([71.65, 41.0]) }),
+    events: [event("concert", { startTime: "19:00", minutes: 90 })],
+  });
+}
+
+test("an auto plan is timed exactly as its own layout is when sent back", () => {
+  const c = roundTripCatalog();
+  const all: TripPick[] = [
+    ...sights("a", "b", "c", "d", "e"),
+    { kind: "dish", slug: "plov" },
+    { kind: "hotel", slug: "h" },
+    { kind: "event", slug: "concert" },
+  ];
+  const cases: [TripPrefs, TripPick[]][] = [
+    [prefs({ days: 2 }), all],
+    [prefs({ days: 2, pace: "relaxed", withElders: true }), all],
+    [prefs({ days: 1, pace: "busy" }), all],
+    [prefs({ days: 1, pace: "relaxed" }), all],
+    [prefs({ days: 1 }), [...sights("a", "d"), { kind: "restaurant", slug: "far" }]],
+    [prefs({ days: 2, budget: "economy" }), [...all, { kind: "restaurant", slug: "far" }]],
+  ];
+  for (const [p, picks] of cases) {
+    const auto = plan(c, p, picks);
+    const again = arrange(c, { prefs: p, picks, layout: auto.layout }, "en");
+    const label = `${p.pace} ${p.days} days`;
+    assert.deepEqual(auto.days, again.days, label);
+    assert.deepEqual(auto.cost, again.cost, label);
+
+    for (const day of auto.days) {
+      // Nothing starts before the visitor can get there from the place before
+      const located = day.stops.filter((s) => s.kind !== "rest");
+      for (let i = 1; i < located.length; i++) {
+        const before = located[i - 1];
+        const ride = before.travelNext?.minutes ?? 0;
+        const next = located[i];
+        if (next.warnings.includes("late" as never)) continue;
+        assert.ok(
+          toMinutes(next.start) >= toMinutes(before.start) + before.minutes + ride,
+          `${label} ${day.date}: ${next.slug} at ${next.start} after ${before.slug}`,
+        );
+      }
+    }
+  }
+});
+
+test("with a hotel, the first visit still waits for the pace to start", () => {
+  const c = roundTripCatalog();
+  const trip = plan(c, prefs({ pace: "relaxed" }), [...sights("a"), { kind: "hotel", slug: "h" }]);
+  const [breakfast, first] = trip.days[0].stops;
+  assert.equal(breakfast.start, "08:30");
+  // Breakfast ends 09:15, the relaxed day starts at 10:00, then the ride from the hotel
+  const ride = breakfast.travelNext?.minutes ?? 0;
+  assert.equal(toMinutes(first.start), toMinutes("10:00") + ride);
+  const again = replan(c, prefs({ pace: "relaxed" }), trip.layout, [{ kind: "hotel", slug: "h" }]);
+  assert.equal(again.days[0].stops[1].start, first.start);
+});
+
 test("a saved layout is cut or padded to the trip's days, and ignores picks but the hotel", () => {
   const c = catalog({ sights: [sight("a"), sight("b")] });
   const layout: TripLayout = [[{ kind: "sight", slug: "a" }], [{ kind: "sight", slug: "b" }]];
@@ -891,7 +970,8 @@ test("a saved day times events, meals and rest from their blocks", () => {
     trip.days[0].stops.map((s) => [s.kind, s.start, s.minutes]),
     [
       ["meal", "08:30", 45],
-      ["event", "09:15", 30],
+      // Breakfast ends 09:15, but the normal day starts at 09:30
+      ["event", "09:30", 30],
       ["rest", "14:00", 90],
       ["event", "15:30", 60],
       ["sight", "16:30", 60],

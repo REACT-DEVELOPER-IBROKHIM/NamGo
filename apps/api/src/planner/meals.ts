@@ -113,16 +113,17 @@ export function planMeals(input: MealInput): TripStop[][] {
     if (reason) unplaced.push({ pick: { kind: "restaurant", slug: restaurant.slug }, reason });
   }
 
+  // Swap alternatives aren't chosen here: they come with the final timing (keep-order), which
+  // leaves out every restaurant in the finished trip
   const used = new Set<string>();
   for (const s of slots) if (s.stop?.at === "restaurant" && s.stop.slug) used.add(s.stop.slug);
   for (const slot of free(["lunch", "dinner"])) {
-    const [first, ...others] = suggestions(input.restaurants, used, slot, from(slot), prefs);
+    const [first] = suggestions(input.restaurants, used, slot, from(slot), prefs);
     if (!first) continue;
     used.add(first.slug);
     slot.stop = meal(first, slot, {
       reason: copy.suggested(first.rating.average),
       suggested: true,
-      alternatives: alternatives(others),
     });
   }
 

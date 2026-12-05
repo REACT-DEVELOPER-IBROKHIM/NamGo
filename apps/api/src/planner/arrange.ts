@@ -21,7 +21,7 @@ import { tripCost } from "./cost.ts";
 import { distanceKm } from "./geo.ts";
 import { keepOrder } from "./keep-order.ts";
 import { planMeals } from "./meals.ts";
-import { eventVisit, layoutStop, linkTravel, restStop, sightVisit, visitStop } from "./stops.ts";
+import { eventVisit, layoutStop, restStop, sightVisit, visitStop } from "./stops.ts";
 import { addDays, type Block, dayBlocks, hoursAllow, scheduleDay, type Visit } from "./timeline.ts";
 
 type Unplaced = Trip["unplaced"];
@@ -88,10 +88,15 @@ export function arrange(catalog: Catalog, request: ArrangeRequest, locale: Local
     copy,
     unplaced,
   });
-  const tripDays = days.map((day, i) =>
-    buildDay(day, [...visitStops[i], ...mealStops[i]], prefs, copy),
+  // Auto mode only decides each day's stops and their order. The times, travel and warnings
+  // come from timing that layout the same way a saved one is, so sending the layout back
+  // gives the same plan
+  const layout = days.map((day, i) =>
+    dayOrder(day, [...visitStops[i], ...mealStops[i]], copy).map(layoutStop),
   );
-  return trip(tripDays, picks.hotel, unplaced, prefs);
+  const hotel = picks.hotel;
+  const tripDays = keepOrder({ catalog, layout, hotel, base, prefs, copy, unplaced });
+  return trip(tripDays, hotel, unplaced, prefs);
 }
 
 /** The finished trip; the layout is always read back from the stops */
@@ -284,12 +289,10 @@ function placedVisits(day: PlanDay, prefs: TripPrefs): TripStop[] {
   ];
 }
 
-/** Steps 5 and 6: one day's stops and rest in time order, with the travel between located stops */
-function buildDay(day: PlanDay, placed: TripStop[], prefs: TripPrefs, copy: Reasons): TripDay {
+/** Step 6: one day's stops and rest in the order the draft timeline puts them */
+function dayOrder(day: PlanDay, placed: TripStop[], copy: Reasons): TripStop[] {
   const rest = day.blocks
     .filter((block) => block.name === "rest")
     .map((block) => restStop(block.start, block.end - block.start, copy));
-  const stops = [...placed, ...rest].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
-  linkTravel(stops, prefs);
-  return { date: day.date, stops };
+  return [...placed, ...rest].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
 }

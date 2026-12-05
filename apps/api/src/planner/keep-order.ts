@@ -18,7 +18,7 @@ import type { Reasons } from "./copy.ts";
 import { distanceKm, travel } from "./geo.ts";
 import { alternatives, breakfastStop, mealStop, type Slot, suggestions } from "./meals.ts";
 import { eventVisit, hoursWarnings, linkTravel, restStop, sightVisit, visitStop } from "./stops.ts";
-import { addDays, openFor, type Visit } from "./timeline.ts";
+import { addDays, type Block, dayBlocks, openFor, type Visit } from "./timeline.ts";
 
 export type KeepOrderInput = {
   catalog: Catalog;
@@ -47,6 +47,7 @@ type Item =
 export function keepOrder(input: KeepOrderInput): TripDay[] {
   const { prefs } = input;
   const layout = input.layout.slice(0, prefs.days);
+  // Every restaurant in the finished trip, so Swap never offers one already on the plan
   const used = new Set(
     layout.flat().flatMap((s) => (s.kind === "meal" && s.at === "restaurant" ? [s.slug] : [])),
   );
@@ -108,7 +109,9 @@ function locationOf(item: Item): [number, number] | null {
 /**
  * Runs a day's stops in order from the pace start, or from breakfast when the day opens with it.
  * Each stop starts after the one before plus the travel from the last located stop, and no
- * earlier than its event start time or its meal or rest block.
+ * earlier than its event start time or its meal or rest block. After breakfast the day carries
+ * on from the pace start at the earliest. Auto plans are timed here too, so this is the only
+ * place a trip's times come from.
  */
 function timeDay(
   day: number,
@@ -125,6 +128,7 @@ function timeDay(
   let cursor = breakfastFirst ? BLOCKS.breakfast.start : PACES[prefs.pace].start;
   let from: [number, number] | null = null;
   const stops: TripStop[] = [];
+  const gaps = emptyMeals(items, input);
 
   for (const item of items) {
     const location = locationOf(item);
@@ -135,7 +139,10 @@ function timeDay(
     if (item.kind === "rest") {
       built = restStop(Math.max(cursor, BLOCKS.rest.start), BLOCKS.rest.minutes, copy);
     } else if (item.kind === "visit") {
-      const start = Math.max(arrive, item.startTime ?? arrive);
+      const start =
+        item.startTime === null
+          ? clearOf(gaps, arrive, item.visit.minutes)
+          : Math.max(arrive, item.startTime);
       // An event on a day it doesn't run is as good as closed
       const open = item.visit.runsOn(date) ? openFor(item.visit, date, start) : false;
       built = visitStop(item.visit, start, hoursWarnings(open));
@@ -157,9 +164,39 @@ function timeDay(
 
     stops.push(built);
     cursor = toMinutes(built.start) + built.minutes;
+    // An early breakfast doesn't start the day early: visits still wait for the pace's start
+    if (built.meal === "breakfast") cursor = Math.max(cursor, PACES[prefs.pace].start);
     if (location) from = location;
   }
   return stops;
+}
+
+/**
+ * The lunch and dinner times of a day whose layout has no stop for them, placed as the auto
+ * planner places them (after any fixed event). Visits keep clear of them, as they do in auto
+ * mode, so the visitor still has time to eat
+ */
+function emptyMeals(items: Item[], input: KeepOrderInput): Block[] {
+  const eaten = new Set(
+    items.flatMap((item) =>
+      item.kind === "meal" ? [item.layout.meal] : item.kind === "hotel" ? [item.meal] : [],
+    ),
+  );
+  const events = items.flatMap((item): Block[] =>
+    item.kind === "visit" && item.startTime !== null
+      ? [{ name: "event", start: item.startTime, end: item.startTime + item.visit.minutes }]
+      : [],
+  );
+  return dayBlocks(input.prefs, input.hotel !== null, events).filter(
+    (block) => (block.name === "lunch" || block.name === "dinner") && !eaten.has(block.name),
+  );
+}
+
+/** The first start at or after `start` that keeps the visit out of every gap */
+function clearOf(gaps: Block[], start: number, minutes: number) {
+  let at = start;
+  for (const gap of gaps) if (at < gap.end && gap.start < at + minutes) at = gap.end;
+  return at;
 }
 
 /** A saved restaurant meal; a suggested one gets fresh alternatives ranked from `here` */
