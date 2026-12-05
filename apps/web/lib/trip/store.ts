@@ -14,6 +14,8 @@ type TripStore = TripState & {
   setPrefs: (prefs: TripPrefs) => void;
   /** Replaces the trip, keeping the current one for undo */
   commit: (next: TripState) => void;
+  /** Replaces the trip without an Undo, for a change the visitor didn't make (a new language) */
+  replace: (next: TripState) => void;
   /** Hides the Undo toast; what it would undo is no longer offered */
   dismissToast: () => void;
   undoLast: () => void;
@@ -52,6 +54,7 @@ export const useTripStore = create<TripStore>()(
       setPrefs: (prefs) => set({ prefs, undo: null, toastAt: null }),
       dismissToast: () => set({ undo: null, toastAt: null }),
       commit: (next) => set({ ...next, undo: fields(get()), toastAt: Date.now() }),
+      replace: (next) => set(fields(next)),
       undoLast: () => {
         const { undo } = get();
         if (undo) set({ ...undo, undo: null, toastAt: null });

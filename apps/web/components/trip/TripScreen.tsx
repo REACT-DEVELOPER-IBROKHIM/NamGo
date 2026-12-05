@@ -1,15 +1,14 @@
 "use client";
 
-import type { ArrangeRequest, CityEvent, TripPick, TripPrefs, TripTemplate } from "@namgo/shared";
+import type { CityEvent, TripTemplate } from "@namgo/shared";
 import Link from "next/link";
-import { useState, useTransition } from "react";
 import { useT } from "@/lib/i18n/client";
-import { arrangeTripAction } from "@/lib/trip/actions";
 import { visibleTemplates } from "@/lib/trip/dates";
-import { applyArrange, defaultPrefs } from "@/lib/trip/state";
+import { defaultPrefs } from "@/lib/trip/state";
 import { useTripStore } from "@/lib/trip/store";
 import { PickList } from "./PickList";
 import { TemplateCard } from "./TemplateCard";
+import { useArrange } from "./useArrange";
 
 type Props = {
   templates: TripTemplate[];
@@ -41,55 +40,19 @@ export function TripScreen({ templates, events, names, today }: Props) {
   const picks = useTripStore((s) => s.picks);
   const prefs = useTripStore((s) => s.prefs);
   const trip = useTripStore((s) => s.trip);
-  const commit = useTripStore((s) => s.commit);
-  const [pending, startTransition] = useTransition();
-  // The request that failed, so Retry sends the same one
-  const [failed, setFailed] = useState<{ prefs: TripPrefs; picks: TripPick[] } | null>(null);
+  const { pending, run, error } = useArrange();
 
   if (!hydrated) return <Skeleton />;
 
-  function arrange(request: ArrangeRequest) {
-    setFailed(null);
-    startTransition(async () => {
-      const result = await arrangeTripAction(request);
-      if (!result.ok) {
-        setFailed(request);
-        return;
-      }
-      const s = useTripStore.getState();
-      const current = {
-        picks: s.picks,
-        prefs: request.prefs,
-        layout: s.layout,
-        trip: s.trip,
-        tripLocale: s.tripLocale,
-        stale: s.stale,
-      };
-      commit(applyArrange(current, result, request.picks));
-    });
-  }
-
   function chooseTemplate(template: TripTemplate) {
     const hotel = picks.filter((p) => p.kind === "hotel");
-    arrange({
-      prefs: { ...(prefs ?? defaultPrefs(today)), ...template.prefs },
-      picks: [...template.picks.filter((p) => p.kind !== "hotel"), ...hotel],
+    run({
+      request: {
+        prefs: { ...(prefs ?? defaultPrefs(today)), ...template.prefs },
+        picks: [...template.picks.filter((p) => p.kind !== "hotel"), ...hotel],
+      },
     });
   }
-
-  const error = failed && (
-    <div role="alert" className="mt-4 rounded-24 bg-coral-soft p-4">
-      <p className="text-plan-body">{t.trip.arrangeFailed}</p>
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() => arrange(failed)}
-        className="mt-3 flex min-h-12 cursor-pointer items-center rounded-pill bg-ink px-6 text-plan-body text-on-dark disabled:opacity-60"
-      >
-        {t.trip.retry}
-      </button>
-    </div>
-  );
 
   if (trip) {
     return (
@@ -139,7 +102,7 @@ export function TripScreen({ templates, events, names, today }: Props) {
           <button
             type="button"
             disabled={pending}
-            onClick={() => arrange({ prefs, picks })}
+            onClick={() => run({ request: { prefs, picks } })}
             className={`${buttonClass} bg-coral text-ink`}
           >
             {pending ? t.trip.arranging : t.trip.arrange}

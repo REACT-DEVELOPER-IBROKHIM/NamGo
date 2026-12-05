@@ -4,13 +4,13 @@ import type { ArrangeRequest, TripBudget, TripPace, TripPrefs } from "@namgo/sha
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n/client";
-import { arrangeTripAction } from "@/lib/trip/actions";
 import { addDays } from "@/lib/trip/dates";
-import { applyArrange, defaultPrefs, hasPick } from "@/lib/trip/state";
+import { defaultPrefs, hasPick } from "@/lib/trip/state";
 import { useTripStore } from "@/lib/trip/store";
 import { STEPS, type Step } from "./steps";
+import { useArrange } from "./useArrange";
 
 type Props = {
   step: Step;
@@ -134,9 +134,7 @@ export function StepScreen({ step, today, pick, skeleton }: Props) {
   const hydrated = useTripStore((s) => s.hydrated);
   const stored = useTripStore((s) => s.prefs);
   const setPrefs = useTripStore((s) => s.setPrefs);
-  const commit = useTripStore((s) => s.commit);
-  const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState<ArrangeRequest | null>(null);
+  const { pending, run, error } = useArrange();
 
   // Arriving from an event: add it once the saved trip is read, unless it is already there
   useEffect(() => {
@@ -172,38 +170,10 @@ export function StepScreen({ step, today, pick, skeleton }: Props) {
   const change = (patch: Partial<TripPrefs>) => setPrefs({ ...draft, ...patch });
 
   function arrange(prefs: TripPrefs) {
-    setFailed(null);
     setPrefs(prefs);
     const { picks, layout } = useTripStore.getState();
     const request: ArrangeRequest = layout ? { prefs, picks, layout } : { prefs, picks };
-    send(request);
-  }
-
-  function send(request: ArrangeRequest) {
-    setFailed(null);
-    startTransition(async () => {
-      const result = await arrangeTripAction(request);
-      if (!result.ok) {
-        setFailed(request);
-        return;
-      }
-      const s = useTripStore.getState();
-      commit(
-        applyArrange(
-          {
-            picks: s.picks,
-            prefs: request.prefs,
-            layout: s.layout,
-            trip: s.trip,
-            tripLocale: s.tripLocale,
-            stale: s.stale,
-          },
-          result,
-          request.picks,
-        ),
-      );
-      router.push("/trip");
-    });
+    run({ request, onDone: () => router.push("/trip") });
   }
 
   function unsure() {
@@ -390,19 +360,7 @@ export function StepScreen({ step, today, pick, skeleton }: Props) {
         )}
       </div>
 
-      {failed && (
-        <div role="alert" className="mt-5 rounded-24 bg-coral-soft p-4">
-          <p className="text-plan-body">{t.trip.arrangeFailed}</p>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => send(failed)}
-            className="mt-3 flex min-h-12 cursor-pointer items-center rounded-pill bg-ink px-6 text-plan-body text-on-dark disabled:opacity-60"
-          >
-            {t.trip.retry}
-          </button>
-        </div>
-      )}
+      {error}
 
       <div className="mt-6 flex flex-col gap-3">
         {nextHref ? (
