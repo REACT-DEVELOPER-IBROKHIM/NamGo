@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  experimental: {
+    // A Guide message can carry a 4 MB base64 PDF plus history; the default 1 MB would drop it
+    serverActions: { bodySizeLimit: "5mb" },
+  },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"] },
