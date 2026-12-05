@@ -1,6 +1,7 @@
 import type { SightFeature } from "@namgo/shared";
 import { LandmarkIcon } from "@/components/icons";
 import { useLocale } from "@/lib/i18n/client";
+import { PIN_COLORS } from "./pin-colors";
 import type { PinDetail } from "./pin-layout";
 
 type SightPinProps = { sight: SightFeature; detail: PinDetail; isSelected: boolean };
@@ -17,7 +18,7 @@ export function SightPin({ sight, detail, isSelected }: SightPinProps) {
       <span className="sr-only">{name}</span>
       <span
         className={`grid size-8 place-items-center rounded-full border-2 border-card shadow-md transition duration-300 ease-out ${
-          isSelected ? "scale-125 bg-festival text-on-dark" : "bg-coral text-ink"
+          isSelected ? "scale-125 bg-festival text-on-dark" : `${PIN_COLORS.sights} text-ink`
         }`}
       >
         <LandmarkIcon width={16} height={16} />

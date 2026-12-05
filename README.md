@@ -121,6 +121,19 @@ curl "http://localhost:4000/sights/akhsikent?lang=ru"
 curl "http://localhost:4000/sights/map?has_model=1&lang=uz"
 ```
 
+## ATMs API
+
+Read-only, over 10 ATMs in Namangan city in the `atms` collection: Ipak Yo'li Bank, SQB, AVO and Paynet. Each point is an OpenStreetMap node, linked in its `source`. Locations © OpenStreetMap contributors (ODbL).
+
+The data lives in [apps/api/data/atms.json](apps/api/data/atms.json). `npm run seed:atms` checks the whole file, then adds ATMs whose slug isn't in the database yet. Like the sights seed, it never changes ATMs already there and touches no other collection.
+
+| Endpoint    | Returns                                     |
+| ----------- | ------------------------------------------- |
+| `GET /atms` | `{ data, meta }`: every ATM, sorted by bank |
+
+- `opening_hours` has the same shape as a restaurant's: `open` and `close` per weekday, `00:00` to `24:00` for around the clock, or `null` when unknown.
+- `phone` is the bank's helpline, or `null`.
+
 ## How changes ship
 
 1. Open a pull request. GitHub Actions runs lint, types, tests and builds, and Vercel posts a preview link.

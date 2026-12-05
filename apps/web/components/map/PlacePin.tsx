@@ -7,6 +7,8 @@ import type { PinDetail } from "./pin-layout";
 type PlacePinProps = {
   name: string;
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  /** The icon's background when not selected, from PIN_COLORS */
+  color: string;
   /** Average rating out of 5 */
   score: number | null;
   photo: Hotel["images"][number] | undefined;
@@ -18,7 +20,16 @@ type PlacePinProps = {
 
 // The icon never changes or moves. The rest appears around it, so zooming feels steady.
 // Sizes must stay in step with pin-layout.ts
-export function PlacePin({ name, Icon, score, photo, price, detail, isSelected }: PlacePinProps) {
+export function PlacePin({
+  name,
+  Icon,
+  color,
+  score,
+  photo,
+  price,
+  detail,
+  isSelected,
+}: PlacePinProps) {
   const appear =
     "absolute bg-card text-ink shadow-md transition duration-300 ease-out starting:opacity-0";
   const rating = score !== null && (
@@ -33,7 +44,7 @@ export function PlacePin({ name, Icon, score, photo, price, detail, isSelected }
       <span className="sr-only">{name}</span>
       <span
         className={`grid size-8 place-items-center rounded-full border-2 border-card shadow-md transition duration-300 ease-out ${
-          isSelected ? "scale-125 bg-festival text-on-dark" : "bg-coral text-ink"
+          isSelected ? "scale-125 bg-festival text-on-dark" : `${color} text-ink`
         }`}
       >
         <Icon width={16} height={16} />

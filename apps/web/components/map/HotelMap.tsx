@@ -1,6 +1,6 @@
 "use client";
 
-import type { Hotel, RestaurantSummary, SightFeature } from "@namgo/shared";
+import type { Atm, Hotel, RestaurantSummary, SightFeature } from "@namgo/shared";
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { LocateIcon } from "@/components/icons";
@@ -8,6 +8,8 @@ import { useT } from "@/lib/i18n/client";
 import { useMapStore } from "@/lib/map-store";
 import { type SightDetails, withModels } from "@/lib/sights";
 import { useUserLocation } from "@/lib/use-user-location";
+import { AtmCard } from "./AtmCard";
+import { AtmPin } from "./AtmPin";
 import { CategoryMenu } from "./CategoryMenu";
 import { HotelCard } from "./HotelCard";
 import { HotelPin } from "./HotelPin";
@@ -31,9 +33,10 @@ type HotelMapProps = {
   sights: SightFeature[] | null;
   /** The same sights' descriptions, hours and fees, for the card. null when that request failed */
   sightDetails: SightDetails[] | null;
+  atms: Atm[] | null;
 };
 
-export function HotelMap({ hotels, restaurants, sights, sightDetails }: HotelMapProps) {
+export function HotelMap({ hotels, restaurants, sights, sightDetails, atms }: HotelMapProps) {
   const {
     category,
     setCategory,
@@ -62,6 +65,8 @@ export function HotelMap({ hotels, restaurants, sights, sightDetails }: HotelMap
       : undefined;
   const selectedSight =
     category === "sights" ? sights?.find((sight) => sight.id === selectedId) : undefined;
+  const selectedAtm =
+    category === "atms" ? atms?.find((atm) => atm.slug === selectedId) : undefined;
   const pins = useMemo(() => {
     if (category === "sights") {
       return (sights ?? []).map((sight) => ({
@@ -69,15 +74,16 @@ export function HotelMap({ hotels, restaurants, sights, sightDetails }: HotelMap
         position: sight.geometry.coordinates,
       }));
     }
-    const places = { hotels, restaurants: restaurants ?? [] }[category];
+    const places = { hotels, restaurants: restaurants ?? [], atms: atms ?? [] }[category];
     return places.map((place) => ({ id: place.slug, position: place.location.coordinates }));
-  }, [category, hotels, restaurants, sights]);
+  }, [category, hotels, restaurants, sights, atms]);
   // null means the API doesn't serve them yet. No sights means none has a 3D model in the
   // database yet, which would otherwise leave an empty map
   const comingSoon = {
     hotels: null,
     restaurants: restaurants ? null : t.map.restaurantsSoon,
     sights: sights?.length ? null : t.map.sightsSoon,
+    atms: atms ? null : t.map.atmsSoon,
   };
   const message = user.error ? t.map.locationErrors[user.error] : comingSoon[category];
 
@@ -104,6 +110,10 @@ export function HotelMap({ hotels, restaurants, sights, sightDetails }: HotelMap
             if (category === "sights") {
               const sight = sights?.find((feature) => feature.id === id);
               return sight && <SightPin sight={sight} detail={detail} isSelected={isSelected} />;
+            }
+            if (category === "atms") {
+              const atm = atms?.find(({ slug }) => slug === id);
+              return atm && <AtmPin atm={atm} detail={detail} isSelected={isSelected} />;
             }
             if (category === "restaurants") {
               const restaurant = restaurants?.find(({ slug }) => slug === id);
@@ -151,7 +161,7 @@ export function HotelMap({ hotels, restaurants, sights, sightDetails }: HotelMap
             </span>
           )}
         </output>
-        {(selectedHotel || selectedRestaurant || selectedSight) && (
+        {(selectedHotel || selectedRestaurant || selectedSight || selectedAtm) && (
           <div className="absolute inset-x-4 bottom-[calc(max(20px,env(safe-area-inset-bottom))+80px)]">
             {selectedHotel && (
               <HotelCard
@@ -179,6 +189,9 @@ export function HotelMap({ hotels, restaurants, sights, sightDetails }: HotelMap
                     : undefined
                 }
               />
+            )}
+            {selectedAtm && (
+              <AtmCard key={selectedAtm.slug} atm={selectedAtm} onClose={() => select(null)} />
             )}
           </div>
         )}

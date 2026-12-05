@@ -60,6 +60,8 @@ export const uz: Dictionary = {
     restaurantsSoon: "Restoranlar tez kunda",
     sights: "Diqqatga sazovor joylar",
     sightsSoon: "Diqqatga sazovor joylar tez kunda",
+    atms: "Bankomatlar",
+    atmsSoon: "Bankomatlar tez kunda",
     places: "Joylar",
     satellite: "Sputnik",
     locate: "Joylashuvimni koʻrsatish",
@@ -68,6 +70,11 @@ export const uz: Dictionary = {
       blocked: "Sozlamalarda joylashuvga ruxsat bering",
       notFound: "Joylashuvingiz topilmadi",
     },
+  },
+  atm: {
+    name: (bank) => `${bank} bankomati`,
+    allDay: "24/7",
+    hoursUnknown: "Ish vaqti nomaʼlum",
   },
   sight: {
     model: (name: string) => `${name}: 3D model`,

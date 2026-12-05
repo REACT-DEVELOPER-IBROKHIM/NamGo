@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import { HotelMap } from "@/components/map/HotelMap";
-import { getHotels, getRestaurants, getSights, getSightsMap } from "@/lib/api";
+import { getAtms, getHotels, getRestaurants, getSights, getSightsMap } from "@/lib/api";
 import { titleFrom } from "@/lib/i18n/server";
 
 export const generateMetadata = titleFrom((t) => t.nav.map);
@@ -14,11 +14,12 @@ function orNull(error: unknown) {
 }
 
 export default async function MapPage() {
-  const [{ data: hotels }, restaurants, sights, sightDetails] = await Promise.all([
+  const [{ data: hotels }, restaurants, sights, sightDetails, atms] = await Promise.all([
     getHotels(),
     getRestaurants().catch(orNull),
     getSightsMap().catch(orNull),
     getSights().catch(orNull),
+    getAtms().catch(orNull),
   ]);
   return (
     <HotelMap
@@ -27,6 +28,7 @@ export default async function MapPage() {
       restaurants={restaurants?.filter((restaurant) => restaurant.location_precise) ?? null}
       sights={sights?.features ?? null}
       sightDetails={sightDetails}
+      atms={atms?.data ?? null}
     />
   );
 }

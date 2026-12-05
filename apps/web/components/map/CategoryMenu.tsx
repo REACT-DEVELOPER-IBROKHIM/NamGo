@@ -1,9 +1,10 @@
 "use client";
 
 import { type ComponentType, type SVGProps, useEffect, useId, useRef, useState } from "react";
-import { BedIcon, LandmarkIcon, PlacesIcon, RestaurantIcon } from "@/components/icons";
+import { AtmIcon, BedIcon, LandmarkIcon, PlacesIcon, RestaurantIcon } from "@/components/icons";
 import { useT } from "@/lib/i18n/client";
 import type { MapCategory } from "@/lib/map-store";
+import { PIN_COLORS } from "./pin-colors";
 
 type Category = { id: MapCategory; Icon: ComponentType<SVGProps<SVGSVGElement>> };
 
@@ -11,6 +12,7 @@ const CATEGORIES: Category[] = [
   { id: "hotels", Icon: BedIcon },
   { id: "restaurants", Icon: RestaurantIcon },
   { id: "sights", Icon: LandmarkIcon },
+  { id: "atms", Icon: AtmIcon },
 ];
 
 // A button's width plus the gap after it, in pixels. Follows size-11 and gap-2
@@ -82,7 +84,8 @@ export function CategoryMenu({ category, onChange }: CategoryMenuProps) {
             }}
             className={`${circle} transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none ${
               isOpen ? "opacity-100" : "opacity-0"
-            } ${id === category ? "bg-festival text-on-dark" : "bg-card"}`}
+              // Each wears its pins' color, so the menu is also the map's legend
+            } ${id === category ? "bg-festival text-on-dark" : `${PIN_COLORS[id]} text-ink`}`}
           >
             <Icon width={20} height={20} />
           </button>

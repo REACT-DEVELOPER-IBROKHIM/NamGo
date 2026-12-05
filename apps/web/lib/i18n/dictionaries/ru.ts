@@ -64,6 +64,8 @@ export const ru: Dictionary = {
     restaurantsSoon: "Рестораны скоро появятся",
     sights: "Достопримечательности",
     sightsSoon: "Достопримечательности скоро появятся",
+    atms: "Банкоматы",
+    atmsSoon: "Банкоматы скоро появятся",
     places: "Места",
     satellite: "Спутник",
     locate: "Показать, где я",
@@ -72,6 +74,11 @@ export const ru: Dictionary = {
       blocked: "Разрешите доступ к геопозиции в настройках",
       notFound: "Не удалось определить, где вы",
     },
+  },
+  atm: {
+    name: (bank) => `Банкомат ${bank}`,
+    allDay: "Круглосуточно",
+    hoursUnknown: "Часы работы неизвестны",
   },
   sight: {
     model: (name: string) => `3D-модель: ${name}`,
