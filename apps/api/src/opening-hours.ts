@@ -1,16 +1,27 @@
 import type { DayHours, OpeningHours, Weekday } from "@namgo/shared";
 
 // Indexed by Date.getUTCDay()
-const WEEKDAYS: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+export const WEEKDAYS: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 // Opening hours are Asia/Tashkent wall-clock time. Uzbekistan is UTC+5 all year with no
 // daylight saving, so a fixed offset gives the same answer as a time-zone lookup.
 const TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1000;
 
 /** "HH:MM" as minutes since midnight. "24:00" becomes 1440, the end of the day */
-function toMinutes(time: string) {
+export function toMinutes(time: string) {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
+}
+
+/** Minutes since midnight as "HH:MM". 1440 becomes "24:00" */
+export function fromMinutes(minutes: number) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+
+/** The weekday of a "YYYY-MM-DD" date, worked out from the string and not the server's time zone */
+export function weekdayOf(date: string): Weekday {
+  return WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()];
 }
 
 /** A close at or before the open means the place closes after midnight */
@@ -35,4 +46,25 @@ export function isOpenAt(hours: OpeningHours | null, at: Date): boolean | null {
   if (yesterday && runsPastMidnight(yesterday) && now < toMinutes(yesterday.close)) return true;
 
   return false;
+}
+
+/**
+ * Whether a place is open for the whole of a visit: null when its hours are unknown.
+ * `start` is minutes since midnight on `date` (Tashkent time). A visit that ends exactly at
+ * closing time counts as open, so the last minute checked is `start + minutes - 1`.
+ */
+export function isOpenDuring(
+  hours: OpeningHours | null,
+  date: string,
+  start: number,
+  minutes: number,
+): boolean | null {
+  if (!hours) return null;
+
+  const [year, month, day] = date.split("-").map(Number);
+  const moment = (offset: number) =>
+    new Date(Date.UTC(year, month - 1, day, 0, offset) - TASHKENT_OFFSET_MS);
+  return (
+    isOpenAt(hours, moment(start)) === true && isOpenAt(hours, moment(start + minutes - 1)) === true
+  );
 }
