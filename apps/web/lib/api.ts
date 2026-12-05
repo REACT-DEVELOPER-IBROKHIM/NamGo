@@ -4,6 +4,7 @@ import type {
   AssistantRequest,
   CityEvent,
   HotelList,
+  RestaurantList,
   TrendingItem,
 } from "@namgo/shared";
 import { connection } from "next/server";
@@ -42,6 +43,16 @@ export const getEvents = async () => apiGet<CityEvent[]>(await localized("/event
 export const getTrending = async () => apiGet<TrendingItem[]>(await localized("/trending"));
 // 50 is the API's page limit. Past that, load hotels by map area instead
 export const getHotels = () => apiGet<HotelList>("/hotels?limit=50");
+
+/** Every restaurant, a page of 50 at a time. Past a few pages, load restaurants by map area instead */
+export async function getRestaurants() {
+  const page = (n: number) => apiGet<RestaurantList>(`/restaurants?limit=50&page=${n}`);
+  const first = await page(1);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(first.meta.pages - 1, 0) }, (_, i) => page(i + 2)),
+  );
+  return [first, ...rest].flatMap((list) => list.data);
+}
 
 export async function askAssistant(request: AssistantRequest): Promise<AssistantReply> {
   const path = await localized("/assistant");

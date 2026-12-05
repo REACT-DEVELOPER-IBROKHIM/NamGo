@@ -87,6 +87,20 @@ export const ru: Dictionary = {
     call: "Позвонить",
     close: "Закрыть",
   },
+  restaurant: {
+    types: {
+      restaurant: "Ресторан",
+      cafe: "Кафе",
+      fast_food: "Фастфуд",
+      canteen: "Столовая",
+      tea_house: "Чайхана",
+    },
+    services: { dine_in: "В зале", takeaway: "С собой", delivery: "Доставка" },
+    perPerson: "на человека",
+    openAllDay: "Круглосуточно",
+    today: (hours) => `Сегодня ${hours}`,
+    closedToday: "Сегодня закрыто",
+  },
   trip: { body: "Здесь появится ваш сохранённый план." },
   guide: {
     eyebrow: "Ваш гид в Намангане",

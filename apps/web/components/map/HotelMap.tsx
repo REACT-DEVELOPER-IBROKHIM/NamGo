@@ -1,6 +1,6 @@
 "use client";
 
-import type { Hotel } from "@namgo/shared";
+import type { Hotel, RestaurantSummary } from "@namgo/shared";
 import dynamic from "next/dynamic";
 import { type ComponentType, type SVGProps, useCallback, useMemo, useState } from "react";
 import { BedIcon, LocateIcon, RestaurantIcon } from "@/components/icons";
@@ -10,6 +10,8 @@ import { useUserLocation } from "@/lib/use-user-location";
 import { HotelCard } from "./HotelCard";
 import { HotelPin } from "./HotelPin";
 import { MapSkeleton } from "./MapSkeleton";
+import { RestaurantCard } from "./RestaurantCard";
+import { RestaurantPin } from "./RestaurantPin";
 
 // MapLibre needs the browser, and is too big to load with the rest of the app
 const CityMap = dynamic(() => import("./CityMap").then((mod) => mod.CityMap), {
@@ -24,7 +26,9 @@ const CATEGORIES: Category[] = [
   { id: "restaurants", Icon: RestaurantIcon },
 ];
 
-export function HotelMap({ hotels }: { hotels: Hotel[] }) {
+type HotelMapProps = { hotels: Hotel[]; restaurants: RestaurantSummary[] | null };
+
+export function HotelMap({ hotels, restaurants }: HotelMapProps) {
   const {
     category,
     setCategory,
@@ -40,17 +44,21 @@ export function HotelMap({ hotels }: { hotels: Hotel[] }) {
   const t = useT();
   const user = useUserLocation();
   const onUserFound = useCallback(() => setLocation("on"), [setLocation]);
-  const selected = hotels.find((hotel) => hotel.slug === selectedId);
-  const pins = useMemo(
-    () =>
-      category === "hotels"
-        ? hotels.map((hotel) => ({ id: hotel.slug, position: hotel.location.coordinates }))
-        : [],
-    [category, hotels],
-  );
+  // Changing category clears the selection, so a slug only ever means a place in the shown category
+  const selectedHotel =
+    category === "hotels" ? hotels.find((hotel) => hotel.slug === selectedId) : undefined;
+  const selectedRestaurant =
+    category === "restaurants"
+      ? restaurants?.find((restaurant) => restaurant.slug === selectedId)
+      : undefined;
+  const pins = useMemo(() => {
+    const places = { hotels, restaurants: restaurants ?? [] }[category];
+    return places.map((place) => ({ id: place.slug, position: place.location.coordinates }));
+  }, [category, hotels, restaurants]);
+  // null restaurants means the API doesn't serve them yet
   const message = user.error
     ? t.map.locationErrors[user.error]
-    : category === "restaurants" && t.map.restaurantsSoon;
+    : category === "restaurants" && !restaurants && t.map.restaurantsSoon;
 
   return (
     // isolate keeps the pins' z-index below the tab bar
@@ -70,10 +78,17 @@ export function HotelMap({ hotels }: { hotels: Hotel[] }) {
           isFindingUser={location === "finding"}
           onUserFound={onUserFound}
           renderPin={(id, detail) => {
+            const isSelected = id === selectedId;
+            if (category === "restaurants") {
+              const restaurant = restaurants?.find(({ slug }) => slug === id);
+              return (
+                restaurant && (
+                  <RestaurantPin restaurant={restaurant} detail={detail} isSelected={isSelected} />
+                )
+              );
+            }
             const hotel = hotels.find(({ slug }) => slug === id);
-            return (
-              hotel && <HotelPin hotel={hotel} detail={detail} isSelected={id === selectedId} />
-            );
+            return hotel && <HotelPin hotel={hotel} detail={detail} isSelected={isSelected} />;
           }}
         />
         <h1 className="sr-only">{t.map.title}</h1>
@@ -125,9 +140,22 @@ export function HotelMap({ hotels }: { hotels: Hotel[] }) {
             </span>
           )}
         </output>
-        {selected && (
+        {(selectedHotel || selectedRestaurant) && (
           <div className="absolute inset-x-4 bottom-[calc(max(20px,env(safe-area-inset-bottom))+80px)]">
-            <HotelCard key={selected.slug} hotel={selected} onClose={() => select(null)} />
+            {selectedHotel && (
+              <HotelCard
+                key={selectedHotel.slug}
+                hotel={selectedHotel}
+                onClose={() => select(null)}
+              />
+            )}
+            {selectedRestaurant && (
+              <RestaurantCard
+                key={selectedRestaurant.slug}
+                restaurant={selectedRestaurant}
+                onClose={() => select(null)}
+              />
+            )}
           </div>
         )}
       </div>
