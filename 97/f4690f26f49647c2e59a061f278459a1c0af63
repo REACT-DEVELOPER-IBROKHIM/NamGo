@@ -1,0 +1,23 @@
+apps/web/app/styles/tokens.css
+  s_0bfe2331d1a41e::t_ff80dcd55e6671 40-42
+apps/web/components/map/HotelBadge.tsx
+  s_0bfe2331d1a41e::t_2acaed37bdfabc 10
+apps/web/components/map/PlacePin.tsx
+  s_0bfe2331d1a41e::t_56026ee7d7939b 50,56,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "97f4690f26f49647c2e59a061f278459a1c0af63",
+  "prompts": {},
+  "sessions": {
+    "s_0bfe2331d1a41e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "97fd0c0c-2707-4438-8b09-6fdc85f4999e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
