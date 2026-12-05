@@ -347,10 +347,11 @@ test("travel to the next place skips a rest stop", () => {
     [
       ["sight", "09:30"],
       ["rest", "14:00"],
-      // The 7-minute ride from where the visitor rests is counted
-      ["event", "15:37"],
+      ["event", "15:30"],
     ],
   );
+  // Rest ends at 15:30 where the visitor is, and the 7-minute ride makes them late for the talk
+  assert.deepEqual(stops[2].warnings, ["late"]);
   assert.deepEqual(stops[0].travelNext, { mode: "taxi", minutes: 7 });
   assert.equal(stops[1].travelNext, null);
 });
@@ -906,7 +907,7 @@ test("an auto plan is timed exactly as its own layout is when sent back", () => 
         const before = located[i - 1];
         const ride = before.travelNext?.minutes ?? 0;
         const next = located[i];
-        if (next.warnings.includes("late" as never)) continue;
+        if (next.warnings.includes("late")) continue;
         assert.ok(
           toMinutes(next.start) >= toMinutes(before.start) + before.minutes + ride,
           `${label} ${day.date}: ${next.slug} at ${next.start} after ${before.slug}`,
@@ -1003,16 +1004,51 @@ test("a saved day times events, meals and rest from their blocks", () => {
       // Breakfast ends 09:15, but the normal day starts at 09:30
       ["event", "09:30", 30],
       ["rest", "14:00", 90],
-      ["event", "15:30", 60],
-      ["sight", "16:30", 60],
+      // The talk keeps its 15:00 start even though rest runs to 15:30, and is flagged late
+      ["event", "15:00", 60],
+      ["sight", "16:00", 60],
     ],
   );
+  assert.deepEqual(trip.days[0].stops[3].warnings, ["late"]);
   const [breakfast, , rest] = trip.days[0].stops;
   assert.equal(breakfast.reason, reasons("en").breakfast);
   assert.equal(rest.title, reasons("en").restTitle);
   // Travel runs past the rest stop to the next place
   assert.deepEqual(trip.days[0].stops[1].travelNext, { mode: "walk", minutes: 0 });
   assert.deepEqual(trip.hotel, { slug: "inn", name: "Hotel inn" });
+});
+
+test("a saved fixed-time event keeps its time and is flagged late when the day runs over", () => {
+  const slugs = ["a", "b", "c", "d", "e", "f"];
+  const c = catalog({
+    sights: slugs.map((slug, i) => sight(slug, { location: at([71.6 + i * 0.02, 41.0]) })),
+    events: [event("concert", { startTime: "19:00", minutes: 90 })],
+  });
+  // Nine sights in a row run well past 19:00
+  const late = replan(c, prefs({ pace: "relaxed" }), [
+    [
+      ...[...slugs, "a", "b", "c"].map((slug) => ({ kind: "sight" as const, slug })),
+      { kind: "event", slug: "concert" },
+    ],
+  ]);
+  const concert = late.days[0].stops.at(-1);
+  assert.equal(concert?.slug, "concert");
+  assert.equal(concert?.start, "19:00");
+  assert.deepEqual(concert?.warnings, ["late"]);
+
+  const onTime = replan(c, prefs(), [
+    [
+      { kind: "sight", slug: "a" },
+      { kind: "event", slug: "concert" },
+    ],
+  ]);
+  assert.deepEqual(
+    onTime.days[0].stops.map((s) => [s.slug, s.start, s.warnings]),
+    [
+      ["a", "09:30", ["hours_unknown"]],
+      ["concert", "19:00", []],
+    ],
+  );
 });
 
 test("a saved suggested meal gets fresh alternatives and costs its price", () => {

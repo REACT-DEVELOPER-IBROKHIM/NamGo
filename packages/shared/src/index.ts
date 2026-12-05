@@ -358,7 +358,13 @@ export type LayoutStop =
   | { kind: "rest" };
 export type TripLayout = LayoutStop[][]; // one array per day
 
-export type TripWarning = "closed" | "hours_unknown";
+/**
+ * - `closed`: the place is closed for some of the stop, or an event doesn't run that day
+ * - `hours_unknown`: the place's hours aren't known, so it may be closed
+ * - `late`: an event with a start time is shown at that time, but the stops before it end too
+ *   late to get there for the start
+ */
+export type TripWarning = "closed" | "hours_unknown" | "late";
 export type TripStop = {
   kind: "sight" | "event" | "meal" | "rest";
   slug: string | null; // null for rest

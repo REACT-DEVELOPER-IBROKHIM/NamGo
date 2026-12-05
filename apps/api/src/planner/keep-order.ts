@@ -10,6 +10,7 @@ import type {
   TripPick,
   TripPrefs,
   TripStop,
+  TripWarning,
 } from "@namgo/shared";
 import { toMinutes } from "../opening-hours.ts";
 import type { Catalog } from "./catalog.ts";
@@ -136,7 +137,8 @@ function locationOf(item: Item): [number, number] | null {
 /**
  * Runs a day's stops in order from the pace start, or from breakfast when the day opens with it.
  * Each stop starts after the one before plus the travel from the last located stop, and no
- * earlier than its event start time or its meal or rest block. After breakfast the day carries
+ * earlier than its meal or rest block. An event with a start time always starts then, flagged
+ * `late` when the visitor can't get there in time. After breakfast the day carries
  * on from the pace start at the earliest. Auto plans are timed here too, so this is the only
  * place a trip's times come from.
  */
@@ -166,13 +168,13 @@ function timeDay(
     if (item.kind === "rest") {
       built = restStop(Math.max(cursor, BLOCKS.rest.start), BLOCKS.rest.minutes, copy);
     } else if (item.kind === "visit") {
-      const start =
-        item.startTime === null
-          ? clearOf(gaps, arrive, item.visit.minutes)
-          : Math.max(arrive, item.startTime);
+      // An event with a start time always keeps it, and is flagged when the visitor gets there late
+      const start = item.startTime ?? clearOf(gaps, arrive, item.visit.minutes);
       // An event on a day it doesn't run is as good as closed
       const open = item.visit.runsOn(date) ? openFor(item.visit, date, start) : false;
-      built = visitStop(item.visit, start, hoursWarnings(open));
+      const late: TripWarning[] =
+        item.startTime !== null && arrive > item.startTime ? ["late"] : [];
+      built = visitStop(item.visit, start, [...hoursWarnings(open), ...late]);
     } else {
       const meal = item.kind === "meal" ? item.layout.meal : item.meal;
       const slot: Slot = {
