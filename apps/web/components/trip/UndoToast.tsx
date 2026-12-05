@@ -1,32 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useT } from "@/lib/i18n/client";
 import { useTripStore } from "@/lib/trip/store";
 
 const SHOW_MS = 6000;
 
-/** "Trip updated · Undo" for 6 seconds after a removal or a replaced trip */
-export function UndoToast() {
+/** "Trip updated · Undo" for 6 seconds after a removal or a replaced trip. `offset` is a bottom-* class */
+export function UndoToast({ offset }: { offset: string }) {
   const t = useT();
   const toastAt = useTripStore((s) => s.toastAt);
   const undoLast = useTripStore((s) => s.undoLast);
-  // The time the toast was dismissed for; a newer toastAt shows it again
-  const [hiddenFor, setHiddenFor] = useState<number | null>(null);
-  const visible = toastAt !== null && toastAt !== hiddenFor;
+  const dismissToast = useTripStore((s) => s.dismissToast);
 
+  // The store holds the time, so a toast that remounts on navigation still ends 6s after the change
   useEffect(() => {
     if (toastAt === null) return;
-    const timer = setTimeout(() => setHiddenFor(toastAt), SHOW_MS);
+    const left = toastAt + SHOW_MS - Date.now();
+    if (left <= 0) {
+      dismissToast();
+      return;
+    }
+    const timer = setTimeout(dismissToast, left);
     return () => clearTimeout(timer);
-  }, [toastAt]);
+  }, [toastAt, dismissToast]);
 
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center px-4"
+      className={`pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 ${offset}`}
     >
-      {visible && (
+      {toastAt !== null && Date.now() - toastAt < SHOW_MS && (
         <div className="pointer-events-auto flex min-h-12 items-center gap-3 rounded-pill bg-ink py-1 pr-1 pl-5 text-plan-body text-on-dark shadow-lg">
           <span>{t.trip.undo.message}</span>
           <button

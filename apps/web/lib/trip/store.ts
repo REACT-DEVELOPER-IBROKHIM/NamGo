@@ -14,6 +14,8 @@ type TripStore = TripState & {
   setPrefs: (prefs: TripPrefs) => void;
   /** Replaces the trip, keeping the current one for undo */
   commit: (next: TripState) => void;
+  /** Hides the Undo toast; what it would undo is no longer offered */
+  dismissToast: () => void;
   undoLast: () => void;
   clear: () => void;
 };
@@ -42,9 +44,13 @@ export const useTripStore = create<TripStore>()(
           if (next.picks.length < s.picks.length) {
             return { ...next, undo: fields(s), toastAt: Date.now() };
           }
+          // An add takes no snapshot, so an older one would drop it on Undo
+          if (next.picks.length > s.picks.length) return { ...next, undo: null, toastAt: null };
           return next;
         }),
-      setPrefs: (prefs) => set({ prefs }),
+      // No snapshot of its own either: Undo can only undo the latest change
+      setPrefs: (prefs) => set({ prefs, undo: null, toastAt: null }),
+      dismissToast: () => set({ undo: null, toastAt: null }),
       commit: (next) => set({ ...next, undo: fields(get()), toastAt: Date.now() }),
       undoLast: () => {
         const { undo } = get();

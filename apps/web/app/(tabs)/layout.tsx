@@ -8,7 +8,7 @@ export default function TabsLayout({ children }: { children: ReactNode }) {
     <>
       {/* Bottom padding keeps content clear of the floating bar */}
       <main className="pb-32">{children}</main>
-      <UndoToast />
+      <UndoToast offset="bottom-28" />
       <TabBar />
     </>
   );

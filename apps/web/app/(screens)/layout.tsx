@@ -6,7 +6,7 @@ export default function ScreensLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <main className="pb-10">{children}</main>
-      <UndoToast />
+      <UndoToast offset="bottom-6" />
     </>
   );
 }
