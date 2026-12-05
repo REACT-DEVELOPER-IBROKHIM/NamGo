@@ -206,13 +206,12 @@ export const dishes: DishDoc[] = [
       },
       ru: {
         name: "Мастава",
-        description: "Суп из риса, мяса и овощей, которую иногда называют жидким пловом.",
+        description: "Суп из риса, мяса и овощей, который иногда называют жидким пловом.",
       },
     },
   },
   {
-    // Namangan non: https://en.wikipedia.org/wiki/List_of_Uzbek_dishes (Obi non, flatbread baked in a tandir);
-    // the Namangan style itself is not in the source
+    // Demo: no source read names Namangan bread (Wikipedia only covers obi non in general)
     slug: "namangan-non",
     name: "Namangan non",
     description: "Round flatbread baked in a tandir oven, eaten with every meal.",
@@ -221,7 +220,7 @@ export const dishes: DishDoc[] = [
     price: null,
     served_at: [],
     served_by_cuisine: UZ,
-    source: "verified",
+    source: "demo",
     translations: {
       uz: {
         name: "Namangan noni",
@@ -234,7 +233,7 @@ export const dishes: DishDoc[] = [
     },
   },
   {
-    // Chalop: https://www.lonelyplanet.com/articles/what-to-eat-and-drink-in-uzbekistan (cold soup with katyk)
+    // Demo: the Lonely Planet page could not be fetched (403), so chalop was not read from a source
     slug: "chalop",
     name: "Chalop",
     description: "Cold soup of chopped vegetables and herbs in katyk, a fermented milk drink.",
@@ -243,7 +242,7 @@ export const dishes: DishDoc[] = [
     price: null,
     served_at: [],
     served_by_cuisine: UZ,
-    source: "verified",
+    source: "demo",
     translations: {
       uz: {
         name: "Chalop",
