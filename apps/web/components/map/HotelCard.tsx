@@ -2,12 +2,15 @@ import type { Hotel } from "@namgo/shared";
 import { useState } from "react";
 import { CloseIcon, PhoneIcon, RouteIcon, StarIcon } from "@/components/icons";
 import { AddToTripButton } from "@/components/trip/AddToTripButton";
-import { formatPrice } from "@/lib/hotels";
+import { formatPrice, type HotelBadgeKind } from "@/lib/hotels";
 import { useT } from "@/lib/i18n/client";
+import { HotelBadge } from "./HotelBadge";
 import { HotelGallery } from "./HotelGallery";
 import { HotelPhoto } from "./HotelPhoto";
 
-export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => void }) {
+type HotelCardProps = { hotel: Hotel; badge: HotelBadgeKind | null; onClose: () => void };
+
+export function HotelCard({ hotel, badge, onClose }: HotelCardProps) {
   const t = useT();
   const [openPhoto, setOpenPhoto] = useState<number | null>(null);
   const { name, type, stars, city, rating, price, images, amenities, contacts, location } = hotel;
@@ -52,6 +55,7 @@ export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => voi
       </button>
 
       <div className="px-1.5 pt-3">
+        {badge && <HotelBadge kind={badge} className="mb-1.5" />}
         <h2 className="pr-12 text-card-title">{name}</h2>
         <p className="mt-1 flex items-center gap-x-1.5 text-meta text-ink-muted">
           {rating.average !== null && (

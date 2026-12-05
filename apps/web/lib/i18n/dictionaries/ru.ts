@@ -35,6 +35,7 @@ export const ru: Dictionary = {
   home: {
     title: "Что происходит в Намангане",
     trending: "Сейчас в тренде",
+    trendingPlaces: "Куда сходить",
     alsoInCity: "Ещё в городе",
     refreshing: "Обновляем…",
     guideTitle: "Сомневаетесь в цене?",
@@ -124,6 +125,7 @@ export const ru: Dictionary = {
     perNight: "/ ночь",
     directions: "Маршрут",
     call: "Позвонить",
+    badge: { topRated: "Лучший рейтинг", accredited: "Одобрено NamGo", pick: "Выбор NamGo" },
     close: "Закрыть",
     previousPhoto: "Предыдущее фото",
     nextPhoto: "Следующее фото",

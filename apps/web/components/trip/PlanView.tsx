@@ -69,9 +69,9 @@ export function PlanView({ trip, prefs, names, usdRate, readOnly = false }: Prop
             <p className="text-plan-body text-ink-body">{p.emptyDay}</p>
           ) : (
             <ol className="flex flex-col gap-3">
-              {d.stops.map((stop, j) => (
-                // Stops can repeat (two rests), so the place in the day is part of the key
-                <li key={`${j}-${stop.kind}-${stop.slug}`}>
+              {d.stops.map((stop) => (
+                // Stops can repeat (two rests), so the start time is part of the key
+                <li key={`${stop.start}-${stop.kind}-${stop.slug}`}>
                   <StopRow stop={stop} />
                   {stop.travelNext && <TravelLeg travel={stop.travelNext} />}
                 </li>

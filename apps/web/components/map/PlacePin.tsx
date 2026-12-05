@@ -1,6 +1,6 @@
 import type { Hotel } from "@namgo/shared";
 import type { ComponentType, SVGProps } from "react";
-import { StarIcon } from "@/components/icons";
+import { BadgeIcon, StarIcon } from "@/components/icons";
 import { HotelPhoto } from "./HotelPhoto";
 import type { PinDetail } from "./pin-layout";
 
@@ -14,6 +14,8 @@ type PlacePinProps = {
   photo: Hotel["images"][number] | undefined;
   /** A short price, shown on the card */
   price: string | null;
+  /** Marks a hotel the map singles out, such as a top-rated one */
+  isBadged?: boolean;
   detail: PinDetail;
   isSelected: boolean;
 };
@@ -27,6 +29,7 @@ export function PlacePin({
   score,
   photo,
   price,
+  isBadged = false,
   detail,
   isSelected,
 }: PlacePinProps) {
@@ -49,6 +52,11 @@ export function PlacePin({
       >
         <Icon width={16} height={16} />
       </span>
+      {isBadged && (
+        <span className="absolute -top-1.5 -right-1.5 grid size-4.5 place-items-center rounded-full border-2 border-card bg-sun text-ink">
+          <BadgeIcon width={10} height={10} strokeWidth={3} />
+        </span>
+      )}
 
       {/* The selected place's details are already in the panel */}
       {!isSelected && detail === "label" && rating && (

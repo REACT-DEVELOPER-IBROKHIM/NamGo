@@ -14,6 +14,7 @@ import type {
   SightList,
   SightMap,
   TrendingItem,
+  TrendingPlace,
   Trip,
   TripTemplate,
 } from "@namgo/shared";
@@ -51,6 +52,16 @@ const localized = async (path: string) => `${path}?lang=${await getLocale()}`;
 
 export const getEvents = async () => apiGet<CityEvent[]>(await localized("/events"));
 export const getTrending = async () => apiGet<TrendingItem[]>(await localized("/trending"));
+
+// Web and API deploy in any order: until the API has this list, the row stays hidden
+export async function getTrendingPlaces() {
+  try {
+    return await apiGet<TrendingPlace[]>(await localized("/trending/places"));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return [];
+    throw error;
+  }
+}
 // 50 is the API's page limit. Past that, load hotels by map area instead
 export const getHotels = () => apiGet<HotelList>("/hotels?limit=50");
 

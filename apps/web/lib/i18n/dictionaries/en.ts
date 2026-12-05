@@ -27,6 +27,7 @@ export const en = {
   home: {
     title: "What’s on in Namangan",
     trending: "Trending now",
+    trendingPlaces: "Places to go",
     alsoInCity: "Also in the city",
     refreshing: "Refreshing…",
     guideTitle: "Not sure about a price?",
@@ -115,6 +116,7 @@ export const en = {
     perNight: "/ night",
     directions: "Directions",
     call: "Call",
+    badge: { topRated: "Top rated", accredited: "Accredited by NamGo", pick: "NamGo pick" },
     close: "Close",
     previousPhoto: "Previous photo",
     nextPhoto: "Next photo",
