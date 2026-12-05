@@ -1,10 +1,22 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, test } from "node:test";
-import type { NearbySightList, SightCategoryList, SightDetail, SightList } from "@namgo/shared";
+import type {
+  NearbySightList,
+  SightCategoryList,
+  SightDetail,
+  SightList,
+  SightMap,
+  SightModel3d,
+} from "@namgo/shared";
 import { createApp } from "../src/app.ts";
 import { client } from "../src/db.ts";
 import type { AskGuide } from "../src/guide.ts";
-import { ensureSightIndexes, type SightDoc } from "../src/sights.ts";
+import {
+  ensureSightIndexes,
+  type SightDoc,
+  toFeatureCollection,
+  withModelUrl,
+} from "../src/sights.ts";
 
 // Test files run in parallel, so each one needs its own database
 const db = client.db("namgo_test_sights");
@@ -38,6 +50,14 @@ const madrasah: SightDoc = {
   sources: ["https://example.com/madrasah"],
   status: "active",
   source_type: "web_research",
+  model3d: {
+    path: "models/madrasah.glb",
+    format: "glb",
+    size_bytes: 1000,
+    triangles: 12,
+    heading_deg: 90,
+    scale: 1,
+  },
   created_at: created,
   updated_at: created,
 };
@@ -53,6 +73,7 @@ const bazaar: SightDoc = {
   },
   category: "market",
   tags: ["bazaar", "shopping"],
+  model3d: undefined,
   location: { type: "Point", coordinates: [71.6683, 41.0107] },
   location_precise: false,
   opening_hours: null,
@@ -241,4 +262,95 @@ test("the first request creates the indexes", async () => {
   assert.ok(keys.includes('{"tags":1}'));
   assert.ok(keys.includes('{"location":"2dsphere"}'));
   assert.equal(indexes.find((index) => index.key.slug === 1)?.unique, true);
+});
+
+const madrasahModel: SightModel3d = {
+  url: "/models/madrasah.glb",
+  format: "glb",
+  size_bytes: 1000,
+  triangles: 12,
+  heading_deg: 90,
+  scale: 1,
+};
+
+test("sights with a 3D model return it with a URL; the others leave model3d out", async () => {
+  const list = await get<SightList>("/sights");
+  const bySlug = new Map(list.data.map((sight) => [sight.slug, sight]));
+  // The stored path stays in the database
+  assert.deepEqual(bySlug.get("madrasah")?.model3d, madrasahModel);
+  assert.equal("model3d" in (bySlug.get("bazaar") ?? {}), false);
+
+  const detail = await get<SightDetail>("/sights/madrasah?lang=ru");
+  assert.deepEqual(detail.data.model3d, madrasahModel);
+
+  const near = await get<NearbySightList>("/sights/near?lat=41.0007&lng=71.6683&limit=1");
+  assert.deepEqual(near.data[0].model3d, madrasahModel);
+});
+
+test("MODEL_BASE_URL prefixes model paths, and a stored url wins", async () => {
+  const cdn = createApp(db, noGuide, undefined, "https://cdn.example.com/namgo");
+  const detail = (await (await cdn.request("/sights/madrasah")).json()) as SightDetail;
+  assert.equal(detail.data.model3d?.url, "https://cdn.example.com/namgo/models/madrasah.glb");
+
+  const stored = { ...madrasahModel, path: "models/a.glb", url: "https://k.example.com/a.glb" };
+  assert.equal(withModelUrl(stored, "https://cdn.example.com/")?.url, stored.url);
+  assert.equal(withModelUrl(null, "/"), undefined);
+});
+
+test("GET /sights/map returns GeoJSON of active sights with a location", async () => {
+  const res = await app.request("/sights/map?lang=uz");
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "application/geo+json");
+  assert.equal(res.headers.get("cache-control"), "public, max-age=300");
+
+  const body = (await res.json()) as SightMap;
+  assert.equal(body.type, "FeatureCollection");
+  // ruins has no location and hidden isn't active
+  assert.deepEqual(
+    body.features.map((feature) => feature.id),
+    ["bazaar", "madrasah"],
+  );
+  const madrasahFeature = body.features[1];
+  assert.deepEqual(madrasahFeature.geometry, madrasah.location);
+  assert.deepEqual(madrasahFeature.properties, {
+    slug: "madrasah",
+    title: "Mulla Qirgʻiz madrasasi",
+    name: {
+      en: "Mulla Kyrgyz Madrasah",
+      uz: "Mulla Qirgʻiz madrasasi",
+      ru: "Медресе Мулла-Киргиз",
+    },
+    category: "historical",
+    district: "Namangan city",
+    model3d: madrasahModel,
+  });
+  assert.equal(body.features[0].properties.model3d, null);
+});
+
+test("GET /sights/map filters by has_model and category", async () => {
+  const ids = async (query: string) =>
+    (await get<SightMap>(`/sights/map?${query}`)).features.map((feature) => feature.id);
+  assert.deepEqual(await ids("has_model=1"), ["madrasah"]);
+  assert.deepEqual(await ids("has_model=true"), ["madrasah"]);
+  assert.deepEqual(await ids("has_model=0"), ["bazaar", "madrasah"]);
+  assert.deepEqual(await ids("category=market"), ["bazaar"]);
+  assert.deepEqual(await ids("category=market&has_model=1"), []);
+
+  assert.equal(await status("/sights/map?has_model=yes"), 400);
+  assert.equal(await status("/sights/map?category=castle"), 400);
+});
+
+test("toFeatureCollection skips sights without a point and falls back to English names", () => {
+  const map = toFeatureCollection([{ ...madrasah }, { ...ruins }], "ru", "/");
+  assert.deepEqual(
+    map.features.map((feature) => feature.id),
+    ["madrasah"],
+  );
+  const withoutRussian = toFeatureCollection(
+    [{ ...ruins, location: madrasah.location }],
+    "ru",
+    "/",
+  );
+  assert.equal(withoutRussian.features[0].properties.title, "Ancient Akhsikent");
+  assert.equal(withoutRussian.features[0].properties.name.uz, "Qadimgi Axsikent");
 });

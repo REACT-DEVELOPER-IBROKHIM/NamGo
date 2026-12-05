@@ -11,6 +11,10 @@ Parameters:
     Type: String
     NoEcho: true
     MinLength: 1
+  # Where the 3D models live. "/" means the website serves them
+  ModelBaseUrl:
+    Type: String
+    Default: /
 
 Resources:
   Api:
@@ -36,6 +40,7 @@ Resources:
         Variables:
           MONGODB_URI: !Ref MongoUri
           AI_PROVIDER_KEY: !Ref AiProviderKey
+          MODEL_BASE_URL: !Ref ModelBaseUrl
       Events:
         AllRoutes:
           Type: HttpApi

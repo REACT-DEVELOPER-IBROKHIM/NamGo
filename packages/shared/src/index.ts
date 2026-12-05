@@ -275,11 +275,54 @@ export type Sight = {
   /** Web pages the facts come from */
   sources: string[];
   status: "active";
-  source_type: "web_research";
+  /** user_input: added by hand, e.g. from a photo, before any source was found */
+  source_type: "web_research" | "user_input";
+  /** Left out when the sight has no 3D model. Older API versions never send it */
+  model3d?: SightModel3d;
   /** ISO date-times */
   created_at: string;
   updated_at: string;
 };
+
+/**
+ * A stylized 3D model of a sight, for the map and the preview: glTF binary in real metres,
+ * +Y up, the facade toward +Z.
+ */
+export type SightModel3d = {
+  /** Absolute, or root-relative ("/models/x.glb") when the website serves the files itself */
+  url: string;
+  format: "glb";
+  size_bytes: number;
+  triangles: number;
+  /**
+   * Degrees the model turns clockwise, seen from above. At 0 the facade faces south,
+   * at 90 west, at 180 north and at 270 east
+   */
+  heading_deg: number;
+  /** Multiplies the size, which is already in metres */
+  scale: number;
+};
+
+/** One sight with a location, as a GeoJSON point */
+export type SightFeature = {
+  type: "Feature";
+  /** The slug */
+  id: string;
+  geometry: { type: "Point"; coordinates: [number, number] };
+  properties: {
+    slug: string;
+    /** The name in the requested language */
+    title: string;
+    /** The name in every language, English where there is no translation */
+    name: Record<Locale, string>;
+    category: SightCategory;
+    district: string | null;
+    model3d: SightModel3d | null;
+  };
+};
+
+/** What GET /sights/map returns: a GeoJSON FeatureCollection of the sights that have a location */
+export type SightMap = { type: "FeatureCollection"; features: SightFeature[] };
 
 /** What GET /sights/:slug returns */
 export type SightDetail = { data: Sight; meta: { lang: Locale } };
