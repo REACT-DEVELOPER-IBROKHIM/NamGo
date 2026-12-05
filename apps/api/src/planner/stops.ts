@@ -94,13 +94,14 @@ export function restStop(start: number, minutes: number, copy: Reasons): TripSto
 
 /**
  * Sets each located stop's travel to the next located one. Rest happens wherever the visitor is,
- * so travel runs past it to the next place
+ * so travel runs past it to the next place. Under a minute (the same point) is no travel at all
  */
 export function linkTravel(stops: TripStop[], prefs: TripPrefs) {
   stops.forEach((current, i) => {
     const next = stops.slice(i + 1).find((s) => s.kind !== "rest");
     if (current.location && next?.location) {
-      current.travelNext = travel(distanceKm(current.location, next.location), prefs);
+      const ride = travel(distanceKm(current.location, next.location), prefs);
+      current.travelNext = ride.minutes < 1 ? null : ride;
     }
   });
 }

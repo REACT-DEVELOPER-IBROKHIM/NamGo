@@ -108,6 +108,18 @@ test("loadCatalog reads layout slugs and the hotel pick", async () => {
   );
 });
 
+test("loadCatalog leaves out sights that aren't active, like the sights API", async () => {
+  // The shared type only allows "active", but stored data can say otherwise
+  const hidden = { ...stored("hidden"), status: "draft" } as unknown as SightDoc;
+  await db.collection<SightDoc>("sights").insertOne(hidden);
+  const catalog = await loadCatalog(
+    db,
+    { prefs: prefs(), picks: [{ kind: "sight", slug: "hidden" }], layout: [[]] },
+    "en",
+  );
+  assert.equal(catalog.sights.has("hidden"), false);
+});
+
 test("loadCatalog returns no sights when the collection is missing", async () => {
   await db.collection("sights").drop();
   const catalog = await loadCatalog(db, request, "en");

@@ -204,6 +204,19 @@ test("a pick missing from the catalog is not available", () => {
   ]);
 });
 
+test("places less than a minute apart show no travel", () => {
+  const c = catalog({ sights: [sight("a"), sight("b"), sight("c", { location: at(NORTH) })] });
+  const stops = plan(c, prefs(), sights("a", "b", "c")).days[0].stops;
+  assert.deepEqual(
+    stops.map((s) => [s.slug, s.travelNext]),
+    [
+      ["a", null],
+      ["b", { mode: "walk", minutes: 15 }],
+      ["c", null],
+    ],
+  );
+});
+
 test("a place with no location has no travel to or from it", () => {
   const show = event("show", { location: null });
   const c = catalog({ sights: [sight("a")], events: [show] });
@@ -671,7 +684,8 @@ test("a meal pushed back by a fixed event starts when the event ends", () => {
       ["meal", "13:30"],
     ],
   );
-  assert.deepEqual(stops[0].travelNext, { mode: "walk", minutes: 0 });
+  // Both are at the same point, so there is no travel to show
+  assert.equal(stops[0].travelNext, null);
 });
 
 test("breakfast is at the hotel only when one is picked", () => {
@@ -1086,7 +1100,7 @@ test("a saved day times events, meals and rest from their blocks", () => {
   assert.equal(breakfast.reason, reasons("en").breakfast);
   assert.equal(rest.title, reasons("en").restTitle);
   // Travel runs past the rest stop to the next place
-  assert.deepEqual(trip.days[0].stops[1].travelNext, { mode: "walk", minutes: 0 });
+  assert.equal(trip.days[0].stops[1].travelNext, null);
   assert.deepEqual(trip.hotel, { slug: "inn", name: "Hotel inn" });
 });
 

@@ -64,7 +64,8 @@ export async function loadCatalog(
   const [sightDocs, eventDocs, dishDocs, hotel] = await Promise.all([
     db
       .collection<SightDoc>("sights")
-      .find({ slug: { $in: [...sightSlugs] } }, { projection: { _id: 0 } })
+      // Only active sights, as every /sights route shows
+      .find({ slug: { $in: [...sightSlugs] }, status: "active" }, { projection: { _id: 0 } })
       .toArray(),
     db
       .collection<EventDoc>("events")
