@@ -87,7 +87,6 @@ test("picksFromLayout skips suggested meals and rest stops", () => {
   assert.deepEqual(picksFromLayout(layout, "h1"), [
     sight("a"),
     { kind: "dish", slug: "plov" },
-    { kind: "restaurant", slug: "r2" },
     { kind: "event", slug: "e" },
     hotel("h1"),
   ]);
@@ -116,4 +115,39 @@ test("sanitize keeps a valid state", () => {
     stale: true,
   };
   assert.deepEqual(sanitize(JSON.parse(JSON.stringify(state))), state);
+});
+
+test("a meal with a dish is only the dish pick", () => {
+  const layout: TripLayout = [
+    [{ kind: "meal", meal: "lunch", at: "restaurant", slug: "r1", dish: "manti" }],
+  ];
+  assert.deepEqual(picksFromLayout(layout, null), [{ kind: "dish", slug: "manti" }]);
+});
+
+test("a non-suggested meal without a dish is a restaurant pick", () => {
+  const layout: TripLayout = [[{ kind: "meal", meal: "lunch", at: "restaurant", slug: "r1" }]];
+  assert.deepEqual(picksFromLayout(layout, null), [{ kind: "restaurant", slug: "r1" }]);
+});
+
+test("sanitize drops incomplete prefs but keeps the picks", () => {
+  const { interests: _, ...partial } = defaultPrefs("2026-12-05");
+  const s = sanitize({ ...EMPTY_TRIP, picks: [sight("a")], prefs: partial });
+  assert.equal(s.prefs, null);
+  assert.deepEqual(s.picks, [sight("a")]);
+  assert.equal(
+    sanitize({ ...EMPTY_TRIP, prefs: { ...defaultPrefs("2026-12-05"), days: 9 } }).prefs,
+    null,
+  );
+});
+
+test("sanitize rejects a layout with a bad stop", () => {
+  for (const stop of [null, { kind: "nope" }, { kind: "sight" }, { kind: "meal", slug: "r" }]) {
+    assert.deepEqual(sanitize({ ...EMPTY_TRIP, layout: [[stop]] }), EMPTY_TRIP);
+  }
+  assert.deepEqual(sanitize({ ...EMPTY_TRIP, trip: { version: 1 } }), EMPTY_TRIP);
+});
+
+test("sanitize cuts picks to the maximum", () => {
+  const picks = Array.from({ length: 45 }, (_, i) => sight(`s${i}`));
+  assert.equal(sanitize({ ...EMPTY_TRIP, picks }).picks.length, 40);
 });

@@ -78,8 +78,11 @@ export function picksFromLayout(layout: TripLayout, hotel: string | null): TripP
   for (const stop of layout.flat()) {
     if (stop.kind === "sight" || stop.kind === "event") add({ kind: stop.kind, slug: stop.slug });
     else if (stop.kind === "meal") {
+      // The API chose the restaurant to serve the dish, so a dish meal is only the dish pick
       if (stop.dish) add({ kind: "dish", slug: stop.dish });
-      if (stop.at === "restaurant" && !stop.suggested) add({ kind: "restaurant", slug: stop.slug });
+      else if (stop.at === "restaurant" && !stop.suggested) {
+        add({ kind: "restaurant", slug: stop.slug });
+      }
     }
   }
   if (hotel) add({ kind: "hotel", slug: hotel });
@@ -94,19 +97,51 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const isPick = (value: unknown): value is TripPick =>
   isObject(value) && typeof value.slug === "string" && KINDS.includes(value.kind as TripPickKind);
 
+const isString = (v: unknown): v is string => typeof v === "string";
+const isInt = (v: unknown, min: number, max: number) =>
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+
+const isPrefs = (v: unknown): v is TripPrefs =>
+  isObject(v) &&
+  isString(v.startDate) &&
+  /^\d{4}-\d{2}-\d{2}$/.test(v.startDate) &&
+  isInt(v.days, 1, 7) &&
+  isInt(v.people, 1, 10) &&
+  typeof v.withKids === "boolean" &&
+  typeof v.withElders === "boolean" &&
+  typeof v.vegetarian === "boolean" &&
+  (v.pace === "relaxed" || v.pace === "normal" || v.pace === "busy") &&
+  (v.budget === "economy" || v.budget === "mid" || v.budget === "premium") &&
+  Array.isArray(v.interests) &&
+  v.interests.every(isString);
+
+const isStop = (v: unknown): boolean => {
+  if (!isObject(v)) return false;
+  if (v.kind === "rest") return true;
+  if (v.kind === "sight" || v.kind === "event") return isString(v.slug);
+  if (v.kind === "meal") return isString(v.meal) && isString(v.at) && isString(v.slug);
+  return false;
+};
+
+const isLayout = (v: unknown): v is TripLayout =>
+  Array.isArray(v) && v.every((day) => Array.isArray(day) && day.every(isStop));
+
 /** What came back from storage, or an empty trip when it isn't the right shape */
 export function sanitize(persisted: unknown): TripState {
   if (!isObject(persisted)) return EMPTY_TRIP;
   const { picks, prefs, layout, trip, tripLocale, stale } = persisted;
   if (!Array.isArray(picks) || !picks.every(isPick)) return EMPTY_TRIP;
-  if (prefs !== null && !isObject(prefs)) return EMPTY_TRIP;
-  if (layout !== null && !(Array.isArray(layout) && layout.every(Array.isArray))) {
+  if (layout !== null && !isLayout(layout)) return EMPTY_TRIP;
+  if (
+    trip !== null &&
+    !(isObject(trip) && trip.version === 1 && Array.isArray(trip.days) && isLayout(trip.layout))
+  ) {
     return EMPTY_TRIP;
   }
-  if (trip !== null && !(isObject(trip) && trip.version === 1)) return EMPTY_TRIP;
+  if (prefs !== null && !isObject(prefs)) return EMPTY_TRIP;
   return {
-    picks,
-    prefs: prefs as TripPrefs | null,
+    picks: picks.slice(0, MAX_PICKS),
+    prefs: isPrefs(prefs) ? prefs : null,
     layout: layout as TripLayout | null,
     trip: trip as Trip | null,
     tripLocale:
