@@ -2,11 +2,12 @@
 
 import type { Hotel, RestaurantSummary } from "@namgo/shared";
 import dynamic from "next/dynamic";
-import { type ComponentType, type SVGProps, useCallback, useMemo, useState } from "react";
-import { BedIcon, LocateIcon, RestaurantIcon } from "@/components/icons";
+import { useCallback, useMemo, useState } from "react";
+import { LocateIcon } from "@/components/icons";
 import { useT } from "@/lib/i18n/client";
-import { type MapCategory, useMapStore } from "@/lib/map-store";
+import { useMapStore } from "@/lib/map-store";
 import { useUserLocation } from "@/lib/use-user-location";
+import { CategoryMenu } from "./CategoryMenu";
 import { HotelCard } from "./HotelCard";
 import { HotelPin } from "./HotelPin";
 import { MapSkeleton } from "./MapSkeleton";
@@ -18,13 +19,6 @@ const CityMap = dynamic(() => import("./CityMap").then((mod) => mod.CityMap), {
   ssr: false,
   loading: () => <MapSkeleton hasPins />,
 });
-
-type Category = { id: MapCategory; Icon: ComponentType<SVGProps<SVGSVGElement>> };
-
-const CATEGORIES: Category[] = [
-  { id: "hotels", Icon: BedIcon },
-  { id: "restaurants", Icon: RestaurantIcon },
-];
 
 type HotelMapProps = { hotels: Hotel[]; restaurants: RestaurantSummary[] | null };
 
@@ -52,13 +46,16 @@ export function HotelMap({ hotels, restaurants }: HotelMapProps) {
       ? restaurants?.find((restaurant) => restaurant.slug === selectedId)
       : undefined;
   const pins = useMemo(() => {
-    const places = { hotels, restaurants: restaurants ?? [] }[category];
+    const places = { hotels, restaurants: restaurants ?? [], sights: [] }[category];
     return places.map((place) => ({ id: place.slug, position: place.location.coordinates }));
   }, [category, hotels, restaurants]);
   // null restaurants means the API doesn't serve them yet
-  const message = user.error
-    ? t.map.locationErrors[user.error]
-    : category === "restaurants" && !restaurants && t.map.restaurantsSoon;
+  const comingSoon = {
+    hotels: null,
+    restaurants: restaurants ? null : t.map.restaurantsSoon,
+    sights: t.map.sightsSoon,
+  };
+  const message = user.error ? t.map.locationErrors[user.error] : comingSoon[category];
 
   return (
     // isolate keeps the pins' z-index below the tab bar
@@ -92,22 +89,7 @@ export function HotelMap({ hotels, restaurants }: HotelMapProps) {
           }}
         />
         <h1 className="sr-only">{t.map.title}</h1>
-        <div className="absolute top-4 left-4 flex gap-2">
-          {CATEGORIES.map(({ id, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-label={t.map[id]}
-              aria-pressed={id === category}
-              onClick={() => setCategory(id)}
-              className={`grid size-11 cursor-pointer place-items-center rounded-full border-2 border-card shadow-md ${
-                id === category ? "bg-festival text-on-dark" : "bg-card"
-              }`}
-            >
-              <Icon width={20} height={20} />
-            </button>
-          ))}
-        </div>
+        <CategoryMenu category={category} onChange={setCategory} />
         <button
           type="button"
           aria-pressed={isSatellite}
