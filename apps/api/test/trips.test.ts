@@ -5,7 +5,7 @@ import type { HTTPException } from "hono/http-exception";
 import { createApp } from "../src/app.ts";
 import { client } from "../src/db.ts";
 import type { AskGuide } from "../src/guide.ts";
-import type { DishDoc, EventDoc, SightDoc } from "../src/i18n.ts";
+import type { DishDoc, EventDoc, SightDoc, TemplateDoc } from "../src/i18n.ts";
 import { loadCatalog } from "../src/planner/catalog.ts";
 import { parseArrangeRequest, parseSharedTripRequest } from "../src/planner/validate.ts";
 import { dish, event, hotel, prefs, restaurant, sight } from "./fixtures/trip.ts";
@@ -25,7 +25,7 @@ const dishDoc: DishDoc = {
 };
 
 beforeEach(async () => {
-  for (const name of ["sights", "events", "dishes", "restaurants", "hotels"]) {
+  for (const name of ["sights", "events", "dishes", "restaurants", "hotels", "trip_templates"]) {
     await db.collection(name).deleteMany({});
   }
   await db.collection<SightDoc>("sights").insertMany([sightDoc, { ...sight("other") }]);
@@ -239,4 +239,31 @@ test("parseSharedTripRequest needs a layout and checks the hotel slug", async ()
   assert.match(await messageOf({ prefs: prefs() }), /layout/);
   assert.match(await messageOf({ prefs: prefs(), layout, hotel: "../" }), /hotel/);
   assert.equal(parseArrangeRequest({ prefs: prefs(), picks: [] }, now).layout, undefined);
+});
+
+test("GET /trips/templates returns localized templates in rank order", async () => {
+  const template = (slug: string, rank: number): TemplateDoc => ({
+    slug,
+    title: `Title ${slug}`,
+    description: `About ${slug}`,
+    rank,
+    festival: false,
+    picks: [{ kind: "dish", slug: "d" }],
+    prefs: { days: 1 },
+  });
+  await db.collection<TemplateDoc>("trip_templates").insertMany([
+    { ...template("second", 2), translations: { uz: { title: "Ikkinchi" } } },
+    { ...template("first", 1), translations: { uz: { title: "Birinchi" } } },
+  ]);
+  const res = await app.request("/trips/templates?lang=uz");
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as Record<string, unknown>[];
+  assert.deepEqual(
+    body.map((t) => [t.slug, t.title, t.description]),
+    [
+      ["first", "Birinchi", "About first"],
+      ["second", "Ikkinchi", "About second"],
+    ],
+  );
+  assert.ok(body.every((t) => !("_id" in t) && !("translations" in t)));
 });

@@ -1,7 +1,7 @@
 import { client, db } from "./db.ts";
 import type { EventDoc, PlaceDoc, TrendingDoc } from "./i18n.ts";
 import { contacts, prices } from "./seed-guide.ts";
-import { dishes, eventTimes } from "./seed-trips.ts";
+import { dishes, eventTimes, templates } from "./seed-trips.ts";
 
 const places: PlaceDoc[] = [
   {
@@ -274,6 +274,7 @@ await insertMissing("places", places);
 await insertMissing("events", events);
 await insertMissing("trending", trending);
 await insertMissing("dishes", dishes);
+await insertMissing("trip_templates", templates);
 await insertMissing("prices", prices);
 await insertMissing("contacts", contacts);
 // Fills time and place fields on events that lack them, never overwriting edited data
