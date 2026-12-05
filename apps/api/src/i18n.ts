@@ -4,6 +4,7 @@ import type {
   Dish,
   Locale,
   Place,
+  ProgramItem,
   TrendingItem,
   TrendingPlace,
   TripTemplate,
@@ -17,6 +18,10 @@ export type Translatable<T, K extends keyof T> = T & {
 };
 
 export type EventDoc = Translatable<CityEvent, "title" | "venueName" | "description">;
+export type ProgramDoc = Translatable<
+  ProgramItem,
+  "title" | "performer" | "venueName" | "stage" | "description"
+>;
 export type TrendingDoc = Translatable<TrendingItem, "dish" | "placeName" | "label">;
 export type CitySpotDoc = Translatable<CitySpot, "name" | "kind" | "area">;
 export type TrendingPlaceDoc = Translatable<TrendingPlace, "name" | "area" | "label">;

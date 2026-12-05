@@ -14,3 +14,13 @@ export function today(): string {
   // en-CA formats as YYYY-MM-DD
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(new Date());
 }
+
+const clockTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Tashkent",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Today (see today()) and the time in Namangan as HH:MM */
+export const now = () => ({ date: today(), time: clockTime.format(new Date()) });

@@ -2,6 +2,7 @@ import { client, db } from "./db.ts";
 import type { CitySpotDoc, EventDoc, PlaceDoc, TrendingDoc, TrendingPlaceDoc } from "./i18n.ts";
 import { ensureIndexes } from "./indexes.ts";
 import { contacts, prices } from "./seed-guide.ts";
+import { program } from "./seed-program.ts";
 import { demoSights, dishes, eventTimes, templates } from "./seed-trips.ts";
 
 const places: PlaceDoc[] = [
@@ -464,6 +465,9 @@ async function insertMissing<T extends { slug: string }>(name: string, docs: T[]
 await insertMissing("places", places);
 await insertMissing("events", events);
 await insertMissing("trending", trending);
+await insertMissing("program", program);
+// Serves GET /events/:slug/program in one index scan, already in date and time order
+await db.collection("program").createIndex({ eventSlug: 1, date: 1, startTime: 1 });
 await insertMissing("trending_places", trendingPlaces);
 await insertMissing("city_spots", spots);
 await insertMissing("dishes", dishes);

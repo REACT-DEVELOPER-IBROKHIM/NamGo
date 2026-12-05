@@ -40,8 +40,9 @@
   --color-trend: #108548;
   /* Map pins only: tells ATMs apart from the petal-colored hotels, restaurants and sights */
   --color-sky: #5fb3f0;
-  /* Hotel badges, on the map and in the hotel card. White text and icons read on it */
-  --color-badge: #1d5fd6;
+  /* Hotel badges, on the map and in the hotel card. White text and icons read on it.
+     Not --color-badge: that would clash with the --text-badge type style in text-badge */
+  --color-hotel: #1d5fd6;
 
   /* Mobile-first: the app is a phone-width column, centered on wider screens (max-w-app) */
   --container-app: 480px;

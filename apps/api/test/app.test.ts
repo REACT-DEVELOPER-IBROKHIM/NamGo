@@ -179,3 +179,58 @@ test("GET /places?lang=ru sorts by the translated name", async () => {
     ["Парк Бабура", "Яблоневый сад"],
   );
 });
+
+const session = (slug: string, date: string, startTime: string, eventSlug = "flower-festival") => ({
+  slug,
+  eventSlug,
+  act: "folk-ensemble",
+  date,
+  startTime,
+  endTime: "23:00",
+  title: `Session ${slug}`,
+  performer: null,
+  venueName: "Babur Park",
+  stage: null,
+  description: "Music.",
+  isHighlight: false,
+  source: "demo",
+});
+
+test("GET /events/:slug/program lists that event's sessions by date, then time", async () => {
+  await db
+    .collection("program")
+    .insertMany([
+      session("late", "2026-05-25", "19:00"),
+      session("other-event", "2026-05-24", "09:00", "fashion-week"),
+      session("evening", "2026-05-24", "19:00"),
+      session("morning", "2026-05-24", "10:00"),
+    ]);
+
+  const res = await app.request("/events/flower-festival/program");
+
+  assert.equal(res.status, 200);
+  assert.deepEqual(
+    (await res.json()).map((s: { slug: string }) => s.slug),
+    ["morning", "evening", "late"],
+  );
+});
+
+test("GET /events/:slug/program?lang=uz translates each session", async () => {
+  await db.collection("program").insertOne({
+    ...session("opening", "2026-05-24", "10:00"),
+    translations: { uz: { title: "Ochilish", venueName: "Bobur bogʻi" } },
+  });
+
+  const res = await app.request("/events/flower-festival/program?lang=uz");
+
+  assert.deepEqual(await res.json(), [
+    { ...session("opening", "2026-05-24", "10:00"), title: "Ochilish", venueName: "Bobur bogʻi" },
+  ]);
+});
+
+test("GET /events/:slug/program is empty for an event without a program", async () => {
+  const res = await app.request("/events/nothing-here/program");
+
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), []);
+});
