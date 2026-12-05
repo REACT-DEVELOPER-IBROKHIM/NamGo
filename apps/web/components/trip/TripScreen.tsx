@@ -1,7 +1,6 @@
 "use client";
 
 import type { ArrangeRequest, CityEvent, TripPick, TripPrefs, TripTemplate } from "@namgo/shared";
-import type { Route } from "next";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useT } from "@/lib/i18n/client";
@@ -146,10 +145,7 @@ export function TripScreen({ templates, events, names, today }: Props) {
             {pending ? t.trip.arranging : t.trip.arrange}
           </button>
         ) : (
-          <Link // The setup steps come with the next change; until then the route is not typed
-            href={"/trip/setup/when" as Route}
-            className={`${buttonClass} bg-coral text-ink`}
-          >
+          <Link href="/trip/setup/when" className={`${buttonClass} bg-coral text-ink`}>
             {t.trip.arrange}
           </Link>
         )}
