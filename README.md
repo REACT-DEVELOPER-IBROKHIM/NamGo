@@ -51,6 +51,31 @@ curl "http://localhost:4000/hotels/filters"
 curl "http://localhost:4000/hotels/milliy-hotel"
 ```
 
+## Restaurants API
+
+Read-only, over the 94 restaurants, cafes, fast food places, canteens and tea houses in the Atlas `restaurants` collection, scraped from Google Maps and Yandex Maps. `npm run seed` doesn't add them.
+
+| Endpoint                   | Returns                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------ |
+| `GET /restaurants`         | `{ data, meta }`, filtered, sorted and paged                                         |
+| `GET /restaurants/near`    | Restaurants around a point, nearest first, each with `distance_m`                    |
+| `GET /restaurants/filters` | Types, cuisines, services and cities with counts, and the range of `price.max`       |
+| `GET /restaurants/:slug`   | One restaurant with every field, plus `open_now` (`true`, `false` or `null`), or 404 |
+
+- **`/restaurants` filters:** `q` (name or other spellings), `type`, `cuisine` (any of them, any case), `services` (all of them), `min_rating`, `min_reviews`, `max_price` (budget per person), `has_price=true`, `has_photos=true`, `open_now=true`. `type`, `cuisine` and `services` take comma-separated lists.
+- **`/restaurants` sorting and paging:** `sort` is `rating`, `reviews`, `price` or `name`, with `-` in front for descending, and `-reviews` by default. Price sorts on `price.max`. Places without a value come last. `limit` is 20 by default and 50 at most.
+- **`/restaurants/near`:** needs `lat` and `lng`. Also takes `radius_km` (2 by default, 30 at most), `type`, `cuisine`, `min_rating`, `open_now=true` and `limit`. Places whose pin is only the city centre are left out unless `include_imprecise=true`.
+- **Open now** uses Tashkent time and follows hours that run past midnight. `open_now=true` leaves out places whose hours are unknown, and its results aren't cached.
+- List and nearby results leave out `alt_names`, `links` and `category`. Prices are whole UZS per person. Show `price.label` as it is.
+
+```sh
+curl "http://localhost:4000/restaurants?type=restaurant,cafe&cuisine=Uzbek&min_reviews=50&sort=-rating"
+curl "http://localhost:4000/restaurants?max_price=100000&open_now=true"
+curl "http://localhost:4000/restaurants/near?lat=41.0007&lng=71.6683&radius_km=1"
+curl "http://localhost:4000/restaurants/filters"
+curl "http://localhost:4000/restaurants/oqtepa-lavash-namangan-1"
+```
+
 ## How changes ship
 
 1. Open a pull request. GitHub Actions runs lint, types, tests and builds, and Vercel posts a preview link.

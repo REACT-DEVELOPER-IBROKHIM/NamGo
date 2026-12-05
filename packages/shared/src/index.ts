@@ -106,6 +106,94 @@ export type HotelFilters = {
   price: { min: number | null; max: number | null };
 };
 
+export type RestaurantType = "restaurant" | "cafe" | "fast_food" | "canteen" | "tea_house";
+
+export type RestaurantService = "dine_in" | "takeaway" | "delivery";
+
+export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+/**
+ * Local time in Asia/Tashkent, HH:MM. close may be "24:00" (until midnight) or earlier
+ * than open, which means the place closes after midnight. Open 24 hours is 00:00 to 24:00.
+ */
+export type DayHours = { open: string; close: string };
+
+/** null for a day means closed that day */
+export type OpeningHours = Record<Weekday, DayHours | null>;
+
+export type Restaurant = {
+  /** Unique and URL-safe */
+  slug: string;
+  name: string;
+  /** Other spellings, including Cyrillic */
+  alt_names: string[];
+  type: RestaurantType;
+  /** The source's own category, free text */
+  category: string;
+  /** e.g. "Uzbek", "Turkish". May be empty */
+  cuisines: string[];
+  city: string;
+  region: string;
+  country: string;
+  /** Mixes Latin and Cyrillic */
+  address: string;
+  plus_code: string | null;
+  /** GeoJSON order: [lng, lat] */
+  location: { type: "Point"; coordinates: [number, number] };
+  /** false when the pin is only the city-centre fallback point */
+  location_precise: boolean;
+  contacts: { phone: string | null; website: string | null; menu: string | null };
+  /** Typical spend per person, not per dish */
+  price: {
+    currency: "UZS";
+    per: "person";
+    /** null with max set means "under max" */
+    min: number | null;
+    max: number | null;
+    /** Ready to display, e.g. "200,000–250,000 UZS" or "Under 50,000 UZS" */
+    label: string | null;
+    source: "google" | "yandex" | null;
+  };
+  /** Empty when unknown */
+  services: RestaurantService[];
+  /** null when unknown */
+  opening_hours: OpeningHours | null;
+  rating: {
+    google: HotelRating | null;
+    yandex: HotelRating | null;
+    /** Weighted by review count */
+    average: number | null;
+    total_reviews: number;
+  };
+  images: { url: string; source: "google" | "yandex" }[];
+  links: { google_maps: string; yandex_maps: string | null };
+  sources: ("google" | "yandex")[];
+  /** ISO date (YYYY-MM-DD) */
+  scraped_at: string;
+};
+
+/** What the list and nearby search return for each restaurant */
+export type RestaurantSummary = Omit<Restaurant, "alt_names" | "links" | "category">;
+
+export type RestaurantList = {
+  data: RestaurantSummary[];
+  meta: { page: number; limit: number; total: number; pages: number };
+};
+
+export type NearbyRestaurant = RestaurantSummary & { distance_m: number };
+
+/** open_now is null when the opening hours are unknown */
+export type RestaurantDetail = Restaurant & { open_now: boolean | null };
+
+export type RestaurantFilters = {
+  types: FilterOption<RestaurantType>[];
+  cuisines: FilterOption[];
+  services: FilterOption<RestaurantService>[];
+  cities: FilterOption[];
+  /** Range of price.max, the most a person typically spends */
+  price: { min: number | null; max: number | null };
+};
+
 /** Languages the app and API serve. Uzbek is Latin script. */
 export type Locale = "en" | "uz" | "ru";
 

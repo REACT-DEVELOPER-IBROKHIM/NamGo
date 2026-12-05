@@ -5,9 +5,14 @@ import { assistantRoutes } from "./assistant.ts";
 import { type AskGuide, claudeGuide } from "./guide.ts";
 import { hotelRoutes } from "./hotels.ts";
 import { type EventDoc, localize, type PlaceDoc, parseLocale, type TrendingDoc } from "./i18n.ts";
+import { restaurantRoutes } from "./restaurants.ts";
 
-// The guide is injectable so tests never call the paid model
-export function createApp(db: Db, askGuide: AskGuide = claudeGuide(db)) {
+// The guide is injectable so tests never call the paid model, and the clock so they can fix "now"
+export function createApp(
+  db: Db,
+  askGuide: AskGuide = claudeGuide(db),
+  now: () => Date = () => new Date(),
+) {
   const app = new Hono();
 
   app.get("/health", async (c) => {
@@ -48,6 +53,7 @@ export function createApp(db: Db, askGuide: AskGuide = claudeGuide(db)) {
   });
 
   app.route("/hotels", hotelRoutes(db));
+  app.route("/restaurants", restaurantRoutes(db, now));
   app.route("/assistant", assistantRoutes(askGuide));
 
   return app;
