@@ -5,6 +5,7 @@ import type {
   CityEvent,
   HotelList,
   RestaurantList,
+  SightList,
   SightMap,
   TrendingItem,
 } from "@namgo/shared";
@@ -55,9 +56,12 @@ export async function getRestaurants() {
   return [first, ...rest].flatMap((list) => list.data);
 }
 
-/** Sights with a 3D model and a location, as GeoJSON, with names in every language */
-export const getSightsMap = async () =>
-  apiGet<SightMap>(`${await localized("/sights/map")}&has_model=1`);
+/** Every sight with a location, as GeoJSON, with names in every language for the pins */
+export const getSightsMap = async () => apiGet<SightMap>(await localized("/sights/map"));
+
+/** Every sight in the reader's language, for the details card. 100 is the API's page limit */
+export const getSights = async () =>
+  (await apiGet<SightList>(`${await localized("/sights")}&limit=100`)).data;
 
 export async function askAssistant(request: AssistantRequest): Promise<AssistantReply> {
   const path = await localized("/assistant");
