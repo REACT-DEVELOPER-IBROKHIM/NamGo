@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Onest, Unbounded } from "next/font/google";
 import type { ReactNode } from "react";
+import { TripHydrator } from "@/components/trip/TripHydrator";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { getLocale, getT } from "@/lib/i18n/server";
 import "./globals.css";
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} className={`${onest.variable} ${unbounded.variable}`}>
       <body>
         <LocaleProvider locale={locale}>
+          <TripHydrator />
           <div className="mx-auto min-h-dvh max-w-app">{children}</div>
         </LocaleProvider>
       </body>

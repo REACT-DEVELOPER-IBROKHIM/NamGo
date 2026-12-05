@@ -1048,7 +1048,7 @@ test("every stop on a day cut from the trip has no room, but hotel breakfast and
       { kind: "meal", meal: "lunch", at: "restaurant", slug: "r", dish: "plov" },
       { kind: "rest" },
       { kind: "event", slug: "show" },
-      { kind: "meal", meal: "dinner", at: "restaurant", slug: "s", suggested: true },
+      { kind: "meal", meal: "dinner", at: "restaurant", slug: "s" },
     ],
   ];
   const trip = replan(c, prefs({ days: 1 }), layout, [{ kind: "hotel", slug: "inn" }]);
@@ -1192,4 +1192,24 @@ test("a saved event off its dates is closed, and unknown sight hours are flagged
     ],
   );
   assert.deepEqual(trip.unplaced, []);
+});
+
+test("an event that is the day's first stop is never late", () => {
+  const talk = event("talk", { startTime: "09:00", minutes: 60 });
+  const trip = replan(catalog({ events: [talk] }), prefs({ pace: "relaxed" }), [
+    [{ kind: "event", slug: "talk" }],
+  ]);
+  const stop = trip.days[0].stops[0];
+  assert.equal(stop.slug, "talk");
+  assert.equal(stop.start, "09:00");
+  assert.ok(!stop.warnings.includes("late"));
+});
+
+test("a suggested meal on a cut day isn't reported as a pick", () => {
+  const c = catalog({ restaurants: [restaurant("r1")] });
+  const trip = replan(c, prefs({ days: 1 }), [
+    [],
+    [{ kind: "meal", meal: "lunch", at: "restaurant", slug: "r1", suggested: true }],
+  ]);
+  assert.ok(!trip.unplaced.some((u) => u.pick.slug === "r1"));
 });

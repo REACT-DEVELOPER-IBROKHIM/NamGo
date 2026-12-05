@@ -73,7 +73,7 @@ export function keepOrder(input: KeepOrderInput): TripDay[] {
 
 /**
  * Stops on days the trip no longer has (fewer `days` than the layout) have no room. A meal is
- * reported as its dish when it has one, else as its restaurant; hotel breakfast and rest aren't
+ * reported as its dish when it has one, else as its restaurant (unless the app suggested it); hotel breakfast and rest aren't
  * picks, so they are left out. Nothing is reported twice, or when it is still on a kept day.
  */
 function reportCut(cut: TripLayout, kept: TripLayout, unplaced: Trip["unplaced"]) {
@@ -81,6 +81,7 @@ function reportCut(cut: TripLayout, kept: TripLayout, unplaced: Trip["unplaced"]
     if (saved.kind === "rest") return null;
     if (saved.kind !== "meal") return { kind: saved.kind, slug: saved.slug };
     if (saved.dish !== undefined) return { kind: "dish", slug: saved.dish };
+    if (saved.suggested === true) return null;
     return saved.at === "restaurant" ? { kind: "restaurant", slug: saved.slug } : null;
   };
   const key = (pick: TripPick) => `${pick.kind}:${pick.slug}`;
@@ -180,7 +181,7 @@ function timeDay(
       // An event on a day it doesn't run is as good as closed
       const open = item.visit.runsOn(date) ? openFor(item.visit, date, start) : false;
       const late: TripWarning[] =
-        item.startTime !== null && arrive > item.startTime ? ["late"] : [];
+        stops.length > 0 && item.startTime !== null && arrive > item.startTime ? ["late"] : [];
       built = visitStop(item.visit, start, [...hoursWarnings(open), ...late]);
     } else {
       const meal = item.kind === "meal" ? item.layout.meal : item.meal;

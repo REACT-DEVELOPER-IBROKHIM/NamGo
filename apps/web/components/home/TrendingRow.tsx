@@ -1,5 +1,7 @@
+import type { TripPick } from "@namgo/shared";
 import Image, { type StaticImageData } from "next/image";
 import { RouteIcon, TrendIcon } from "@/components/icons";
+import { AddToTripButton } from "@/components/trip/AddToTripButton";
 import { cardPetalAt } from "./petals";
 
 // Where the petal sits inside each card's art, per the mockup
@@ -14,6 +16,8 @@ export type TrendingCard = {
   photo?: StaticImageData;
   /** Where the directions button goes, on Yandex Maps */
   mapUrl: string;
+  /** Set on dish cards: shows "Add to my trip" */
+  pick?: TripPick;
 };
 
 export function TrendingRow({
@@ -71,16 +75,19 @@ export function TrendingRow({
               <p className="text-card-title">{card.title}</p>
               <p className="text-meta text-ink-muted">{card.meta}</p>
               {/* mt-auto lines the buttons up when titles wrap to different heights */}
-              <a
-                href={card.mapUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-auto flex h-10 items-center justify-center gap-1.5 rounded-pill bg-sand text-button-md transition-colors duration-150 hover:bg-line"
-              >
-                <RouteIcon />
-                {directions}
-                <span className="sr-only">: {card.title}</span>
-              </a>
+              <div className="mt-auto flex flex-col gap-2">
+                {card.pick && <AddToTripButton pick={card.pick} name={card.title} />}
+                <a
+                  href={card.mapUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-pill bg-sand text-button-md transition-colors duration-150 hover:bg-line"
+                >
+                  <RouteIcon />
+                  {directions}
+                  <span className="sr-only">: {card.title}</span>
+                </a>
+              </div>
             </li>
           );
         })}

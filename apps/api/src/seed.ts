@@ -2,7 +2,7 @@ import { client, db } from "./db.ts";
 import type { CitySpotDoc, EventDoc, PlaceDoc, TrendingDoc, TrendingPlaceDoc } from "./i18n.ts";
 import { ensureIndexes } from "./indexes.ts";
 import { contacts, prices } from "./seed-guide.ts";
-import { dishes, eventTimes, templates } from "./seed-trips.ts";
+import { demoSights, dishes, eventTimes, templates } from "./seed-trips.ts";
 
 const places: PlaceDoc[] = [
   {
@@ -175,6 +175,56 @@ const events: EventDoc[] = [
         title: "Фотопрогулка среди цветов",
         venueName: "Территория фестиваля",
         description: "Прогулка с гидом мимо самых больших цветочных композиций, с камерой в руках.",
+      },
+    },
+  },
+  // Hackathon demo: events running now, so a trip planned today meets a festival and a concert
+  {
+    slug: "winter-lights-festival-2026",
+    title: "Winter Lights Festival",
+    category: "festival",
+    isFeatured: true,
+    startDate: "2026-12-01",
+    endDate: "2027-01-15",
+    venueName: "Babur Park",
+    description:
+      "Light installations, a New Year fair and hot food stalls fill Babur Park every evening.",
+    source: "demo",
+    translations: {
+      uz: {
+        title: "Qishki chiroqlar festivali",
+        venueName: "Bobur bogʻi",
+        description:
+          "Har oqshom Bobur bogʻida chiroq inshootlari, Yangi yil yarmarkasi va issiq taomlar.",
+      },
+      ru: {
+        title: "Фестиваль зимних огней",
+        venueName: "Парк Бабура",
+        description:
+          "Каждый вечер в парке Бабура: световые инсталляции, новогодняя ярмарка и горячая еда.",
+      },
+    },
+  },
+  {
+    slug: "maqom-evenings-2026",
+    title: "Maqom music evenings",
+    category: "concert",
+    isFeatured: false,
+    startDate: "2026-12-01",
+    endDate: "2027-02-28",
+    venueName: "Navoi Theatre",
+    description: "Live maqom and folk music by Namangan musicians at the city theatre.",
+    source: "demo",
+    translations: {
+      uz: {
+        title: "Maqom oqshomlari",
+        venueName: "Navoiy teatri",
+        description: "Shahar teatrida namanganlik sozandalar ijrosida jonli maqom va xalq kuylari.",
+      },
+      ru: {
+        title: "Вечера макома",
+        venueName: "Театр Навои",
+        description: "Живой маком и народная музыка от наманганских музыкантов в городском театре.",
       },
     },
   },
@@ -418,6 +468,7 @@ await insertMissing("trending_places", trendingPlaces);
 await insertMissing("city_spots", spots);
 await insertMissing("dishes", dishes);
 await insertMissing("trip_templates", templates);
+await insertMissing("sights", demoSights);
 await insertMissing("prices", prices);
 await insertMissing("contacts", contacts);
 // Fills time and place fields on events that lack them, never overwriting edited data

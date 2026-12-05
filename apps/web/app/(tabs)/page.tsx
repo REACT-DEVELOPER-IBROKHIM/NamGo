@@ -61,6 +61,7 @@ export default async function HomePage() {
               photo: dishPhoto(d.slug),
               // The places on dish cards are demo names, so find real ones serving the dish
               mapUrl: yandexSearch(d.dish),
+              pick: { kind: "dish" as const, slug: d.slug },
             }))}
             directions={t.hotel.directions}
           />

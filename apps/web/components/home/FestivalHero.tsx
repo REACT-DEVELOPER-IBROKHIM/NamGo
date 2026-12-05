@@ -2,6 +2,7 @@ import type { CityEvent } from "@namgo/shared";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/icons";
+import { AddToTripButton } from "@/components/trip/AddToTripButton";
 import { eventPoster } from "@/lib/event-posters";
 import type { EventStatus } from "@/lib/event-status";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -101,17 +102,24 @@ export async function FestivalHero({ event, status }: { event: CityEvent; status
           {event.title}
         </Link>
       </h2>
-      {/* Own link raised above the card-wide one (links can't nest); hidden once there's nothing to plan */}
+      {/* Own link and button raised above the card-wide link (links can't nest); hidden once there's nothing to plan */}
       {status.kind !== "ended" && (
-        <Link
-          href={`/events/${event.slug}/plan`}
-          className="group relative z-10 mt-1 flex h-14 items-center justify-between rounded-pill bg-card pr-2 pl-5.5 text-ink transition-transform duration-150 ease-out motion-safe:active:scale-[0.98]"
-        >
-          <span className="text-card-title">{t.event.planVisit}</span>
-          <span className="flex size-10.5 items-center justify-center rounded-pill bg-ink text-on-dark transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-1">
-            <ArrowIcon />
-          </span>
-        </Link>
+        <div className="relative z-10 mt-1 flex items-center gap-2">
+          <Link
+            href={`/events/${event.slug}/plan`}
+            className="group flex h-14 min-w-0 flex-1 items-center justify-between rounded-pill bg-card pr-2 pl-5.5 text-ink transition-transform duration-150 ease-out motion-safe:active:scale-[0.98]"
+          >
+            <span className="text-card-title">{t.event.planVisit}</span>
+            <span className="flex size-10.5 items-center justify-center rounded-pill bg-ink text-on-dark transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-1">
+              <ArrowIcon />
+            </span>
+          </Link>
+          <AddToTripButton
+            pick={{ kind: "event", slug: event.slug }}
+            name={event.title}
+            tone="dark"
+          />
+        </div>
       )}
     </article>
   );

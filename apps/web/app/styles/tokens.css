@@ -40,6 +40,8 @@
   --color-trend: #108548;
   /* Map pins only: tells ATMs apart from the petal-colored hotels, restaurants and sights */
   --color-sky: #5fb3f0;
+  /* Hotel badges, on the map and in the hotel card. White text and icons read on it */
+  --color-badge: #1d5fd6;
 
   /* Mobile-first: the app is a phone-width column, centered on wider screens (max-w-app) */
   --container-app: 480px;
@@ -97,6 +99,12 @@
   --text-body-lg: 15px;
   --text-body-lg--line-height: 1.55;
   --text-body-lg--font-weight: 400;
+  /* Planner screens: nothing smaller than 17px */
+  --text-plan-body: 17px;
+  --text-plan-body--line-height: 26px;
+  --text-plan-body--font-weight: 400;
+  --text-plan-title: 20px;
+  --text-plan-title--font-weight: 700;
   --text-label: 15px;
   --text-label--font-weight: 700;
   --text-button-md: 14px;
