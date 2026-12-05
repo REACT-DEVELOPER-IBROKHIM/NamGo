@@ -7,6 +7,7 @@ import { visibleTemplates } from "@/lib/trip/dates";
 import { defaultPrefs } from "@/lib/trip/state";
 import { useTripStore } from "@/lib/trip/store";
 import { PickList } from "./PickList";
+import { PlanView } from "./PlanView";
 import { TemplateCard } from "./TemplateCard";
 import { useArrange } from "./useArrange";
 
@@ -34,7 +35,7 @@ function Skeleton() {
 const buttonClass =
   "flex min-h-14 w-full cursor-pointer items-center justify-center rounded-pill px-6 text-plan-title disabled:opacity-60";
 
-export function TripScreen({ templates, events, names, today }: Props) {
+export function TripScreen({ templates, events, names, today, usdRate }: Props) {
   const t = useT();
   const hydrated = useTripStore((s) => s.hydrated);
   const picks = useTripStore((s) => s.picks);
@@ -57,8 +58,12 @@ export function TripScreen({ templates, events, names, today }: Props) {
   if (trip) {
     return (
       <section className="px-5 pt-5">
-        <h1 className="font-display text-heading-1">{t.trip.planTitle(trip.layout.length)}</h1>
-        {/* TODO(Task 8): the plan view goes here */}
+        <h1 className="font-display text-heading-1">{t.trip.planTitle(trip.days.length)}</h1>
+        {prefs && (
+          <div className="mt-4">
+            <PlanView trip={trip} prefs={prefs} names={names} usdRate={usdRate} />
+          </div>
+        )}
       </section>
     );
   }

@@ -145,7 +145,8 @@ export const ru: Dictionary = {
   trip: {
     add: "Добавить в поездку",
     added: "В поездке ✓",
-    addLabel: (name) => `Добавить «${name}» в поездку`,
+    addLabel: (name) => `Добавить в поездку: ${name}`,
+    addedLabel: (name) => `В поездке: ${name}`,
     undo: { message: "Поездка обновлена", action: "Отменить" },
     empty: {
       title: "Спланируйте поездку",
@@ -163,6 +164,56 @@ export const ru: Dictionary = {
     arrangeFailed: "Не удалось расставить дни. Попробуйте ещё раз.",
     retry: "Повторить",
     planTitle: (days) => `Поездка: ${count(days, "день", "дня", "дней")}`,
+    plan: {
+      summary: (days, date) => `${days} с ${date}`,
+      budget: { economy: "Эконом-бюджет", mid: "Средний бюджет", premium: "Премиум-бюджет" },
+      change: "Изменить",
+      changeLabel: "Изменить даты, людей и бюджет",
+      days: "Дни",
+      dayTab: (n, weekday) => `День ${n} · ${weekday}`,
+      emptyDay: "На этот день ничего не запланировано.",
+      free: "Бесплатно",
+      warnings: {
+        closed: "В это время может быть закрыто",
+        hours_unknown: "Часы работы неизвестны",
+        late: (time) => `Начало в ${time} — можете опоздать`,
+      },
+      directionsTo: (name) => `Маршрут: ${name}`,
+      callTo: (name) => `Позвонить: ${name}`,
+      more: "Ещё",
+      moreLabel: (name) => `Ещё: ${name}`,
+      moveUp: "Переместить выше",
+      moveDown: "Переместить ниже",
+      moveToDay: (n) => `Перенести на день ${n}`,
+      dayFull: (n) => `День ${n} заполнен`,
+      remove: "Убрать",
+      swap: "Показать другое место",
+      walk: (minutes) => `${minutes} мин пешком`,
+      taxi: (minutes) => `${minutes} мин на такси`,
+      cost: {
+        title: "Расходы",
+        // На 1 человека, на 2 человека, на 5 человек
+        about: (range, people) =>
+          `Около ${range} сумов на ${count(people, "человека", "человека", "человек")}`,
+        free: "Бесплатно: известных нам расходов нет",
+        unknownFees: "+ цена некоторых входных билетов неизвестна",
+        usd: (range) => `≈ ${range}`,
+        hotel: (name, nights) =>
+          nights === 0
+            ? `Ваш отель: ${name}`
+            : `Ваш отель: ${name} · ${count(nights, "ночь", "ночи", "ночей")}`,
+      },
+      unplaced: {
+        title: "Не поместилось",
+        closed: "Закрыто в ваши даты",
+        no_room: "В ваших днях не осталось места",
+        not_available: "Пока ни один ресторан это не готовит",
+        not_on_dates: "Не проходит во время поездки",
+      },
+      stale: "Вы добавили места",
+      update: "Обновить мой план",
+      startOver: "Начать заново",
+    },
     setup: {
       stepOf: (n, total) => `Шаг ${n} из ${total}`,
       next: "Далее",

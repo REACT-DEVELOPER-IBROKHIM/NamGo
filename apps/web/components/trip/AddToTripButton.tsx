@@ -28,7 +28,7 @@ export function AddToTripButton({
     <button
       type="button"
       aria-pressed={added}
-      aria-label={t.trip.addLabel(name)}
+      aria-label={added ? t.trip.addedLabel(name) : t.trip.addLabel(name)}
       disabled={!hydrated}
       onClick={() => toggle(pick)}
       className={`flex min-h-12 cursor-pointer items-center justify-center rounded-pill px-4 text-button-md transition-transform duration-150 ease-out disabled:opacity-60 motion-safe:active:scale-[0.98] ${palette}`}

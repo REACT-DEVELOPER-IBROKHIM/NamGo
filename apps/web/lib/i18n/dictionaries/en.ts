@@ -136,7 +136,9 @@ export const en = {
   trip: {
     add: "Add to my trip",
     added: "In my trip ✓",
-    addLabel: (name: string) => `Add ${name} to my trip`,
+    // Each starts with the button's visible text, so voice control finds it by what it shows
+    addLabel: (name: string) => `Add to my trip: ${name}`,
+    addedLabel: (name: string) => `In my trip: ${name}`,
     undo: { message: "Trip updated", action: "Undo" },
     empty: {
       title: "Plan your visit",
@@ -154,6 +156,55 @@ export const en = {
     arrangeFailed: "We couldn’t arrange your days. Please try again.",
     retry: "Retry",
     planTitle: (days: number) => (days === 1 ? "Your 1-day trip" : `Your ${days}-day trip`),
+    plan: {
+      summary: (days: string, date: string) => `${days} from ${date}`,
+      budget: { economy: "Economy budget", mid: "Mid budget", premium: "Premium budget" },
+      change: "Change",
+      changeLabel: "Change dates, people and budget",
+      days: "Days",
+      dayTab: (n: number, weekday: string) => `Day ${n} · ${weekday}`,
+      emptyDay: "Nothing planned for this day.",
+      free: "Free",
+      warnings: {
+        closed: "May be closed then",
+        hours_unknown: "Opening hours not known",
+        late: (time: string) => `Starts at ${time} — you may arrive late`,
+      },
+      directionsTo: (name: string) => `Directions: ${name}`,
+      callTo: (name: string) => `Call: ${name}`,
+      more: "More",
+      moreLabel: (name: string) => `More: ${name}`,
+      moveUp: "Move up",
+      moveDown: "Move down",
+      moveToDay: (n: number) => `Move to day ${n}`,
+      dayFull: (n: number) => `Day ${n} is full`,
+      remove: "Remove",
+      swap: "Show another place",
+      walk: (minutes: number) => `${minutes} min walk`,
+      taxi: (minutes: number) => `${minutes} min by taxi`,
+      cost: {
+        title: "Cost",
+        about: (range: string, people: number) =>
+          `About ${range} so’m for ${people === 1 ? "1 person" : `${people} people`}`,
+        free: "Free: no costs we know of",
+        unknownFees: "+ some entry fees unknown",
+        usd: (range: string) => `≈ ${range}`,
+        hotel: (name: string, nights: number) =>
+          nights === 0
+            ? `Your hotel: ${name}`
+            : `Your hotel: ${name} · ${nights === 1 ? "1 night" : `${nights} nights`}`,
+      },
+      unplaced: {
+        title: "Couldn’t fit",
+        closed: "Closed on your dates",
+        no_room: "No room left in your days",
+        not_available: "No restaurant serves it yet",
+        not_on_dates: "Not on during your trip",
+      },
+      stale: "You added places",
+      update: "Update my plan",
+      startOver: "Start over",
+    },
     setup: {
       stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
       next: "Next",
