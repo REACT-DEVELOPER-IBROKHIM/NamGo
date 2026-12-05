@@ -299,8 +299,7 @@ export const templates: TemplateDoc[] = [
   {
     slug: "taste-of-namangan",
     title: "Taste of Namangan",
-    description:
-      "Two relaxed days with plov, somsa, kabob and shashlik, the dishes people come here for.",
+    description: "Two days with plov, somsa, kabob and shashlik, the dishes people come here for.",
     rank: 1,
     festival: false,
     picks: [

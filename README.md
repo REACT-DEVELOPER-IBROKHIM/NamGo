@@ -108,7 +108,7 @@ curl "http://localhost:4000/sights/akhsikent?lang=ru"
 
 ## Dishes and trip planner API
 
-Dishes and trip templates come from `npm run seed`. Restaurants and hotels live only in Atlas, so a local database plans trips without meal suggestions, and a picked dish comes back in `unplaced` as `not_available`. Every endpoint takes `lang` (`en`, `uz` or `ru`, English by default).
+Dishes and trip templates come from `npm run seed`. Restaurants and hotels live only in Atlas, so a local database plans trips without meal suggestions, and a picked dish comes back in `unplaced` as `not_available`. Every endpoint except `POST /trips/shared`, which stores no text, takes `lang` (`en`, `uz` or `ru`, English by default).
 
 | Endpoint                | Returns                                                                     |
 | ----------------------- | --------------------------------------------------------------------------- |
@@ -119,6 +119,11 @@ Dishes and trip templates come from `npm run seed`. Restaurants and hotels live 
 | `POST /trips/shared`    | Saves a trip layout and returns 201 `{ "id" }`, a 12-character base62 id    |
 | `GET /trips/shared/:id` | `{ id, prefs, trip }`: the saved trip, arranged again in the language asked |
 
+- **Keep-order mode:** send `layout` (one array of stops per day, as a trip returns it) with `POST /trips/arrange` and the visitor's order is kept: only times, travel, warnings and cost are worked out again, and of the picks only the hotel is read. Auto plans are timed the same way, so sending a trip's own `layout` back gives the same days.
+- **`unplaced`:** picks that didn't go in, each with a reason: `closed` (closed at every time it could go), `no_room` (the days are full, or its day was cut from a saved layout), `not_available` (not in the data, or a dish no restaurant serves) and `not_on_dates` (an event that doesn't run on the trip's dates).
+- **`warnings`** on a stop: `closed` (closed for some of it, or an event that doesn't run that day), `hours_unknown` (its hours aren't known) and `late` (an event kept at its start time though the stops before it end too late to get there).
+- **Dishes:** a meal says "Serves …" only at a restaurant on the dish's own list. One found by cuisine says it usually has the dish, and in `GET /dishes/:slug` such places have `confirmed: false`.
+- **Preferences not used yet:** `vegetarian`, `interests` and `withKids` are accepted for the web pick screen and the coming AI planner, but this rule-based planner doesn't use them to arrange a trip.
 - **Limits:** a body is at most 32 KB (413 above that), with up to 7 days, 10 people and 40 picks. Bad or non-JSON bodies return 400 with `{ "error": "..." }`. Unknown fields are ignored.
 - **Share links:** `POST /trips/shared` stores only `prefs`, `layout` and an optional `hotel` slug, never the text. `GET` re-arranges the layout against current data, so the text follows `lang`, and doesn't check dates, so past trips still open. An unknown or malformed id returns 404. Links expire 365 days after they are made.
 - The share-link expiry index (and unique `slug` indexes on `dishes` and `trip_templates`) is created on the first request after a deploy, and by `npm run seed`. Run `npm run seed` with the Atlas `MONGODB_URI` to create it ahead of time.

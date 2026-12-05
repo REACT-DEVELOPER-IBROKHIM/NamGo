@@ -314,3 +314,4 @@ My trip (empty)                      My trip (plan)
 - **Shared links kept 365 days;** the AI note is never stored.
 - **Hotel as the base,** not a stop: nights are days − 1, and breakfast happens only when a hotel is set.
 - **Halal isn't asked,** since it's the default in Namangan; only vegetarian is asked.
+- **`vegetarian`, `interests` and `withKids` don't change the rule-based plan.** The API accepts them for the web pick screen and the coming AI planner, but the rule-based planner doesn't use them to arrange a trip.
