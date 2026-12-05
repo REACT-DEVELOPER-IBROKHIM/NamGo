@@ -5,6 +5,7 @@ import type {
   AssistantRequest,
   AtmList,
   CityEvent,
+  CitySpot,
   Dish,
   DishDetail,
   HotelList,
@@ -66,15 +67,19 @@ export async function getProgram(eventSlug: string): Promise<ProgramItem[]> {
 
 export const getTrending = async () => apiGet<TrendingItem[]>(await localized("/trending"));
 
-// Web and API deploy in any order: until the API has this list, the row stays hidden
-export async function getTrendingPlaces() {
+// Web and API deploy in any order: a list the API doesn't have yet reads as empty, hiding its section
+async function newerList<T>(path: string): Promise<T[]> {
   try {
-    return await apiGet<TrendingPlace[]>(await localized("/trending/places"));
+    return await apiGet<T[]>(await localized(path));
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return [];
     throw error;
   }
 }
+
+export const getTrendingPlaces = () => newerList<TrendingPlace>("/trending/places");
+export const getSpots = () => newerList<CitySpot>("/spots");
+
 // 50 is the API's page limit. Past that, load hotels by map area instead
 export const getHotels = () => apiGet<HotelList>("/hotels?limit=50");
 

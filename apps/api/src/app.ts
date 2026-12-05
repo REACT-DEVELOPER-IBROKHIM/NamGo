@@ -1,4 +1,11 @@
-import type { CityEvent, Place, ProgramItem, TrendingItem, TrendingPlace } from "@namgo/shared";
+import type {
+  CityEvent,
+  CitySpot,
+  Place,
+  ProgramItem,
+  TrendingItem,
+  TrendingPlace,
+} from "@namgo/shared";
 import { type Context, Hono } from "hono";
 import type { Db } from "mongodb";
 import { assistantRoutes } from "./assistant.ts";
@@ -66,7 +73,7 @@ export function createApp(
     return c.json(docs.map((doc) => localize<ProgramItem>(doc, locale)));
   });
 
-  // Each trending list is its own ranked collection, in the reader's language
+  // Each ranked list is its own collection, in the reader's language
   const ranked =
     <T extends object>(name: string) =>
     async (c: Context) => {
@@ -82,6 +89,7 @@ export function createApp(
 
   app.get("/trending", ranked<TrendingItem>("trending"));
   app.get("/trending/places", ranked<TrendingPlace>("trending_places"));
+  app.get("/spots", ranked<CitySpot>("city_spots"));
 
   app.route("/dishes", dishRoutes(db));
   app.route("/hotels", hotelRoutes(db));

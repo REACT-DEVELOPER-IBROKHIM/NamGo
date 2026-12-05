@@ -25,6 +25,8 @@ export type CityEvent = {
   /** HH:MM; without it the event is a flexible visit */
   startTime?: string;
   minutes?: number;
+  /** The event this one is part of, e.g. a concert inside the flower festival */
+  parentSlug?: string;
   source: DataSource;
 };
 
@@ -38,6 +40,23 @@ export type TrendingPlace = {
   /** Display order, ascending */
   rank: number;
   source: DataSource;
+  /** GeoJSON order: [lng, lat]. Older API data may not have it */
+  location?: { type: "Point"; coordinates: [number, number] };
+};
+
+/** Somewhere worth going besides the festival, for Home's "Also in the city" list */
+export type CitySpot = {
+  slug: string;
+  name: string;
+  /** What it is, e.g. "Ancient city" */
+  kind: string;
+  /** Where it is, e.g. "Chust" */
+  area: string;
+  /** Display order, ascending */
+  rank: number;
+  source: DataSource;
+  /** GeoJSON order: [lng, lat]. Without it, maps search by name */
+  location?: { type: "Point"; coordinates: [number, number] };
 };
 
 /** One session in an event's program: a performance, parade or workshop at a set time and place */
