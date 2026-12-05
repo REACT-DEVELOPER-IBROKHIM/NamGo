@@ -1,0 +1,23 @@
+apps/api/src/seed.ts
+  s_9accb0cd679207::t_0a10e167cc6ce3 256-267
+apps/web/assets/CREDITS.md
+  s_9accb0cd679207::t_465db7290d735d 5-15
+apps/web/lib/dish-photos.ts
+  s_9accb0cd679207::t_92ff0c69996212 3,14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "81d9c91aecb307a1da983c3cce434d94ffb6807d",
+  "prompts": {},
+  "sessions": {
+    "s_9accb0cd679207": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a06a8d6-bc5f-45a5-af3c-ec9df38ccbc9",
+        "model": "unknown"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
