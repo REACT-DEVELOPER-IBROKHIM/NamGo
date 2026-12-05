@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import { HotelMap } from "@/components/map/HotelMap";
-import { getHotels, getRestaurants, getSightsMap } from "@/lib/api";
+import { getHotels, getRestaurants, getSights, getSightsMap } from "@/lib/api";
 import { titleFrom } from "@/lib/i18n/server";
 
 export const generateMetadata = titleFrom((t) => t.nav.map);
@@ -14,10 +14,11 @@ function orNull(error: unknown) {
 }
 
 export default async function MapPage() {
-  const [{ data: hotels }, restaurants, sights] = await Promise.all([
+  const [{ data: hotels }, restaurants, sights, sightDetails] = await Promise.all([
     getHotels(),
     getRestaurants().catch(orNull),
     getSightsMap().catch(orNull),
+    getSights().catch(orNull),
   ]);
   return (
     <HotelMap
@@ -25,6 +26,7 @@ export default async function MapPage() {
       // A few restaurants are pinned to the city centre because their real place is unknown
       restaurants={restaurants?.filter((restaurant) => restaurant.location_precise) ?? null}
       sights={sights?.features ?? null}
+      sightDetails={sightDetails}
     />
   );
 }
