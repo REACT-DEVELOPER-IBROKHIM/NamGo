@@ -58,6 +58,8 @@ export const uz: Dictionary = {
     hotels: "Mehmonxonalar",
     restaurants: "Restoranlar",
     restaurantsSoon: "Restoranlar tez kunda",
+    sights: "Diqqatga sazovor joylar",
+    sightsSoon: "Diqqatga sazovor joylar tez kunda",
     satellite: "Sputnik",
     locate: "Joylashuvimni koʻrsatish",
     youAreHere: "Siz shu yerdasiz",
@@ -65,6 +67,14 @@ export const uz: Dictionary = {
       blocked: "Sozlamalarda joylashuvga ruxsat bering",
       notFound: "Joylashuvingiz topilmadi",
     },
+  },
+  sight: {
+    model: (name: string) => `${name}: 3D model`,
+    close: "Yopish",
+    loading: "3D model yuklanmoqda",
+    failed: "3D modelni yuklab boʻlmadi",
+    hint: "Aylantirish uchun suring",
+    stylized: "Soddalashtirilgan model, aniq nusxa emas",
   },
   hotel: {
     types: {
