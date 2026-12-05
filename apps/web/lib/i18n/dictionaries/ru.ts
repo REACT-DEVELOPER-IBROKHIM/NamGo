@@ -88,7 +88,7 @@ export const ru: Dictionary = {
     failed: "Не удалось загрузить 3D-модель",
     hint: "Потяните, чтобы повернуть",
     stylized: "Стилизованная модель, не точная копия",
-    view3d: "Смотреть в 3D",
+    view3d: "Вид в 3D",
     hours: (hours: string) => `Открыто: ${hours}`,
     fee: (fee: string) => `Вход: ${fee}`,
     approximate: "Метка стоит в городе, а не на самом месте",

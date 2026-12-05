@@ -1,6 +1,6 @@
 import type { TripPick } from "@namgo/shared";
 import Image, { type StaticImageData } from "next/image";
-import { TrendIcon } from "@/components/icons";
+import { RouteIcon, TrendIcon } from "@/components/icons";
 import { AddToTripButton } from "@/components/trip/AddToTripButton";
 import { cardPetalAt } from "./petals";
 
@@ -14,6 +14,8 @@ export type TrendingCard = {
   title: string;
   meta: string;
   photo?: StaticImageData;
+  /** Where the directions button goes, on Yandex Maps */
+  mapUrl: string;
   /** Set on dish cards: shows "Add to my trip" */
   pick?: TripPick;
 };
@@ -22,10 +24,13 @@ export function TrendingRow({
   id,
   title,
   cards,
+  directions,
 }: {
   id: string;
   title: string;
   cards: TrendingCard[];
+  /** The button's label */
+  directions: string;
 }) {
   return (
     <section aria-labelledby={id} className="pt-7.5">
@@ -63,7 +68,7 @@ export function TrendingRow({
                   </>
                 )}
               </div>
-              <p className="flex items-center gap-1.5 text-badge tracking-normal text-coral-text">
+              <p className="flex items-center gap-1.5 text-badge tracking-normal text-trend">
                 <TrendIcon />
                 {card.label}
               </p>
@@ -78,6 +83,19 @@ export function TrendingRow({
                   className="absolute top-5 right-5"
                 />
               )}
+              {/* mt-auto lines the buttons up when titles wrap to different heights */}
+              <div className="mt-auto flex flex-col gap-2">
+                <a
+                  href={card.mapUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-pill bg-sand text-button-md transition-colors duration-150 hover:bg-line"
+                >
+                  <RouteIcon />
+                  {directions}
+                  <span className="sr-only">: {card.title}</span>
+                </a>
+              </div>
             </li>
           );
         })}

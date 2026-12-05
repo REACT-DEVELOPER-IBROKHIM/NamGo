@@ -93,7 +93,7 @@ export function HotelCard({ hotel, badge, onClose }: HotelCardProps) {
           rel="noreferrer"
           className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill bg-coral px-3 text-button-md whitespace-nowrap text-ink"
         >
-          <RouteIcon />
+          <RouteIcon className="flex-none" />
           {t.hotel.directions}
         </a>
         {contacts.phone && (
@@ -101,7 +101,7 @@ export function HotelCard({ hotel, badge, onClose }: HotelCardProps) {
             href={`tel:${contacts.phone.replaceAll(" ", "")}`}
             className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill bg-sand px-3 text-button-md whitespace-nowrap"
           >
-            <PhoneIcon />
+            <PhoneIcon className="flex-none" />
             {t.hotel.call}
           </a>
         )}
