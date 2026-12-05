@@ -1,4 +1,12 @@
-import type { CityEvent, Dish, Locale, Place, TrendingItem, TripTemplate } from "@namgo/shared";
+import type {
+  CityEvent,
+  Dish,
+  Locale,
+  Place,
+  TrendingItem,
+  TrendingPlace,
+  TripTemplate,
+} from "@namgo/shared";
 
 // English lives in the document's own fields; other languages override them field by field
 type TranslatedLocale = Exclude<Locale, "en">;
@@ -9,6 +17,7 @@ export type Translatable<T, K extends keyof T> = T & {
 
 export type EventDoc = Translatable<CityEvent, "title" | "venueName" | "description">;
 export type TrendingDoc = Translatable<TrendingItem, "dish" | "placeName" | "label">;
+export type TrendingPlaceDoc = Translatable<TrendingPlace, "name" | "area" | "label">;
 export type PlaceDoc = Translatable<Place, "name" | "description">;
 export type DishDoc = Translatable<Dish, "name" | "description">;
 export type TemplateDoc = Translatable<TripTemplate, "title" | "description">;

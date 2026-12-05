@@ -1,5 +1,5 @@
 import { client, db } from "./db.ts";
-import type { EventDoc, PlaceDoc, TrendingDoc } from "./i18n.ts";
+import type { EventDoc, PlaceDoc, TrendingDoc, TrendingPlaceDoc } from "./i18n.ts";
 import { ensureIndexes } from "./indexes.ts";
 import { contacts, prices } from "./seed-guide.ts";
 import { dishes, eventTimes, templates } from "./seed-trips.ts";
@@ -267,6 +267,70 @@ const trending: TrendingDoc[] = [
   },
 ];
 
+// Demo picks; slugs match the sights so a card can link to its sight later
+const trendingPlaces: TrendingPlaceDoc[] = [
+  {
+    slug: "afsonalar-vodiysi",
+    name: "Afsonalar Vodiysi park",
+    area: "Namangan city",
+    label: "Busy evenings",
+    rank: 1,
+    source: "demo",
+    translations: {
+      uz: { name: "Afsonalar vodiysi", area: "Namangan shahri", label: "Kechqurun gavjum" },
+      ru: { name: "Парк «Афсоналар водийси»", area: "г. Наманган", label: "Оживлённо вечером" },
+    },
+  },
+  {
+    slug: "babur-park",
+    name: "Babur Park",
+    area: "City centre",
+    label: "Hot this week",
+    rank: 2,
+    source: "demo",
+    translations: {
+      uz: { name: "Bobur bogʻi", area: "Shahar markazi", label: "Bu hafta ommabop" },
+      ru: { name: "Парк Бабура", area: "Центр города", label: "Хит недели" },
+    },
+  },
+  {
+    slug: "chorsu-bazaar-namangan",
+    name: "Chorsu Bazaar",
+    area: "City centre",
+    label: "Morning favourite",
+    rank: 3,
+    source: "demo",
+    translations: {
+      uz: { name: "Chorsu bozori", area: "Shahar markazi", label: "Ertalabki sevimli joy" },
+      ru: { name: "Базар Чорсу", area: "Центр города", label: "Любимое место утром" },
+    },
+  },
+  {
+    slug: "mulla-kyrgyz-madrasah",
+    name: "Mulla Kyrgyz Madrasah",
+    area: "City centre",
+    label: "Most saved",
+    rank: 4,
+    source: "demo",
+    translations: {
+      uz: { name: "Mulla Qirgʻiz madrasasi", area: "Shahar markazi", label: "Eng koʻp saqlangan" },
+      ru: { name: "Медресе Мулла Киргиз", area: "Центр города", label: "Чаще сохраняют" },
+    },
+  },
+  {
+    slug: "khoja-amin-kabri-mausoleum",
+    name: "Khoja Amin Mausoleum",
+    area: "City centre",
+    label: "Rising",
+    rank: 5,
+    source: "demo",
+    translations: {
+      uz: { name: "Xoʻja Amin maqbarasi", area: "Shahar markazi", label: "Ommalashmoqda" },
+      ru: { name: "Мавзолей Ходжа Амина", area: "Центр города", label: "На подъёме" },
+    },
+  },
+];
+
 // Adds missing documents and fills fields they lack (like translations), never overwriting edited data
 async function insertMissing<T extends { slug: string }>(name: string, docs: T[]) {
   for (const doc of docs) {
@@ -286,6 +350,7 @@ async function insertMissing<T extends { slug: string }>(name: string, docs: T[]
 await insertMissing("places", places);
 await insertMissing("events", events);
 await insertMissing("trending", trending);
+await insertMissing("trending_places", trendingPlaces);
 await insertMissing("dishes", dishes);
 await insertMissing("trip_templates", templates);
 await insertMissing("prices", prices);

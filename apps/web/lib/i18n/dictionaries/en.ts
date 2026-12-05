@@ -27,6 +27,7 @@ export const en = {
   home: {
     title: "What’s on in Namangan",
     trending: "Trending now",
+    trendingPlaces: "Places to go",
     alsoInCity: "Also in the city",
     refreshing: "Refreshing…",
     guideTitle: "Not sure about a price?",

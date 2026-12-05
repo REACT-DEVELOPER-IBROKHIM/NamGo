@@ -102,6 +102,35 @@ test("GET /trending?lang=uz translates the item", async () => {
   ]);
 });
 
+test("GET /trending/places?lang=ru returns places by rank, translated", async () => {
+  await db.collection("trending_places").insertMany([
+    { slug: "b", name: "Bazaar", area: "Centre", label: "Rising", rank: 2, source: "demo" },
+    {
+      slug: "a",
+      name: "Babur Park",
+      area: "Centre",
+      label: "Hot this week",
+      rank: 1,
+      source: "demo",
+      translations: { ru: { name: "Парк Бабура", label: "Хит недели" } },
+    },
+  ]);
+
+  const res = await app.request("/trending/places?lang=ru");
+
+  assert.deepEqual(await res.json(), [
+    {
+      slug: "a",
+      name: "Парк Бабура",
+      area: "Centre",
+      label: "Хит недели",
+      rank: 1,
+      source: "demo",
+    },
+    { slug: "b", name: "Bazaar", area: "Centre", label: "Rising", rank: 2, source: "demo" },
+  ]);
+});
+
 test("GET /places?lang=ru sorts by the translated name", async () => {
   await db.collection("places").insertMany([
     {

@@ -1,12 +1,12 @@
-import type { CityEvent, Place, TrendingItem } from "@namgo/shared";
-import { Hono } from "hono";
+import type { CityEvent, Place, TrendingItem, TrendingPlace } from "@namgo/shared";
+import { type Context, Hono } from "hono";
 import type { Db } from "mongodb";
 import { assistantRoutes } from "./assistant.ts";
 import { atmRoutes } from "./atms.ts";
 import { dishRoutes } from "./dishes.ts";
 import { type AskGuide, claudeGuide } from "./guide.ts";
 import { hotelRoutes } from "./hotels.ts";
-import { type EventDoc, localize, type PlaceDoc, parseLocale, type TrendingDoc } from "./i18n.ts";
+import { type EventDoc, localize, type PlaceDoc, parseLocale, type Translatable } from "./i18n.ts";
 import { restaurantRoutes } from "./restaurants.ts";
 import { sightRoutes } from "./sights.ts";
 import { tripRoutes } from "./trips.ts";
@@ -48,15 +48,22 @@ export function createApp(
     return c.json(docs.map((doc) => localize<CityEvent>(doc, locale)));
   });
 
-  app.get("/trending", async (c) => {
-    const locale = parseLocale(c.req.query("lang"));
-    const docs = await db
-      .collection<TrendingDoc>("trending")
-      .find({}, { projection: { _id: 0 } })
-      .sort({ rank: 1 })
-      .toArray();
-    return c.json(docs.map((doc) => localize<TrendingItem>(doc, locale)));
-  });
+  // Each trending list is its own ranked collection, in the reader's language
+  const ranked =
+    <T extends object>(name: string) =>
+    async (c: Context) => {
+      const locale = parseLocale(c.req.query("lang"));
+      const docs = await db
+        .collection<Translatable<T, keyof T>>(name)
+        .find({}, { projection: { _id: 0 } })
+        .sort({ rank: 1 })
+        .toArray();
+      // The projection drops _id, which the driver's types still include
+      return c.json(docs.map((doc) => localize<T>(doc as Translatable<T, keyof T>, locale)));
+    };
+
+  app.get("/trending", ranked<TrendingItem>("trending"));
+  app.get("/trending/places", ranked<TrendingPlace>("trending_places"));
 
   app.route("/dishes", dishRoutes(db));
   app.route("/hotels", hotelRoutes(db));
