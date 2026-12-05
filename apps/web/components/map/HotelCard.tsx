@@ -1,11 +1,14 @@
 import type { Hotel } from "@namgo/shared";
+import { useState } from "react";
 import { CloseIcon, PhoneIcon, RouteIcon, StarIcon } from "@/components/icons";
 import { formatPrice } from "@/lib/hotels";
 import { useT } from "@/lib/i18n/client";
+import { HotelGallery } from "./HotelGallery";
 import { HotelPhoto } from "./HotelPhoto";
 
 export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => void }) {
   const t = useT();
+  const [openPhoto, setOpenPhoto] = useState<number | null>(null);
   const { name, type, stars, city, rating, price, images, amenities, contacts, location } = hotel;
   const [lng, lat] = location.coordinates;
   const facts = [t.hotel.types[type], city];
@@ -21,11 +24,19 @@ export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => voi
         <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-20 [scrollbar-width:none]">
           {images.map((image, i) => (
             <li key={image.url} className="w-[85%] flex-none snap-start only:w-full">
-              <HotelPhoto
-                image={image}
-                alt={`${name}, ${i + 1}/${images.length}`}
-                className="h-30 w-full rounded-20"
-              />
+              <button
+                type="button"
+                aria-label={`${name}, ${i + 1}/${images.length}`}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  // Gives the browser's Back button something to close
+                  window.history.pushState(null, "");
+                  setOpenPhoto(i);
+                }}
+                className="block w-full cursor-pointer"
+              >
+                <HotelPhoto image={image} alt="" className="h-30 w-full rounded-20" />
+              </button>
             </li>
           ))}
         </ul>
@@ -90,6 +101,9 @@ export function HotelCard({ hotel, onClose }: { hotel: Hotel; onClose: () => voi
           </a>
         )}
       </div>
+      {openPhoto !== null && (
+        <HotelGallery hotel={hotel} startIndex={openPhoto} onClose={() => setOpenPhoto(null)} />
+      )}
     </section>
   );
 }

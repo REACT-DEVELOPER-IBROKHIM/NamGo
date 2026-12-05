@@ -109,6 +109,8 @@ export const en = {
     directions: "Directions",
     call: "Call",
     close: "Close",
+    previousPhoto: "Previous photo",
+    nextPhoto: "Next photo",
   },
   restaurant: {
     types: {
