@@ -19,18 +19,30 @@
     "district": "Namangan city",
     "region": "Namangan Region",
     "address": "Usmon Kamalov 1-tor koʻchasi, 1-berk koʻcha, Namangan",
-    "location": null,
-    "location_precise": false,
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6811578, 41.0025607]
+    },
+    "location_precise": true,
     "opening_hours": "08:00–17:00",
     "entry_fee": "Free",
     "sources": [
       "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
       "https://uz.wikipedia.org/wiki/Mulla_Qirg%CA%BBiz_madrasasi",
       "https://www.orexca.com/rus/uzbekistan/namangan/monuments_namangan.htm",
-      "https://en.wikipedia.org/wiki/Namangan"
+      "https://en.wikipedia.org/wiki/Namangan",
+      "https://www.openstreetmap.org/?mlat=41.0025607&mlon=71.6811578"
     ],
     "status": "active",
-    "source_type": "web_research"
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/mulla-kirgiz-madrasah.glb",
+      "format": "glb",
+      "size_bytes": 231488,
+      "triangles": 3120,
+      "heading_deg": 0,
+      "scale": 1
+    }
   },
   {
     "slug": "khoja-amin-kabri-mausoleum",
@@ -52,18 +64,30 @@
     "district": "Namangan city",
     "region": "Namangan Region",
     "address": "Alisher Navoiy koʻchasi, Margʻilon MFY, Namangan",
-    "location": null,
-    "location_precise": false,
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6843936, 40.9991282]
+    },
+    "location_precise": true,
     "opening_hours": "Mon–Fri 09:00–18:00",
     "entry_fee": "Free",
     "sources": [
       "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
       "https://www.orexca.com/rus/uzbekistan/namangan/monuments_namangan.htm",
       "https://www.orexca.com/uzbekistan/namangan.htm",
-      "https://en.wikipedia.org/wiki/Namangan"
+      "https://en.wikipedia.org/wiki/Namangan",
+      "https://www.openstreetmap.org/?mlat=40.9991282&mlon=71.6843936"
     ],
     "status": "active",
-    "source_type": "web_research"
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/khoja-amin-mausoleum.glb",
+      "format": "glb",
+      "size_bytes": 80564,
+      "triangles": 1044,
+      "heading_deg": 0,
+      "scale": 1
+    }
   },
   {
     "slug": "ota-valikhon-tura-mosque",
@@ -84,18 +108,30 @@
     "city": "Namangan",
     "district": "Namangan city",
     "region": "Namangan Region",
-    "address": null,
-    "location": null,
-    "location_precise": false,
+    "address": "Uychi koʻchasi, Sumalak MFY, Namangan",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6902069, 41.0057559]
+    },
+    "location_precise": true,
     "opening_hours": null,
     "entry_fee": null,
     "sources": [
       "https://en.wikipedia.org/wiki/Namangan",
       "https://www.orexca.com/rus/uzbekistan/namangan/monuments_namangan.htm",
-      "https://www.orexca.com/uzbekistan/namangan.htm"
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://www.openstreetmap.org/?mlat=41.0057559&mlon=71.6902069"
     ],
     "status": "active",
-    "source_type": "web_research"
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/ota-valikhon-tura-mosque.glb",
+      "format": "glb",
+      "size_bytes": 233848,
+      "triangles": 3154,
+      "heading_deg": 0,
+      "scale": 1
+    }
   },
   {
     "slug": "mavlon-buva-complex",
@@ -366,7 +402,10 @@
     "district": "Namangan city",
     "region": "Namangan Region",
     "address": null,
-    "location": { "type": "Point", "coordinates": [71.593834, 40.999618] },
+    "location": {
+      "type": "Point",
+      "coordinates": [71.593834, 40.999618]
+    },
     "location_precise": false,
     "opening_hours": null,
     "entry_fee": null,
@@ -481,7 +520,10 @@
     "district": "Toʻraqoʻrgʻon",
     "region": "Namangan Region",
     "address": "Toʻraqoʻrgʻon tumani, Namangan viloyati",
-    "location": { "type": "Point", "coordinates": [71.450515, 40.886555] },
+    "location": {
+      "type": "Point",
+      "coordinates": [71.4523497, 40.8867156]
+    },
     "location_precise": true,
     "opening_hours": "Mon–Fri 09:00–18:00",
     "entry_fee": "Free",
@@ -490,10 +532,19 @@
       "https://whc.unesco.org/en/tentativelists/5293",
       "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
       "https://gov.uz/en/turakurgan/news/view/123156",
-      "https://www.orexca.com/rus/uzbekistan/namangan/monuments_namangan.htm"
+      "https://www.orexca.com/rus/uzbekistan/namangan/monuments_namangan.htm",
+      "https://www.openstreetmap.org/?mlat=40.8867156&mlon=71.4523497"
     ],
     "status": "active",
-    "source_type": "web_research"
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/akhsikent.glb",
+      "format": "glb",
+      "size_bytes": 95428,
+      "triangles": 1260,
+      "heading_deg": 0,
+      "scale": 1
+    }
   },
   {
     "slug": "gaibnazar-madrasah",
@@ -603,7 +654,10 @@
     "district": "Chortoq",
     "region": "Namangan Region",
     "address": null,
-    "location": { "type": "Point", "coordinates": [71.81528, 41.06889] },
+    "location": {
+      "type": "Point",
+      "coordinates": [71.81528, 41.06889]
+    },
     "location_precise": false,
     "opening_hours": null,
     "entry_fee": null,
@@ -636,7 +690,10 @@
     "district": "Chust",
     "region": "Namangan Region",
     "address": null,
-    "location": { "type": "Point", "coordinates": [71.24028, 40.99778] },
+    "location": {
+      "type": "Point",
+      "coordinates": [71.24028, 40.99778]
+    },
     "location_precise": false,
     "opening_hours": null,
     "entry_fee": null,
@@ -669,7 +726,10 @@
     "district": "Chust",
     "region": "Namangan Region",
     "address": null,
-    "location": { "type": "Point", "coordinates": [71.24028, 40.99778] },
+    "location": {
+      "type": "Point",
+      "coordinates": [71.24028, 40.99778]
+    },
     "location_precise": false,
     "opening_hours": null,
     "entry_fee": null,
@@ -701,7 +761,10 @@
     "district": "Chust",
     "region": "Namangan Region",
     "address": null,
-    "location": { "type": "Point", "coordinates": [71.24028, 40.99778] },
+    "location": {
+      "type": "Point",
+      "coordinates": [71.24028, 40.99778]
+    },
     "location_precise": false,
     "opening_hours": null,
     "entry_fee": null,
@@ -761,7 +824,10 @@
     "district": "Pop",
     "region": "Namangan Region",
     "address": null,
-    "location": { "type": "Point", "coordinates": [70.76833, 40.94972] },
+    "location": {
+      "type": "Point",
+      "coordinates": [70.76833, 40.94972]
+    },
     "location_precise": false,
     "opening_hours": null,
     "entry_fee": null,
@@ -825,7 +891,10 @@
     "district": "Yangiqoʻrgʻon",
     "region": "Namangan Region",
     "address": null,
-    "location": { "type": "Point", "coordinates": [71.70306, 41.51333] },
+    "location": {
+      "type": "Point",
+      "coordinates": [71.70306, 41.51333]
+    },
     "location_precise": false,
     "opening_hours": null,
     "entry_fee": null,
@@ -857,7 +926,10 @@
     "district": "Chust",
     "region": "Namangan Region",
     "address": null,
-    "location": { "type": "Point", "coordinates": [71.12556, 41.12639] },
+    "location": {
+      "type": "Point",
+      "coordinates": [71.12556, 41.12639]
+    },
     "location_precise": false,
     "opening_hours": null,
     "entry_fee": null,
@@ -929,5 +1001,47 @@
     ],
     "status": "active",
     "source_type": "web_research"
+  },
+  {
+    "slug": "navoi-music-drama-theatre",
+    "name": "Alisher Navoi Theatre of Musical Drama and Comedy",
+    "description": "Namangan Regional Theatre of Musical Drama and Comedy, named after Alisher Navoi: the city's main theatre, staging musical dramas and comedies.",
+    "translations": {
+      "uz": {
+        "name": "Alisher Navoiy nomidagi musiqali drama va komediya teatri",
+        "description": "Alisher Navoiy nomidagi Namangan viloyat musiqali drama va komediya teatri: shaharning asosiy teatri, musiqali drama va komediya spektakllari qoʻyiladi."
+      },
+      "ru": {
+        "name": "Театр музыкальной драмы и комедии им. Алишера Навои",
+        "description": "Наманганский областной театр музыкальной драмы и комедии имени Алишера Навои: главный театр города, где ставят музыкальные драмы и комедии."
+      }
+    },
+    "category": "culture",
+    "tags": ["theatre", "performing-arts"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "Usmon Nosir koʻchasi, 2, Namangan",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.676425, 41.0008878]
+    },
+    "location_precise": true,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://centrum-air.com/en/blogs/you-are-in-the-heart-of-namangan",
+      "https://www.openstreetmap.org/?mlat=41.0008878&mlon=71.676425"
+    ],
+    "status": "active",
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/navoi-music-drama-theatre.glb",
+      "format": "glb",
+      "size_bytes": 346052,
+      "triangles": 4704,
+      "heading_deg": 0,
+      "scale": 1
+    }
   }
 ]

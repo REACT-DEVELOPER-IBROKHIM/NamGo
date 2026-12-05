@@ -53,6 +53,8 @@ export const en = {
     hotels: "Hotels",
     restaurants: "Restaurants",
     restaurantsSoon: "Restaurants coming soon",
+    sights: "Sights",
+    sightsSoon: "Sights coming soon",
     satellite: "Satellite",
     locate: "Show my location",
     youAreHere: "You are here",
@@ -60,6 +62,14 @@ export const en = {
       blocked: "Allow location access in your settings",
       notFound: "Couldn’t find your location",
     },
+  },
+  sight: {
+    model: (name: string) => `3D model of ${name}`,
+    close: "Close",
+    loading: "Loading the 3D model",
+    failed: "The 3D model couldn’t load",
+    hint: "Drag to turn it around",
+    stylized: "A stylized model, not an exact copy",
   },
   hotel: {
     types: {

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type MapCategory = "hotels" | "restaurants";
+export type MapCategory = "hotels" | "restaurants" | "sights";
 
 /** "finding" moves the map to the user as soon as their position is known */
 export type LocationState = "off" | "finding" | "on";

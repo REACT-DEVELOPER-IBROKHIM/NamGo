@@ -5,6 +5,7 @@ import type {
   CityEvent,
   HotelList,
   RestaurantList,
+  SightMap,
   TrendingItem,
 } from "@namgo/shared";
 import { connection } from "next/server";
@@ -53,6 +54,10 @@ export async function getRestaurants() {
   );
   return [first, ...rest].flatMap((list) => list.data);
 }
+
+/** Sights with a 3D model and a location, as GeoJSON, with names in every language */
+export const getSightsMap = async () =>
+  apiGet<SightMap>(`${await localized("/sights/map")}&has_model=1`);
 
 export async function askAssistant(request: AssistantRequest): Promise<AssistantReply> {
   const path = await localized("/assistant");

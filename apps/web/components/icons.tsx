@@ -77,6 +77,12 @@ export const RestaurantIcon = (props: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+export const LandmarkIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon {...props}>
+    <path d="M4 21h16M6 21v-7h12v7M10 21v-3a2 2 0 0 1 4 0v3M6 14a6 6 0 0 1 12 0M12 8V4" />
+  </Icon>
+);
+
 export const StarIcon = (props: SVGProps<SVGSVGElement>) => (
   <Icon width={14} height={14} fill="currentColor" className="text-sun" {...props}>
     <path d="M12 4l2.5 5.1 5.5.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z" />

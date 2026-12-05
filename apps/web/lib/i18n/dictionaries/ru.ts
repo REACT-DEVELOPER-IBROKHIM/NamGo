@@ -62,6 +62,8 @@ export const ru: Dictionary = {
     hotels: "Отели",
     restaurants: "Рестораны",
     restaurantsSoon: "Рестораны скоро появятся",
+    sights: "Достопримечательности",
+    sightsSoon: "Достопримечательности скоро появятся",
     satellite: "Спутник",
     locate: "Показать, где я",
     youAreHere: "Вы здесь",
@@ -69,6 +71,14 @@ export const ru: Dictionary = {
       blocked: "Разрешите доступ к геопозиции в настройках",
       notFound: "Не удалось определить, где вы",
     },
+  },
+  sight: {
+    model: (name: string) => `3D-модель: ${name}`,
+    close: "Закрыть",
+    loading: "Загружаем 3D-модель",
+    failed: "Не удалось загрузить 3D-модель",
+    hint: "Потяните, чтобы повернуть",
+    stylized: "Стилизованная модель, не точная копия",
   },
   hotel: {
     types: {

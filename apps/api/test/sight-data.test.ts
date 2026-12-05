@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { test } from "node:test";
 import { parseSights, type SightSeed } from "../src/sight-data.ts";
 
@@ -95,6 +95,63 @@ test("parseSights only allows a precise location when there is one", () => {
     "test-place: location_precise: can't be true without a location",
   ]);
   assert.deepEqual(problems([{ ...valid, location: null, location_precise: false }]), []);
+});
+
+const model = {
+  path: "models/test-place.glb",
+  format: "glb",
+  size_bytes: 1000,
+  triangles: 12,
+  heading_deg: 0,
+  scale: 1,
+};
+
+test("parseSights accepts an optional 3D model", () => {
+  assert.deepEqual(problems([{ ...valid, model3d: model }]), []);
+  assert.deepEqual(problems([{ ...valid, model3d: { ...model, heading_deg: 359.5 } }]), []);
+});
+
+test("parseSights reports every bad model field", () => {
+  assert.deepEqual(
+    problems([
+      {
+        ...valid,
+        model3d: {
+          path: "https://cdn.example.com/a.glb",
+          format: "gltf",
+          size_bytes: 0,
+          triangles: 1.5,
+          heading_deg: 360,
+          scale: 0,
+          url: "https://cdn.example.com/a.glb",
+        },
+      },
+    ]),
+    [
+      "test-place: model3d.url: unknown field",
+      "test-place: model3d.path: models/<name>.glb",
+      'test-place: model3d.format: "glb"',
+      "test-place: model3d.size_bytes: a whole number above 0",
+      "test-place: model3d.triangles: a whole number above 0",
+      "test-place: model3d.heading_deg: from 0 up to 360",
+      "test-place: model3d.scale: a number above 0",
+    ],
+  );
+  assert.deepEqual(problems([{ ...valid, model3d: null }]), [
+    "test-place: model3d: an object, or left out",
+  ]);
+});
+
+test("every model in data/sights.json is a file the website serves, with its real size", async () => {
+  const withModels = parseSights(file).filter((sight) => sight.model3d);
+  assert.ok(withModels.length >= 5);
+  for (const { slug, model3d, location } of withModels) {
+    // Models are placed on the map by their point, so one without a point would never show
+    assert.ok(location, `${slug}: model without a location`);
+    const path = new URL(`../../web/public/${model3d?.path}`, import.meta.url);
+    const { size } = await stat(path);
+    assert.equal(size, model3d?.size_bytes, slug);
+  }
 });
 
 test("parseSights leaves timestamps to the seed", () => {

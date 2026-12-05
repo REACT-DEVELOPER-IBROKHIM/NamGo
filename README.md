@@ -87,6 +87,7 @@ The data lives in [apps/api/data/sights.json](apps/api/data/sights.json). `npm r
 | `GET /sights`            | `{ data, meta }`, filtered, sorted by name and paged                      |
 | `GET /sights/categories` | `{ data, meta }`: all 15 categories with counts, including zeros          |
 | `GET /sights/near`       | `{ data, meta }`: places around a point, nearest first, with `distance_m` |
+| `GET /sights/map`        | GeoJSON `FeatureCollection` of places with a location, for map pins       |
 | `GET /sights/:slug`      | `{ data, meta }`: one place with every field, including `sources`, or 404 |
 
 - **Language:** every endpoint takes `lang` (`en`, `uz` or `ru`, English by default) and returns `name` and `description` in it, English where a translation is missing. Lists sort by the name in that language.
@@ -95,7 +96,20 @@ The data lives in [apps/api/data/sights.json](apps/api/data/sights.json). `npm r
 - **`/sights/near`:** needs `lat` and `lng`. Also takes `radius` in metres (5000 by default, 100000 at most), `category`, `limit` and `precise_only=true`. Places without a location never appear. Many points are only the town or village a place is in (`location_precise: false`), and `precise_only=true` leaves those out.
 - `opening_hours` and `entry_fee` are free text as the source gives them, e.g. `"Mon–Fri 09:00–18:00"`, `"Free"`.
 - Indexes (unique `slug`, `category` + `name`, `district`, `tags`, 2dsphere `location`) are created by the seed, and by the API on its first request after a start.
+- **`/sights/map`:** takes `category`, `has_model=1` (only places with a 3D model) and `lang`. Each feature has `title` in that language, `name` in all three, `category`, `district` and `model3d` (or `null`). Served as `application/geo+json`.
 - Bad parameters return 400 with `{ "error": "..." }`.
+
+### 3D models
+
+Six places have a stylized 3D model (`.glb`, real metres, +Y up, facade toward +Z) in [apps/web/public/models](apps/web/public/models). The website serves them with a one-year immutable cache, so a changed model needs a new file name. A place stores `model3d.path`, and the API returns `model3d.url`: `MODEL_BASE_URL` plus the path, or `/` plus the path when it's unset, which the browser loads from the website. `heading_deg` turns the model clockwise from facing south, and `scale` multiplies its size.
+
+To add the models and OpenStreetMap points to a database seeded before them, run [apps/api/scripts/update-sights-3d.mongosh.js](apps/api/scripts/update-sights-3d.mongosh.js). It's safe to run again, and keeps any `heading_deg` or `scale` changed in the database:
+
+```sh
+mongosh "$MONGODB_URI" --file apps/api/scripts/update-sights-3d.mongosh.js
+```
+
+Locations © OpenStreetMap contributors (ODbL).
 
 ```sh
 curl "http://localhost:4000/sights?category=historical,religious&lang=uz"
@@ -104,6 +118,7 @@ curl "http://localhost:4000/sights?q=медресе&lang=ru"
 curl "http://localhost:4000/sights/categories"
 curl "http://localhost:4000/sights/near?lat=41.0007&lng=71.6683&radius=50000"
 curl "http://localhost:4000/sights/akhsikent?lang=ru"
+curl "http://localhost:4000/sights/map?has_model=1&lang=uz"
 ```
 
 ## How changes ship

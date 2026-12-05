@@ -6,7 +6,10 @@ import type {
   SightCategory,
   SightCategoryList,
   SightDetail,
+  SightFeature,
   SightList,
+  SightMap,
+  SightModel3d,
 } from "@namgo/shared";
 import { Hono } from "hono";
 import type { Db, Filter } from "mongodb";
@@ -22,6 +25,7 @@ import {
   readList,
   readNumber,
   readPage,
+  readSwitch,
   readText,
 } from "./query.ts";
 
@@ -43,11 +47,69 @@ export const SIGHT_CATEGORIES: SightCategory[] = [
   "entertainment",
 ];
 
+/**
+ * How a 3D model is stored: a path such as "models/akhsikent.glb", which MODEL_BASE_URL turns
+ * into a URL, so the files can move without touching the data. A stored url wins over the path
+ */
+export type SightModel3dDoc = Omit<SightModel3d, "url"> & { path: string; url?: string };
+
 /** How a sight is stored: English in its own fields, Uzbek and Russian in translations, real dates */
 export type SightDoc = Translatable<
-  Omit<Sight, "created_at" | "updated_at"> & { created_at: Date; updated_at: Date },
+  Omit<Sight, "created_at" | "updated_at" | "model3d"> & {
+    created_at: Date;
+    updated_at: Date;
+    model3d?: SightModel3dDoc | null;
+  },
   "name" | "description"
 >;
+
+/** The model as the API returns it: with a URL, and without fields only the database uses */
+export function withModelUrl(
+  model: SightModel3dDoc | null | undefined,
+  modelBaseUrl: string,
+): SightModel3d | undefined {
+  if (!model) return undefined;
+  const { path, url, format, size_bytes, triangles, heading_deg, scale } = model;
+  const base = modelBaseUrl.endsWith("/") ? modelBaseUrl : `${modelBaseUrl}/`;
+  return { url: url ?? base + path, format, size_bytes, triangles, heading_deg, scale };
+}
+
+/** One sight in one language, with its model's URL. JSON leaves model3d out when it is undefined */
+function present<T extends SightDoc>(doc: T, lang: Locale, modelBaseUrl: string) {
+  return { ...localize(doc, lang), model3d: withModelUrl(doc.model3d, modelBaseUrl) };
+}
+
+/** GeoJSON for map clients. Sights without a location are left out */
+export function toFeatureCollection(
+  docs: SightDoc[],
+  lang: Locale,
+  modelBaseUrl: string,
+): SightMap {
+  const features = docs.flatMap((doc): SightFeature[] => {
+    if (doc.location?.type !== "Point") return [];
+    const name = {
+      en: doc.name,
+      uz: doc.translations?.uz?.name ?? doc.name,
+      ru: doc.translations?.ru?.name ?? doc.name,
+    };
+    return [
+      {
+        type: "Feature",
+        id: doc.slug,
+        geometry: doc.location,
+        properties: {
+          slug: doc.slug,
+          title: name[lang],
+          name,
+          category: doc.category,
+          district: doc.district,
+          model3d: withModelUrl(doc.model3d, modelBaseUrl) ?? null,
+        },
+      },
+    ];
+  });
+  return { type: "FeatureCollection", features };
+}
 
 /**
  * Created on the first request after a cold start, since Lambda has no separate startup step,
@@ -121,7 +183,11 @@ const readLimit = (query: Query) => readInteger(query, "limit", 1, 100) ?? 20;
 // Uzbek is written in Latin script, which the English collation orders correctly
 const COLLATION: Record<Locale, string> = { en: "en", uz: "en", ru: "ru" };
 
-export function sightRoutes(db: Db) {
+/**
+ * modelBaseUrl prefixes each model's path. The default "/" makes root-relative URLs, which the
+ * browser loads from the website, where the .glb files are served
+ */
+export function sightRoutes(db: Db, modelBaseUrl = "/") {
   const app = new Hono();
   const sights = db.collection<SightDoc>("sights");
 
@@ -163,7 +229,7 @@ export function sightRoutes(db: Db) {
 
     c.header("Cache-Control", "public, max-age=300");
     return c.json<SightList>({
-      data: docs.map((doc) => localize(doc, lang)) as unknown as SightList["data"],
+      data: docs.map((doc) => present(doc, lang, modelBaseUrl)) as unknown as SightList["data"],
       meta: { ...pageMeta(page, limit, total), lang },
     });
   });
@@ -219,12 +285,34 @@ export function sightRoutes(db: Db) {
 
     c.header("Cache-Control", "public, max-age=300");
     return c.json<NearbySightList>({
-      data: docs.map((doc) => localize(doc, lang)) as unknown as NearbySight[],
+      data: docs.map((doc) => present(doc, lang, modelBaseUrl)) as unknown as NearbySight[],
       meta: { lat, lng, radius, count: docs.length, lang },
     });
   });
 
-  // Keep last, or it would catch /near and /categories
+  // Every sight with a location, for map pins. Names come in every language, so a client can
+  // switch language without asking again
+  app.get("/map", async (c) => {
+    const query = c.req.query();
+    const lang = parseLocale(query.lang);
+    const filters: Filter<SightDoc>[] = [ACTIVE, { location: { $ne: null } }];
+    const categories = readChoices(query, "category", SIGHT_CATEGORIES);
+    if (categories) filters.push({ category: { $in: categories } });
+    if (readSwitch(query, "has_model")) filters.push({ model3d: { $type: "object" } });
+
+    const docs = await sights
+      .find({ $and: filters }, { projection: SUMMARY })
+      .sort({ slug: 1 })
+      .limit(1000)
+      .toArray();
+
+    c.header("Cache-Control", "public, max-age=300");
+    return c.body(JSON.stringify(toFeatureCollection(docs, lang, modelBaseUrl)), 200, {
+      "Content-Type": "application/geo+json",
+    });
+  });
+
+  // Keep last, or it would catch /near, /categories and /map
   app.get("/:slug", async (c) => {
     const lang = parseLocale(c.req.query("lang"));
     const doc = await sights.findOne(
@@ -235,7 +323,7 @@ export function sightRoutes(db: Db) {
 
     c.header("Cache-Control", "public, max-age=300");
     return c.json<SightDetail>({
-      data: localize(doc, lang) as unknown as Sight,
+      data: present(doc, lang, modelBaseUrl) as unknown as Sight,
       meta: { lang },
     });
   });
