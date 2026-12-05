@@ -1,5 +1,6 @@
 import type { SightFeature } from "@namgo/shared";
 import { CloseIcon, LandmarkIcon, RouteIcon } from "@/components/icons";
+import { AddToTripButton } from "@/components/trip/AddToTripButton";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { directionsUrl, type SightDetails } from "@/lib/sights";
 
@@ -77,6 +78,7 @@ export function SightCard({ sight, details, onClose, onView3d }: SightCardProps)
           </button>
         )}
       </div>
+      <AddToTripButton pick={{ kind: "sight", slug: sight.properties.slug }} name={name} />
     </section>
   );
 }

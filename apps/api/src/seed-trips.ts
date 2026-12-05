@@ -1,5 +1,6 @@
 import type { CityEvent } from "@namgo/shared";
 import type { DishDoc, TemplateDoc } from "./i18n.ts";
+import type { SightDoc } from "./sights.ts";
 
 const UZ = ["Uzbek"];
 
@@ -291,6 +292,13 @@ const BABUR_PARK: CityEvent["location"] = { type: "Point", coordinates: [71.6717
 export const eventTimes: Record<string, Pick<CityEvent, "location" | "startTime" | "minutes">> = {
   "flower-festival-2026": { location: BABUR_PARK, minutes: 120 },
   "evening-concerts-2026": { location: BABUR_PARK, startTime: "19:00", minutes: 90 },
+  // Hackathon demo events: the lights come on at dusk, the concert follows dinner
+  "winter-lights-festival-2026": { location: BABUR_PARK, startTime: "17:00", minutes: 90 },
+  "maqom-evenings-2026": {
+    location: { type: "Point", coordinates: [71.676425, 41.0008878] },
+    startTime: "19:30",
+    minutes: 90,
+  },
 };
 
 // Sight picks are added once the sights API lands. insertMissing only fills missing fields,
@@ -377,5 +385,154 @@ export const templates: TemplateDoc[] = [
         description: "Один день на празднике цветов, с временем насладиться толпой и красками.",
       },
     },
+  },
+  // Hackathon demo: sights in the centre, all within a short walk of each other
+  {
+    slug: "city-sights",
+    title: "Sights of Namangan",
+    description: "Old madrasahs, a mausoleum and a mosque in the centre, with plov for lunch.",
+    rank: 0,
+    festival: false,
+    picks: [
+      { kind: "sight", slug: "mulla-kyrgyz-madrasah" },
+      { kind: "sight", slug: "khoja-amin-kabri-mausoleum" },
+      { kind: "sight", slug: "ota-valikhon-tura-mosque" },
+      { kind: "sight", slug: "navoi-music-drama-theatre" },
+      { kind: "dish", slug: "wedding-plov" },
+    ],
+    prefs: { days: 1, interests: ["history", "photos"] },
+    translations: {
+      uz: {
+        title: "Namangan diqqatga sazovor joylari",
+        description: "Markazdagi madrasalar, maqbara va masjid, tushlikka esa osh.",
+      },
+      ru: {
+        title: "Достопримечательности Намангана",
+        description: "Старые медресе, мавзолей и мечеть в центре, а на обед плов.",
+      },
+    },
+  },
+  {
+    slug: "winter-lights-evening",
+    title: "Festival and concert",
+    description:
+      "A morning of sights, the Winter Lights Festival, then maqom music at the theatre.",
+    rank: 1,
+    festival: true,
+    picks: [
+      { kind: "sight", slug: "mulla-kyrgyz-madrasah" },
+      { kind: "sight", slug: "khoja-amin-kabri-mausoleum" },
+      { kind: "event", slug: "winter-lights-festival-2026" },
+      { kind: "event", slug: "maqom-evenings-2026" },
+      { kind: "dish", slug: "shashlik" },
+    ],
+    prefs: { days: 1, interests: ["festival", "history"] },
+    translations: {
+      uz: {
+        title: "Festival va konsert",
+        description:
+          "Ertalab tarixiy joylar, soʻng Qishki chiroqlar festivali va teatrda maqom kechasi.",
+      },
+      ru: {
+        title: "Фестиваль и концерт",
+        description:
+          "Утром достопримечательности, затем Фестиваль зимних огней и вечер макома в театре.",
+      },
+    },
+  },
+  // Hackathon demo: a day out to the mountains, lakes and villages north of the city
+  {
+    slug: "mountains-and-lakes",
+    title: "Mountains and lakes",
+    description: "Two days out of town: Chortoq springs, Baliqkoʻl, Kosonsoy and Nanay village.",
+    rank: 2,
+    festival: false,
+    picks: [
+      { kind: "sight", slug: "chortoq-sanatorium" },
+      { kind: "sight", slug: "baliqkol-lake" },
+      { kind: "sight", slug: "kosonsoy-mountains" },
+      { kind: "sight", slug: "nanay-village" },
+    ],
+    prefs: { days: 2, interests: ["nature", "photos"] },
+    translations: {
+      uz: {
+        title: "Togʻlar va koʻllar",
+        description:
+          "Shahardan tashqarida ikki kun: Chortoq buloqlari, Baliqkoʻl, Kosonsoy va Nanay.",
+      },
+      ru: {
+        title: "Горы и озёра",
+        description: "Два дня за городом: источники Чартака, Балыккуль, Касансай и кишлак Нанай.",
+      },
+    },
+  },
+];
+
+// Hackathon demo: places the team asked for that the researched sights list doesn't have yet.
+// source_type "user_input" marks them as not researched. Baliqkoʻl's pin is approximate
+const created = new Date("2026-12-05T00:00:00Z");
+export const demoSights: SightDoc[] = [
+  {
+    slug: "kosonsoy-mountains",
+    name: "Kosonsoy",
+    description:
+      "A district town in the foothills north-west of Namangan, on the Kosonsoy river, with orchards and mountain views.",
+    translations: {
+      uz: {
+        name: "Kosonsoy",
+        description:
+          "Namangandan shimoli-gʻarbda, Kosonsoy daryosi boʻyidagi togʻ etagidagi shaharcha: bogʻlar va togʻ manzaralari.",
+      },
+      ru: {
+        name: "Касансай",
+        description:
+          "Районный городок в предгорьях к северо-западу от Намангана, на реке Касансай: сады и виды на горы.",
+      },
+    },
+    category: "nature",
+    tags: ["mountains", "river", "orchards"],
+    city: "Kosonsoy",
+    district: "Kosonsoy",
+    region: "Namangan Region",
+    address: null,
+    location: { type: "Point", coordinates: [71.55, 41.25] },
+    location_precise: false,
+    opening_hours: null,
+    entry_fee: "Free",
+    sources: ["https://en.wikipedia.org/wiki/Kosonsoy_District"],
+    status: "active",
+    source_type: "user_input",
+    created_at: created,
+    updated_at: created,
+  },
+  {
+    slug: "baliqkol-lake",
+    name: "Baliqkoʻl",
+    description: "A quiet lake in the hills, a place for a picnic and a walk by the water.",
+    translations: {
+      uz: {
+        name: "Baliqkoʻl",
+        description: "Tepaliklar orasidagi sokin koʻl: piknik va suv boʻyida sayr uchun joy.",
+      },
+      ru: {
+        name: "Балыккуль",
+        description: "Тихое озеро среди холмов: место для пикника и прогулки у воды.",
+      },
+    },
+    category: "nature",
+    tags: ["lake", "picnic"],
+    city: "Namangan",
+    district: null,
+    region: "Namangan Region",
+    address: null,
+    location: { type: "Point", coordinates: [71.79, 41.09] },
+    location_precise: false,
+    opening_hours: null,
+    entry_fee: "Free",
+    sources: [],
+    status: "active",
+    source_type: "user_input",
+    created_at: created,
+    updated_at: created,
   },
 ];

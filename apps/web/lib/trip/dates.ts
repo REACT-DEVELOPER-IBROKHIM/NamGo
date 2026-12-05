@@ -17,15 +17,22 @@ export const overlaps = (aStart: string, aEnd: string, bStart: string, bEnd: str
 /** Ready-made trips for these dates: a festival trip needs a featured event over the trip. Keeps `rank` order */
 export function visibleTemplates(
   templates: TripTemplate[],
-  events: Pick<CityEvent, "isFeatured" | "startDate" | "endDate">[],
+  events: Pick<CityEvent, "slug" | "isFeatured" | "startDate" | "endDate">[],
   startDate: string,
   days: number,
 ): TripTemplate[] {
   const end = tripEnd(startDate, days);
-  const festivalOn = events.some(
-    (e) => e.isFeatured && overlaps(startDate, end, e.startDate, e.endDate),
-  );
-  return templates.filter((t) => !t.festival || festivalOn).sort((a, b) => a.rank - b.rank);
+  const on = events.filter((e) => overlaps(startDate, end, e.startDate, e.endDate));
+  // A festival template that picks events shows only while those events run; one that picks
+  // none shows whenever a featured event does
+  const shows = (t: TripTemplate) => {
+    if (!t.festival) return true;
+    const picked = t.picks.filter((p) => p.kind === "event").map((p) => p.slug);
+    return picked.length > 0
+      ? on.some((e) => picked.includes(e.slug))
+      : on.some((e) => e.isFeatured);
+  };
+  return templates.filter(shows).sort((a, b) => a.rank - b.rank);
 }
 
 /** Where a copied trip starts: never in the past */
