@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { DayHours, OpeningHours } from "@namgo/shared";
-import { isOpenAt } from "../src/opening-hours.ts";
+import { fromMinutes, isOpenAt, isOpenDuring, toMinutes, weekdayOf } from "../src/opening-hours.ts";
 
 // 2026-12-07 is a Monday
 const days = { mon: 7, tue: 8, wed: 9, thu: 10, fri: 11, sat: 12, sun: 13 };
@@ -97,4 +97,39 @@ test("isOpenAt is closed all of a closed day", () => {
   for (const time of ["00:00", "12:00", "21:00"]) {
     assert.equal(isOpenAt(hours, tashkent("sun", time)), false, time);
   }
+});
+
+test("weekdayOf works out the weekday from the date string", () => {
+  assert.equal(weekdayOf("2026-12-07"), "mon");
+  assert.equal(weekdayOf("2026-12-13"), "sun");
+});
+
+test("fromMinutes and toMinutes convert between minutes and HH:MM", () => {
+  assert.equal(fromMinutes(570), "09:30");
+  assert.equal(fromMinutes(1440), "24:00");
+  assert.equal(toMinutes("18:30"), 1110);
+});
+
+test("isOpenDuring needs the whole visit to fall inside opening hours", () => {
+  const hours = week({ open: "09:00", close: "18:00" });
+  assert.equal(isOpenDuring(hours, "2026-12-07", toMinutes("09:00"), 60), true);
+  // It would close mid-visit
+  assert.equal(isOpenDuring(hours, "2026-12-07", toMinutes("17:30"), 60), false);
+  assert.equal(isOpenDuring(hours, "2026-12-07", toMinutes("08:30"), 60), false);
+  // Ending exactly at closing time is fine
+  assert.equal(isOpenDuring(hours, "2026-12-07", toMinutes("17:00"), 60), true);
+});
+
+test("isOpenDuring is false on a closed day", () => {
+  const hours = week({ open: "09:00", close: "18:00" }, { mon: null });
+  assert.equal(isOpenDuring(hours, "2026-12-07", 600, 60), false);
+});
+
+test("isOpenDuring follows hours that run past midnight", () => {
+  const hours = week({ open: "18:00", close: "02:00" });
+  assert.equal(isOpenDuring(hours, "2026-12-07", toMinutes("23:30"), 60), true);
+});
+
+test("isOpenDuring returns null when the hours are unknown", () => {
+  assert.equal(isOpenDuring(null, "2026-12-07", 600, 60), null);
 });
