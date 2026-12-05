@@ -1,0 +1,43 @@
+apps/api/src/app.ts
+  s_9accb0cd679207::t_69aab5fa4abd4b 1-2,9,51-66
+apps/api/src/i18n.ts
+  s_9accb0cd679207::t_0b11611788a7c5 1-9,20
+apps/api/src/seed.ts
+  s_9accb0cd679207::t_f29290088ea7d1 2,270-333,353
+apps/api/test/app.test.ts
+  s_9accb0cd679207::t_80d172053d0841 105-133
+apps/web/app/(tabs)/page.tsx
+  s_9accb0cd679207::t_088b43cc5d4129 8,10,13,22,25,46-71
+apps/web/assets/CREDITS.md
+  s_9accb0cd679207::t_81703e261a9b4c 5-20
+apps/web/components/home/TrendingRow.tsx
+  s_9accb0cd679207::t_ca0c33477e2308 1,8-25,27-28,32,36,43,46,64,66-67
+apps/web/lib/api.ts
+  s_9accb0cd679207::t_1d3bd661153374 12,48-57
+apps/web/lib/i18n/dictionaries/en.ts
+  s_9accb0cd679207::t_816548e6606628 30
+apps/web/lib/i18n/dictionaries/ru.ts
+  s_9accb0cd679207::t_f3dfa4e2aaffca 38
+apps/web/lib/i18n/dictionaries/uz.ts
+  s_9accb0cd679207::t_1d1e8e90010f4a 32
+apps/web/lib/place-photos.ts
+  s_9accb0cd679207::t_ca0ac816f2ca7e 1-19
+packages/shared/src/index.ts
+  s_9accb0cd679207::t_082af4e1ce0021 31-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "0ee92269ee234e97dd66737c67deb3bc6352cb26",
+  "prompts": {},
+  "sessions": {
+    "s_9accb0cd679207": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a06a8d6-bc5f-45a5-af3c-ec9df38ccbc9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
