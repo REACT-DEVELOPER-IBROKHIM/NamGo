@@ -131,6 +131,31 @@ test("GET /trending/places?lang=ru returns places by rank, translated", async ()
   ]);
 });
 
+test("GET /spots?lang=uz returns spots by rank, translated", async () => {
+  await db.collection("city_spots").insertMany([
+    { slug: "b", name: "Chust plov", kind: "Local dish", area: "Chust", rank: 2, source: "demo" },
+    {
+      slug: "a",
+      name: "Ancient Akhsikent",
+      kind: "Ancient city",
+      area: "Toʻraqoʻrgʻon",
+      rank: 1,
+      source: "demo",
+      translations: { uz: { name: "Qadimgi Axsikent", kind: "Qadimiy shahar" } },
+    },
+  ]);
+
+  const res = await app.request("/spots?lang=uz");
+
+  assert.deepEqual(
+    (await res.json()).map((s: { name: string; kind: string }) => [s.name, s.kind]),
+    [
+      ["Qadimgi Axsikent", "Qadimiy shahar"],
+      ["Chust plov", "Local dish"],
+    ],
+  );
+});
+
 test("GET /places?lang=ru sorts by the translated name", async () => {
   await db.collection("places").insertMany([
     {

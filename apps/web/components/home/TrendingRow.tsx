@@ -1,5 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
-import { TrendIcon } from "@/components/icons";
+import { RouteIcon, TrendIcon } from "@/components/icons";
 import { cardPetalAt } from "./petals";
 
 // Where the petal sits inside each card's art, per the mockup
@@ -12,16 +12,21 @@ export type TrendingCard = {
   title: string;
   meta: string;
   photo?: StaticImageData;
+  /** Where the directions button goes, on Yandex Maps */
+  mapUrl: string;
 };
 
 export function TrendingRow({
   id,
   title,
   cards,
+  directions,
 }: {
   id: string;
   title: string;
   cards: TrendingCard[];
+  /** The button's label */
+  directions: string;
 }) {
   return (
     <section aria-labelledby={id} className="pt-7.5">
@@ -59,12 +64,23 @@ export function TrendingRow({
                   </>
                 )}
               </div>
-              <p className="flex items-center gap-1.5 text-badge tracking-normal text-coral-text">
+              <p className="flex items-center gap-1.5 text-badge tracking-normal text-trend">
                 <TrendIcon />
                 {card.label}
               </p>
               <p className="text-card-title">{card.title}</p>
               <p className="text-meta text-ink-muted">{card.meta}</p>
+              {/* mt-auto lines the buttons up when titles wrap to different heights */}
+              <a
+                href={card.mapUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-auto flex h-10 items-center justify-center gap-1.5 rounded-pill bg-sand text-button-md transition-colors duration-150 hover:bg-line"
+              >
+                <RouteIcon />
+                {directions}
+                <span className="sr-only">: {card.title}</span>
+              </a>
             </li>
           );
         })}

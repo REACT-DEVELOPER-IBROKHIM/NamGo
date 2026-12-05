@@ -35,6 +35,9 @@
   --color-pink-soft: #fce3ec;
   --color-sun: #ffc93c;
   --color-sun-soft: #fff2cc;
+
+  /* Trend green: "trending" labels, to catch the eye. 4.7:1 on white */
+  --color-trend: #108548;
   /* Map pins only: tells ATMs apart from the petal-colored hotels, restaurants and sights */
   --color-sky: #5fb3f0;
 

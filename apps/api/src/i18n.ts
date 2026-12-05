@@ -1,5 +1,6 @@
 import type {
   CityEvent,
+  CitySpot,
   Dish,
   Locale,
   Place,
@@ -17,6 +18,7 @@ export type Translatable<T, K extends keyof T> = T & {
 
 export type EventDoc = Translatable<CityEvent, "title" | "venueName" | "description">;
 export type TrendingDoc = Translatable<TrendingItem, "dish" | "placeName" | "label">;
+export type CitySpotDoc = Translatable<CitySpot, "name" | "kind" | "area">;
 export type TrendingPlaceDoc = Translatable<TrendingPlace, "name" | "area" | "label">;
 export type PlaceDoc = Translatable<Place, "name" | "description">;
 export type DishDoc = Translatable<Dish, "name" | "description">;
