@@ -8,6 +8,7 @@ import { CITY_CENTRE, DEFAULT_VISIT_MINUTES } from "../src/planner/constants.ts"
 import { reasons } from "../src/planner/copy.ts";
 import { distanceKm, travel } from "../src/planner/geo.ts";
 import { dayBlocks } from "../src/planner/timeline.ts";
+import { dishes as seedDishes, templates } from "../src/seed-trips.ts";
 import {
   catalog,
   dish,
@@ -409,6 +410,31 @@ test("a picked dish goes to the nearest open restaurant that serves it", () => {
     { kind: "meal", meal: "lunch", at: "restaurant", slug: "near", dish: "plov" },
   ]);
   assert.deepEqual(trip.unplaced, []);
+});
+
+test("picked dishes go to different restaurants while unused ones are open", () => {
+  const taste = templates.find((t) => t.slug === "taste-of-namangan");
+  assert.ok(taste);
+  const c = catalog({
+    dishes: seedDishes.map(({ translations, ...d }) => d),
+    // Five Uzbek places 0.84 km apart going east, so r0 is always the nearest
+    restaurants: [0, 1, 2, 3, 4].map((i) =>
+      restaurant(`r${i}`, { location: at([CITY_CENTRE[0] + i * 0.01, CITY_CENTRE[1]]) }),
+    ),
+  });
+  const trip = plan(c, prefs({ days: 2 }), taste.picks);
+  const served = trip.days.flatMap((d) => meals(d.stops).filter((s) => s.dish));
+  assert.equal(served.length, 4);
+  assert.equal(new Set(served.map((s) => s.slug)).size, 4);
+
+  // With one serving place, every dish still goes there
+  const one = catalog({ dishes: [...c.dishes.values()], restaurants: [restaurant("only")] });
+  const alone = plan(one, prefs({ days: 2 }), taste.picks);
+  const all = alone.days.flatMap((d) => meals(d.stops).filter((s) => s.dish));
+  assert.deepEqual(
+    all.map((s) => s.slug),
+    ["only", "only", "only", "only"],
+  );
 });
 
 test("a dish with no restaurant is not available and the plan still comes back", () => {

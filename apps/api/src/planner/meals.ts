@@ -83,6 +83,8 @@ export function planMeals(input: MealInput): TripStop[][] {
       .sort((a, b) => toMinutes(a.start) + a.minutes - (toMinutes(b.start) + b.minutes));
     return before.at(-1)?.location ?? input.base;
   };
+  const inTrip = (r: RestaurantSummary) =>
+    slots.some((s) => s.stop?.at === "restaurant" && s.stop.slug === r.slug);
   const free = (meals: Meal[]) =>
     slots.filter((s) => !s.stop && s.meal !== "breakfast" && meals.includes(s.meal));
   const meal = (r: RestaurantSummary, slot: Slot, fields: Partial<TripStop> & { reason: string }) =>
@@ -98,7 +100,9 @@ export function planMeals(input: MealInput): TripStop[][] {
     const reason = fill(free(dish.meal), (slot) => {
       const open = places.filter((r) => openFor(r, slot) !== false);
       if (open.length === 0) return null;
-      return meal(nearest(open, from(slot)), slot, {
+      // A place not yet on the trip comes first; one already on it only when no other is open
+      const fresh = open.filter((r) => !inTrip(r));
+      return meal(nearest(fresh.length > 0 ? fresh : open, from(slot)), slot, {
         reason: copy.serves(dish.name),
         dish: { slug: dish.slug, name: dish.name },
       });
