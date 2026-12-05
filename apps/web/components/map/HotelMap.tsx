@@ -11,6 +11,7 @@ import { useUserLocation } from "@/lib/use-user-location";
 import { AtmCard } from "./AtmCard";
 import { AtmPin } from "./AtmPin";
 import { CategoryMenu } from "./CategoryMenu";
+import type { HotelBadgeKind } from "./HotelBadge";
 import { HotelCard } from "./HotelCard";
 import { HotelPin } from "./HotelPin";
 import { MapSkeleton } from "./MapSkeleton";
@@ -28,6 +29,9 @@ const CityMap = dynamic(() => import("./CityMap").then((mod) => mod.CityMap), {
 
 type HotelMapProps = {
   hotels: Hotel[];
+  /** Slugs of the hotels that carry the badge */
+  badgedHotels: string[];
+  badgeKind: HotelBadgeKind;
   restaurants: RestaurantSummary[] | null;
   /** Every sight with a location */
   sights: SightFeature[] | null;
@@ -36,7 +40,16 @@ type HotelMapProps = {
   atms: Atm[] | null;
 };
 
-export function HotelMap({ hotels, restaurants, sights, sightDetails, atms }: HotelMapProps) {
+export function HotelMap({
+  hotels,
+  badgedHotels,
+  badgeKind,
+  restaurants,
+  sights,
+  sightDetails,
+  atms,
+}: HotelMapProps) {
+  const badgeFor = (slug: string) => (badgedHotels.includes(slug) ? badgeKind : null);
   const {
     category,
     setCategory,
@@ -124,7 +137,16 @@ export function HotelMap({ hotels, restaurants, sights, sightDetails, atms }: Ho
               );
             }
             const hotel = hotels.find(({ slug }) => slug === id);
-            return hotel && <HotelPin hotel={hotel} detail={detail} isSelected={isSelected} />;
+            return (
+              hotel && (
+                <HotelPin
+                  hotel={hotel}
+                  badge={badgeFor(hotel.slug)}
+                  detail={detail}
+                  isSelected={isSelected}
+                />
+              )
+            );
           }}
         />
         <h1 className="sr-only">{t.map.title}</h1>
@@ -167,6 +189,7 @@ export function HotelMap({ hotels, restaurants, sights, sightDetails, atms }: Ho
               <HotelCard
                 key={selectedHotel.slug}
                 hotel={selectedHotel}
+                badge={badgeFor(selectedHotel.slug)}
                 onClose={() => select(null)}
               />
             )}

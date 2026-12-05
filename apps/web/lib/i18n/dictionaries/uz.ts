@@ -120,6 +120,7 @@ export const uz: Dictionary = {
     perNight: "/ kecha",
     directions: "Yoʻnalish",
     call: "Qoʻngʻiroq",
+    badge: { topRated: "Eng yaxshi baho", accredited: "NamGo tomonidan tasdiqlangan" },
     close: "Yopish",
     previousPhoto: "Oldingi surat",
     nextPhoto: "Keyingi surat",

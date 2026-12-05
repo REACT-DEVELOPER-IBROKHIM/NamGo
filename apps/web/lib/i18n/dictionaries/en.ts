@@ -115,6 +115,7 @@ export const en = {
     perNight: "/ night",
     directions: "Directions",
     call: "Call",
+    badge: { topRated: "Top rated", accredited: "Accredited by NamGo" },
     close: "Close",
     previousPhoto: "Previous photo",
     nextPhoto: "Next photo",

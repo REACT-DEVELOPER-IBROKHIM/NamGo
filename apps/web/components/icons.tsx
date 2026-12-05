@@ -189,3 +189,10 @@ export const SendIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M12 19V5M6 11l6-6 6 6" />
   </Icon>
 );
+
+export const BadgeIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={14} height={14} {...props}>
+    <path d="M12 3l2.4 1.8 3 .1.9 2.9 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-.9 2.9-3 .1L12 21l-2.4-1.8-3-.1-.9-2.9-2.4-1.8.9-2.9-.9-2.9 2.4-1.8.9-2.9 3-.1z" />
+    <path d="M8.5 12l2.5 2.5 4.5-5" />
+  </Icon>
+);

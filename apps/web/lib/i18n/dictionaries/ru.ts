@@ -124,6 +124,7 @@ export const ru: Dictionary = {
     perNight: "/ ночь",
     directions: "Маршрут",
     call: "Позвонить",
+    badge: { topRated: "Лучший рейтинг", accredited: "Одобрено NamGo" },
     close: "Закрыть",
     previousPhoto: "Предыдущее фото",
     nextPhoto: "Следующее фото",
