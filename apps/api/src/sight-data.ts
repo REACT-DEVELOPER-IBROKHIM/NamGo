@@ -22,7 +22,13 @@ const FIELDS = [
   "sources",
   "status",
   "source_type",
+  "model3d",
 ];
+
+const MODEL_FIELDS = ["path", "format", "size_bytes", "triangles", "heading_deg", "scale"];
+
+// A file in apps/web/public/models, or wherever MODEL_BASE_URL points
+const MODEL_PATH = /^models\/[a-z0-9]+(-[a-z0-9]+)*\.glb$/;
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -53,6 +59,34 @@ function isPoint(value: unknown) {
     lat >= -90 &&
     lat <= 90
   );
+}
+
+const isCount = (value: unknown) => Number.isInteger(value) && (value as number) > 0;
+
+/** Problems with a sight's optional 3D model */
+function modelProblems(model: unknown): string[] {
+  if (model === undefined) return [];
+  if (typeof model !== "object" || model === null || Array.isArray(model)) {
+    return ["model3d: an object, or left out"];
+  }
+  const fields = model as Record<string, unknown>;
+  const problems = Object.keys(fields)
+    .filter((key) => !MODEL_FIELDS.includes(key))
+    .map((key) => `model3d.${key}: unknown field`);
+  const check = (ok: boolean, message: string) => {
+    if (!ok) problems.push(`model3d.${message}`);
+  };
+  check(typeof fields.path === "string" && MODEL_PATH.test(fields.path), "path: models/<name>.glb");
+  check(fields.format === "glb", 'format: "glb"');
+  check(isCount(fields.size_bytes), "size_bytes: a whole number above 0");
+  check(isCount(fields.triangles), "triangles: a whole number above 0");
+  const heading = fields.heading_deg;
+  check(
+    typeof heading === "number" && heading >= 0 && heading < 360,
+    "heading_deg: from 0 up to 360",
+  );
+  check(typeof fields.scale === "number" && fields.scale > 0, "scale: a number above 0");
+  return problems;
 }
 
 /** Every problem with one sight, each starting with the field it is about */
@@ -100,6 +134,7 @@ function problemsWith(item: unknown): string[] {
   );
   check(sight.status === "active", 'status: "active"');
   check(sight.source_type === "web_research", 'source_type: "web_research"');
+  problems.push(...modelProblems(sight.model3d));
   return problems;
 }
 
