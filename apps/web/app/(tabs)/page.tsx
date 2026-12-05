@@ -5,10 +5,12 @@ import { GuideCard } from "@/components/home/GuideCard";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { PullToRefresh } from "@/components/home/PullToRefresh";
 import { TrendingRow } from "@/components/home/TrendingRow";
-import { getEvents, getTrending } from "@/lib/api";
+import { getEvents, getTrending, getTrendingPlaces } from "@/lib/api";
 import { today } from "@/lib/clock";
+import { dishPhoto } from "@/lib/dish-photos";
 import { eventStatus } from "@/lib/event-status";
 import { getLocale, getT } from "@/lib/i18n/server";
+import { placePhoto } from "@/lib/place-photos";
 
 // Prefer the featured event that hasn't ended; otherwise the most recent one
 function pickFeatured(events: CityEvent[], now: string) {
@@ -17,9 +19,10 @@ function pickFeatured(events: CityEvent[], now: string) {
 }
 
 export default async function HomePage() {
-  const [events, trending, t, locale] = await Promise.all([
+  const [events, trending, places, t, locale] = await Promise.all([
     getEvents(),
     getTrending(),
+    getTrendingPlaces(),
     getT(),
     getLocale(),
   ]);
@@ -40,7 +43,32 @@ export default async function HomePage() {
         <div className="pt-4">
           {hero && <FestivalHero event={hero} status={eventStatus(hero, now)} />}
         </div>
-        {trending.length > 0 && <TrendingRow items={trending} title={t.home.trending} />}
+        {trending.length > 0 && (
+          <TrendingRow
+            id="trending-title"
+            title={t.home.trending}
+            cards={trending.map((d) => ({
+              slug: d.slug,
+              label: d.label,
+              title: d.dish,
+              meta: d.placeName,
+              photo: dishPhoto(d.slug),
+            }))}
+          />
+        )}
+        {places.length > 0 && (
+          <TrendingRow
+            id="trending-places-title"
+            title={t.home.trendingPlaces}
+            cards={places.map((p) => ({
+              slug: p.slug,
+              label: p.label,
+              title: p.name,
+              meta: p.area,
+              photo: placePhoto(p.slug),
+            }))}
+          />
+        )}
         <GuideCard title={t.home.guideTitle} body={t.home.guideBody} />
         {others.length > 0 && (
           <section aria-labelledby="events-title" className="px-5 pt-7.5">

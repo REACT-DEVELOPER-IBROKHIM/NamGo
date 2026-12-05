@@ -28,6 +28,18 @@ export type CityEvent = {
   source: DataSource;
 };
 
+/** A place people are visiting right now, for Home's second trending row */
+export type TrendingPlace = {
+  slug: string;
+  name: string;
+  /** Where it is, e.g. "City centre" */
+  area: string;
+  label: string;
+  /** Display order, ascending */
+  rank: number;
+  source: DataSource;
+};
+
 export type TrendingItem = {
   slug: string;
   dish: string;

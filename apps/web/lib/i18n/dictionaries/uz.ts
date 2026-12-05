@@ -29,6 +29,7 @@ export const uz: Dictionary = {
   home: {
     title: "Namanganda nimalar boʻlyapti",
     trending: "Hozir mashhur",
+    trendingPlaces: "Mashhur joylar",
     alsoInCity: "Shaharda yana",
     refreshing: "Yangilanmoqda…",
     guideTitle: "Narxga ishonchingiz komilmi?",

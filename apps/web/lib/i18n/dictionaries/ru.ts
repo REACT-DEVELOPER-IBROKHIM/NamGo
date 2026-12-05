@@ -35,6 +35,7 @@ export const ru: Dictionary = {
   home: {
     title: "Что происходит в Намангане",
     trending: "Сейчас в тренде",
+    trendingPlaces: "Куда сходить",
     alsoInCity: "Ещё в городе",
     refreshing: "Обновляем…",
     guideTitle: "Сомневаетесь в цене?",
