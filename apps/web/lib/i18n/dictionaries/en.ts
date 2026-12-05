@@ -134,7 +134,6 @@ export const en = {
     closedToday: "Closed today",
   },
   trip: {
-    body: "Your saved plan will show up here.",
     add: "Add to my trip",
     added: "In my trip ✓",
     addLabel: (name: string) => `Add ${name} to my trip`,

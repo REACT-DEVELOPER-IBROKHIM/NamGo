@@ -143,7 +143,6 @@ export const ru: Dictionary = {
     closedToday: "Сегодня закрыто",
   },
   trip: {
-    body: "Здесь появится ваш сохранённый план.",
     add: "Добавить в поездку",
     added: "В поездке ✓",
     addLabel: (name) => `Добавить «${name}» в поездку`,

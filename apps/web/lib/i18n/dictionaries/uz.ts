@@ -139,7 +139,6 @@ export const uz: Dictionary = {
     closedToday: "Bugun yopiq",
   },
   trip: {
-    body: "Saqlangan rejangiz shu yerda chiqadi.",
     add: "Sayohatimga qoʻshish",
     added: "Sayohatimda ✓",
     addLabel: (name) => `${name} ni sayohatimga qoʻshish`,
