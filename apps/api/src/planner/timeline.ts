@@ -12,7 +12,11 @@ export type Visit = {
   reason: string;
   minutes: number;
   location: [number, number] | null;
-  /** Only sights have opening hours; null means unknown */
+  /**
+   * Opening hours, null when unknown. Events never have them. Sights get theirs from
+   * `sightHours`, which gives null until the sights API has structured hours, so for now only
+   * test/timeline.test.ts reaches the code that checks real hours
+   */
   hours: OpeningHours | null;
   /** The trip dates the visit can go on */
   runsOn: (date: string) => boolean;

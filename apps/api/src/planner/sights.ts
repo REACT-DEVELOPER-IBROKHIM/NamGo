@@ -10,6 +10,8 @@ const FREE = new Set(["free", "bepul", "бесплатно", "tekin"]);
  * "Mon–Fri 09:00–18:00", so this is always null (unknown) for now. Structured hours are a planned
  * addition to the sights API; read them here when they arrive.
  */
+// When this returns real hours, turn the test.todo in test/arrange.test.ts ("a sight closed on
+// Monday moves to Tuesday") into a test: arrange's `closed` reason is only reachable then.
 export function sightHours(_sight: Sight): OpeningHours | null {
   return null;
 }

@@ -86,6 +86,8 @@ test("a sight whose point is only its town is still placed there", () => {
   assert.deepEqual(trip.unplaced, []);
 });
 
+test.todo("when sightHours returns real hours: a sight closed on Monday moves to Tuesday");
+
 test("a relaxed pace places at most 3 visits a day", () => {
   const slugs = ["a", "b", "c", "d", "e"];
   const c = catalog({ sights: slugs.map((slug) => sight(slug)) });
