@@ -164,8 +164,7 @@ export const uz: Dictionary = {
     undo: { message: "Sayohat yangilandi", action: "Qaytarish" },
     empty: {
       title: "Tashrifingizni rejalashtiring",
-      addHint:
-        "Yoki yoqqan taomlar, tadbirlar va mehmonxonalarda “Sayohatimga qoʻshish” tugmasini bosing.",
+      addHint: "Yoki yoqqan taomlar, tadbirlar va mehmonxonalarda + tugmasini bosing.",
       ai: "✨ Sunʼiy intellekt reja tuzsin",
       aiSoon: "Tez orada",
     },

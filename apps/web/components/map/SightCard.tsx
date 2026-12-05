@@ -56,29 +56,29 @@ export function SightCard({ sight, details, onClose, onView3d }: SightCardProps)
         )}
       </div>
 
-      {/* Buttons share the row equally, so another action can join them */}
+      {/* Text buttons share the row equally; the round Add to trip takes its own width */}
       <div className="mt-3 flex gap-2">
         <a
           href={directionsUrl(sight.geometry.coordinates)}
           target="_blank"
           rel="noreferrer"
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-coral text-button-md text-ink"
+          className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill bg-coral px-3 text-button-md whitespace-nowrap text-ink"
         >
-          <RouteIcon />
+          <RouteIcon className="flex-none" />
           {t.hotel.directions}
         </a>
         {onView3d && (
           <button
             type="button"
             onClick={onView3d}
-            className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-pill bg-sand text-button-md"
+            className="flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-pill bg-sand px-3 text-button-md whitespace-nowrap"
           >
-            <LandmarkIcon />
+            <LandmarkIcon className="flex-none" />
             {t.sight.view3d}
           </button>
         )}
+        <AddToTripButton pick={{ kind: "sight", slug: sight.properties.slug }} name={name} />
       </div>
-      <AddToTripButton pick={{ kind: "sight", slug: sight.properties.slug }} name={name} />
     </section>
   );
 }

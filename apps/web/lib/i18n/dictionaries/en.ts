@@ -156,7 +156,7 @@ export const en = {
     undo: { message: "Trip updated", action: "Undo" },
     empty: {
       title: "Plan your visit",
-      addHint: "Or tap “Add to my trip” on dishes, events and hotels you like.",
+      addHint: "Or tap + on dishes, events and hotels you like.",
       ai: "✨ Let AI plan for me",
       aiSoon: "Coming soon",
     },

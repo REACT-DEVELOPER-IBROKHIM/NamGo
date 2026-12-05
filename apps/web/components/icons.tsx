@@ -143,6 +143,12 @@ export const CheckIcon = (props: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+export const PlusIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={20} height={20} strokeWidth={2.4} {...props}>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+);
+
 export const CurrencyIcon = (props: SVGProps<SVGSVGElement>) => (
   <Icon width={18} height={18} {...props}>
     <path d="M12 3v18M16.5 7.5C15.8 6 14.2 5 12 5c-2.5 0-4.5 1.3-4.5 3.4S9.5 11.4 12 12s4.5 1.5 4.5 3.6S14.5 19 12 19c-2.2 0-3.8-1-4.5-2.5" />
