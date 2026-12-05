@@ -1,4 +1,15 @@
-import type { CityEvent, Dish, Hotel, RestaurantSummary, Sight } from "@namgo/shared";
+import type {
+  ArrangeRequest,
+  CityEvent,
+  Dish,
+  Hotel,
+  Locale,
+  RestaurantSummary,
+  Sight,
+} from "@namgo/shared";
+import type { Db } from "mongodb";
+import type { DishDoc, EventDoc, SightDoc } from "../i18n.ts";
+import { localize } from "../i18n.ts";
 
 /** Everything the planner may place, already in the visitor's language */
 export type Catalog = {
@@ -9,3 +20,71 @@ export type Catalog = {
   restaurants: RestaurantSummary[];
   hotel: Hotel | null;
 };
+
+const SUMMARY = { _id: 0, alt_names: 0, links: 0, category: 0 } as const;
+
+/** Reads what `arrange` needs for one request, in the visitor's language */
+export async function loadCatalog(
+  db: Db,
+  request: ArrangeRequest,
+  locale: Locale,
+): Promise<Catalog> {
+  const sightSlugs = new Set<string>();
+  const dishSlugs = new Set<string>();
+  const restaurantSlugs = new Set<string>();
+  let hotelSlug: string | undefined;
+
+  for (const pick of request.picks) {
+    if (pick.kind === "sight") sightSlugs.add(pick.slug);
+    else if (pick.kind === "dish") dishSlugs.add(pick.slug);
+    else if (pick.kind === "restaurant") restaurantSlugs.add(pick.slug);
+    else if (pick.kind === "hotel") hotelSlug ??= pick.slug;
+  }
+  for (const day of request.layout ?? []) {
+    for (const stop of day) {
+      if (stop.kind === "sight") sightSlugs.add(stop.slug);
+      else if (stop.kind === "meal") {
+        if (stop.at === "restaurant") restaurantSlugs.add(stop.slug);
+        if (stop.dish !== undefined) dishSlugs.add(stop.dish);
+      }
+    }
+  }
+
+  const [sightDocs, eventDocs, dishDocs, hotel] = await Promise.all([
+    db
+      .collection<SightDoc>("sights")
+      .find({ slug: { $in: [...sightSlugs] } }, { projection: { _id: 0 } })
+      .toArray(),
+    db
+      .collection<EventDoc>("events")
+      .find({}, { projection: { _id: 0 } })
+      .toArray(),
+    db
+      .collection<DishDoc>("dishes")
+      .find({ slug: { $in: [...dishSlugs] } }, { projection: { _id: 0 } })
+      .toArray(),
+    hotelSlug === undefined
+      ? null
+      : db.collection<Hotel>("hotels").findOne({ slug: hotelSlug }, { projection: { _id: 0 } }),
+  ]);
+
+  for (const doc of dishDocs) for (const slug of doc.served_at) restaurantSlugs.add(slug);
+  const restaurants = await db
+    .collection<RestaurantSummary>("restaurants")
+    .find(
+      { $or: [{ location_precise: true }, { slug: { $in: [...restaurantSlugs] } }] },
+      { projection: SUMMARY },
+    )
+    .sort({ slug: 1 })
+    .toArray();
+
+  const bySlug = <T extends { slug: string }>(items: T[]) =>
+    new Map(items.map((item) => [item.slug, item]));
+  return {
+    sights: bySlug(sightDocs.map((doc) => localize(doc, locale))),
+    events: bySlug(eventDocs.map((doc) => localize(doc, locale))),
+    dishes: bySlug(dishDocs.map((doc) => localize(doc, locale))),
+    restaurants,
+    hotel,
+  };
+}
