@@ -1,12 +1,27 @@
-import type { CityEvent, CitySpot, Place, TrendingItem, TrendingPlace } from "@namgo/shared";
+import type {
+  AgendaItem,
+  CityEvent,
+  CitySpot,
+  Place,
+  TrendingItem,
+  TrendingPlace,
+} from "@namgo/shared";
 import { type Context, Hono } from "hono";
 import type { Db } from "mongodb";
+import { byDay } from "./agenda.ts";
 import { assistantRoutes } from "./assistant.ts";
 import { atmRoutes } from "./atms.ts";
 import { dishRoutes } from "./dishes.ts";
 import { type AskGuide, claudeGuide } from "./guide.ts";
 import { hotelRoutes } from "./hotels.ts";
-import { type EventDoc, localize, type PlaceDoc, parseLocale, type Translatable } from "./i18n.ts";
+import {
+  type AgendaItemDoc,
+  type EventDoc,
+  localize,
+  type PlaceDoc,
+  parseLocale,
+  type Translatable,
+} from "./i18n.ts";
 import { restaurantRoutes } from "./restaurants.ts";
 import { sightRoutes } from "./sights.ts";
 import { tripRoutes } from "./trips.ts";
@@ -46,6 +61,17 @@ export function createApp(
       .sort({ startDate: 1, slug: 1 })
       .toArray();
     return c.json(docs.map((doc) => localize<CityEvent>(doc, locale)));
+  });
+
+  // An event's program, grouped by day. An unknown event simply has none
+  app.get("/events/:slug/agenda", async (c) => {
+    const locale = parseLocale(c.req.query("lang"));
+    const docs = await db
+      .collection<AgendaItemDoc>("agenda")
+      .find({ eventSlug: c.req.param("slug") }, { projection: { _id: 0 } })
+      .sort({ date: 1, start: 1 })
+      .toArray();
+    return c.json(byDay(docs.map((doc) => localize<AgendaItem>(doc, locale))));
   });
 
   // Each ranked list is its own collection, in the reader's language

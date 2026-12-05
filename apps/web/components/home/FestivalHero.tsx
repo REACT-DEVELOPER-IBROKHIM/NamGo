@@ -106,7 +106,7 @@ export async function FestivalHero({ event, status }: { event: CityEvent; status
       {status.kind !== "ended" && (
         <div className="relative z-10 mt-1 flex items-center gap-2">
           <Link
-            href={`/events/${event.slug}/plan`}
+            href={`/events/${event.slug}/agenda`}
             className="group flex h-14 min-w-0 flex-1 items-center justify-between rounded-pill bg-card pr-2 pl-5.5 text-ink transition-transform duration-150 ease-out motion-safe:active:scale-[0.98]"
           >
             <span className="text-card-title">{t.event.planVisit}</span>

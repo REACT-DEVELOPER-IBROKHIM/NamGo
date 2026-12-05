@@ -156,6 +156,39 @@ test("GET /spots?lang=uz returns spots by rank, translated", async () => {
   );
 });
 
+test("GET /events/:slug/agenda groups the program by day, in time order, translated", async () => {
+  const slot = (date: string, start: string, title: string) => ({
+    slug: `${date}-${start}`,
+    eventSlug: "fest",
+    date,
+    start,
+    title,
+    venue: "Park",
+    category: "concert",
+    source: "demo",
+    translations: { uz: { title: `${title} (uz)` } },
+  });
+  await db
+    .collection("agenda")
+    .insertMany([
+      slot("2026-06-01", "19:00", "Concert"),
+      slot("2026-05-24", "11:00", "Parade"),
+      slot("2026-05-24", "09:00", "Opening"),
+      { ...slot("2026-05-24", "10:00", "Elsewhere"), eventSlug: "other" },
+    ]);
+
+  const res = await app.request("/events/fest/agenda?lang=uz");
+
+  const days: { date: string; items: { title: string }[] }[] = await res.json();
+  assert.deepEqual(
+    days.map((d) => [d.date, d.items.map((i) => i.title)]),
+    [
+      ["2026-05-24", ["Opening (uz)", "Parade (uz)"]],
+      ["2026-06-01", ["Concert (uz)"]],
+    ],
+  );
+});
+
 test("GET /places?lang=ru sorts by the translated name", async () => {
   await db.collection("places").insertMany([
     {

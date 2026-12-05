@@ -1,5 +1,6 @@
 import "server-only";
 import type {
+  AgendaDay,
   ArrangeRequest,
   AssistantReply,
   AssistantRequest,
@@ -66,6 +67,8 @@ async function newerList<T>(path: string): Promise<T[]> {
 
 export const getTrendingPlaces = () => newerList<TrendingPlace>("/trending/places");
 export const getSpots = () => newerList<CitySpot>("/spots");
+export const getAgenda = (eventSlug: string) =>
+  newerList<AgendaDay>(`/events/${encodeURIComponent(eventSlug)}/agenda`);
 
 // 50 is the API's page limit. Past that, load hotels by map area instead
 export const getHotels = () => apiGet<HotelList>("/hotels?limit=50");

@@ -3,6 +3,7 @@
 import type { TripDay } from "@namgo/shared";
 import { type KeyboardEvent, useRef } from "react";
 import { useLocale, useT } from "@/lib/i18n/client";
+import { tabKeyTarget } from "@/lib/tab-keys";
 import { weekday } from "@/lib/trip/plan";
 
 /** One large tab per day, "Day 1 · Sat"; arrow keys move between them */
@@ -22,17 +23,7 @@ export function DayTabs({
   const list = useRef<HTMLDivElement>(null);
 
   function onKeyDown(e: KeyboardEvent) {
-    const last = days.length - 1;
-    const next =
-      e.key === "ArrowRight"
-        ? Math.min(selected + 1, last)
-        : e.key === "ArrowLeft"
-          ? Math.max(selected - 1, 0)
-          : e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? last
-              : null;
+    const next = tabKeyTarget(e.key, selected, days.length - 1);
     if (next === null) return;
     e.preventDefault();
     onSelect(next);

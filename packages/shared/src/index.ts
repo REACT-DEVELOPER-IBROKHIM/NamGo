@@ -44,6 +44,26 @@ export type TrendingPlace = {
   location?: { type: "Point"; coordinates: [number, number] };
 };
 
+/** One slot in an event's program */
+export type AgendaItem = {
+  slug: string;
+  /** The event whose program this is */
+  eventSlug: string;
+  /** ISO date (YYYY-MM-DD) */
+  date: string;
+  /** HH:MM, local time */
+  start: string;
+  /** HH:MM; left out when it runs open-ended */
+  end?: string;
+  title: string;
+  venue: string;
+  category: EventCategory;
+  source: DataSource;
+};
+
+/** An event's program for one day, in time order */
+export type AgendaDay = { date: string; items: AgendaItem[] };
+
 /** Somewhere worth going besides the festival, for Home's "Also in the city" list */
 export type CitySpot = {
   slug: string;

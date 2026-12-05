@@ -42,6 +42,12 @@ export const uz: Dictionary = {
     // Uzbek keeps the noun singular after a number
     opensIn: (n) => (n === 1 ? "Ertaga ochiladi" : `${n} kundan keyin ochiladi`),
   },
+  agenda: {
+    eyebrow: "Festival dasturi",
+    days: "Dastur kunlari",
+    today: "Bugun",
+    empty: "Bu festival dasturi hali eʼlon qilinmagan.",
+  },
   event: {
     title: "Tadbir haqida",
     body: (id) => `«${id}» uchun sanalar, joylar va dastur.`,

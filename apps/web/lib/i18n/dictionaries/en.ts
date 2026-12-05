@@ -39,6 +39,12 @@ export const en = {
     ended: "Ended",
     opensIn: (days: number) => (days === 1 ? "Opens tomorrow" : `Opens in ${days} days`),
   },
+  agenda: {
+    eyebrow: "Festival program",
+    days: "Program days",
+    today: "Today",
+    empty: "The program for this festival isn’t out yet.",
+  },
   event: {
     title: "Event details",
     body: (id: string) => `Dates, venues and program highlights for “${id}”.`,

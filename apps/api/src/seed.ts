@@ -1,6 +1,7 @@
 import { client, db } from "./db.ts";
 import type { CitySpotDoc, EventDoc, PlaceDoc, TrendingDoc, TrendingPlaceDoc } from "./i18n.ts";
 import { ensureIndexes } from "./indexes.ts";
+import { agenda } from "./seed-agenda.ts";
 import { contacts, prices } from "./seed-guide.ts";
 import { demoSights, dishes, eventTimes, templates } from "./seed-trips.ts";
 
@@ -466,6 +467,7 @@ await insertMissing("events", events);
 await insertMissing("trending", trending);
 await insertMissing("trending_places", trendingPlaces);
 await insertMissing("city_spots", spots);
+await insertMissing("agenda", agenda);
 await insertMissing("dishes", dishes);
 await insertMissing("trip_templates", templates);
 await insertMissing("sights", demoSights);

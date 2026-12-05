@@ -14,3 +14,14 @@ export const formatDateRange = (start: string, end: string, locale: Locale) =>
 
 /** "Dec 4" / "4 дек." / "4-dek" */
 export const formatDay = (date: string, locale: Locale) => monthDay[locale].format(new Date(date));
+
+const weekdays = Object.fromEntries(
+  LOCALES.map((locale) => [
+    locale,
+    new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
+  ]),
+) as Record<Locale, Intl.DateTimeFormat>;
+
+/** "Sun" / "вс" / "Yak" */
+export const formatWeekday = (date: string, locale: Locale) =>
+  weekdays[locale].format(new Date(date));
