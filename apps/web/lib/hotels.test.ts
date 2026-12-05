@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Hotel } from "@namgo/shared";
-import { topRatedSlugs } from "./hotels.ts";
+import { hotelBadges, topRatedSlugs } from "./hotels.ts";
 
 const hotel = (slug: string, average: number | null, total_reviews: number) =>
   ({ slug, rating: { google: null, yandex: null, average, total_reviews } }) as Hotel;
@@ -24,4 +24,10 @@ test("topRatedSlugs drops a hotel without the badge and moves no other one up", 
 test("topRatedSlugs leaves out hotels with too few reviews or no rating", () => {
   const hotels = [hotel("few", 5, 3), hotel("none", null, 0), hotel("ok", 4, 25)];
   assert.deepEqual(topRatedSlugs(hotels), ["ok"]);
+});
+
+test("hotelBadges marks the team's picks apart from the top rated", () => {
+  const hotels = [hotel("top", 4.9, 100), hotel("oydin-plaza-hotel", 4.5, 600)];
+  assert.deepEqual(hotelBadges(hotels, false), { top: "topRated", "oydin-plaza-hotel": "pick" });
+  assert.deepEqual(hotelBadges(hotels, true), { top: "accredited", "oydin-plaza-hotel": "pick" });
 });

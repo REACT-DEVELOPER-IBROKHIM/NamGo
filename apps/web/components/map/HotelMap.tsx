@@ -4,6 +4,7 @@ import type { Atm, Hotel, RestaurantSummary, SightFeature } from "@namgo/shared"
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { LocateIcon } from "@/components/icons";
+import type { HotelBadgeKind } from "@/lib/hotels";
 import { useT } from "@/lib/i18n/client";
 import { useMapStore } from "@/lib/map-store";
 import { type SightDetails, withModels } from "@/lib/sights";
@@ -11,7 +12,6 @@ import { useUserLocation } from "@/lib/use-user-location";
 import { AtmCard } from "./AtmCard";
 import { AtmPin } from "./AtmPin";
 import { CategoryMenu } from "./CategoryMenu";
-import type { HotelBadgeKind } from "./HotelBadge";
 import { HotelCard } from "./HotelCard";
 import { HotelPin } from "./HotelPin";
 import { MapSkeleton } from "./MapSkeleton";
@@ -29,9 +29,8 @@ const CityMap = dynamic(() => import("./CityMap").then((mod) => mod.CityMap), {
 
 type HotelMapProps = {
   hotels: Hotel[];
-  /** Slugs of the hotels that carry the badge */
-  badgedHotels: string[];
-  badgeKind: HotelBadgeKind;
+  /** Each badged hotel's badge, by slug */
+  badges: Record<string, HotelBadgeKind>;
   restaurants: RestaurantSummary[] | null;
   /** Every sight with a location */
   sights: SightFeature[] | null;
@@ -42,14 +41,13 @@ type HotelMapProps = {
 
 export function HotelMap({
   hotels,
-  badgedHotels,
-  badgeKind,
+  badges,
   restaurants,
   sights,
   sightDetails,
   atms,
 }: HotelMapProps) {
-  const badgeFor = (slug: string) => (badgedHotels.includes(slug) ? badgeKind : null);
+  const badgeFor = (slug: string) => badges[slug] ?? null;
   const {
     category,
     setCategory,

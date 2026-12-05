@@ -6,6 +6,15 @@ export const formatPrice = (amount: number, notation: "standard" | "compact" = "
 /** Fewer reviews than this, and one happy guest could put a hotel on top */
 const MIN_REVIEWS = 20;
 
+/**
+ * topRated: among the best Google and Yandex ratings. accredited: the same hotels in Vercel
+ * previews, worded for demos, since the team has not checked them. pick: chosen by the team
+ */
+export type HotelBadgeKind = "topRated" | "accredited" | "pick";
+
+/** The team's own choices, unpaid. Paid placement would need a "Sponsored" label instead */
+const TEAM_PICKS = ["oydin-plaza-hotel", "atour-hotel"];
+
 /** Hotels the team took the badge off. They leave a gap, so no other hotel moves up to take it */
 const NO_BADGE = new Set(["leore-hotel"]);
 
@@ -21,4 +30,12 @@ export function topRatedSlugs(hotels: Hotel[], count = 5): string[] {
     .slice(0, count)
     .map(({ slug }) => slug)
     .filter((slug) => !NO_BADGE.has(slug));
+}
+
+/** Each badged hotel's slug and its badge. A team pick keeps its own label even if top rated */
+export function hotelBadges(hotels: Hotel[], isPreview: boolean): Record<string, HotelBadgeKind> {
+  const badges: Record<string, HotelBadgeKind> = {};
+  for (const slug of topRatedSlugs(hotels)) badges[slug] = isPreview ? "accredited" : "topRated";
+  for (const { slug } of hotels) if (TEAM_PICKS.includes(slug)) badges[slug] = "pick";
+  return badges;
 }

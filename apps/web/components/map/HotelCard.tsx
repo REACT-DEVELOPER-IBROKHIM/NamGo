@@ -1,9 +1,9 @@
 import type { Hotel } from "@namgo/shared";
 import { useState } from "react";
 import { CloseIcon, PhoneIcon, RouteIcon, StarIcon } from "@/components/icons";
-import { formatPrice } from "@/lib/hotels";
+import { formatPrice, type HotelBadgeKind } from "@/lib/hotels";
 import { useT } from "@/lib/i18n/client";
-import { HotelBadge, type HotelBadgeKind } from "./HotelBadge";
+import { HotelBadge } from "./HotelBadge";
 import { HotelGallery } from "./HotelGallery";
 import { HotelPhoto } from "./HotelPhoto";
 

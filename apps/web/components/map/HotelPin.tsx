@@ -1,7 +1,7 @@
 import type { Hotel } from "@namgo/shared";
 import { BedIcon } from "@/components/icons";
+import type { HotelBadgeKind } from "@/lib/hotels";
 import { formatPrice } from "@/lib/hotels";
-import type { HotelBadgeKind } from "./HotelBadge";
 import { PlacePin } from "./PlacePin";
 import { PIN_COLORS } from "./pin-colors";
 import type { PinDetail } from "./pin-layout";
