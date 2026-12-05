@@ -1,0 +1,19 @@
+apps/web/app/icon.svg
+  s_8010cda1c08cbf::t_ca6a7b9408256c 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "ff73953f5162b04ca60ab766ef0c434df4a0af05",
+  "prompts": {},
+  "sessions": {
+    "s_8010cda1c08cbf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "017143ea-7d5a-49dc-8f5b-5276ad57f68a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
