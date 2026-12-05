@@ -62,6 +62,14 @@ export function readFlag(query: Query, name: string) {
   return value === "true";
 }
 
+/** true or 1 turns it on; false, 0 or leaving it out turns it off */
+export function readSwitch(query: Query, name: string) {
+  const value = query[name];
+  if (value === undefined || value === "false" || value === "0") return false;
+  if (value === "true" || value === "1") return true;
+  badRequest(`${name} must be true, false, 1 or 0`);
+}
+
 export const readLimit = (query: Query) => readInteger(query, "limit", 1, 50) ?? 20;
 
 export const readPage = (query: Query) => readInteger(query, "page", 1) ?? 1;

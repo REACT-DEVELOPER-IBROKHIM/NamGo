@@ -6,12 +6,15 @@ import { type AskGuide, claudeGuide } from "./guide.ts";
 import { hotelRoutes } from "./hotels.ts";
 import { type EventDoc, localize, type PlaceDoc, parseLocale, type TrendingDoc } from "./i18n.ts";
 import { restaurantRoutes } from "./restaurants.ts";
+import { sightRoutes } from "./sights.ts";
 
-// The guide is injectable so tests never call the paid model, and the clock so they can fix "now"
+// The guide is injectable so tests never call the paid model, and the clock so they can fix "now".
+// MODEL_BASE_URL is where the 3D models live, such as a CDN. Unset, the website serves them
 export function createApp(
   db: Db,
   askGuide: AskGuide = claudeGuide(db),
   now: () => Date = () => new Date(),
+  modelBaseUrl = process.env.MODEL_BASE_URL || "/",
 ) {
   const app = new Hono();
 
@@ -54,6 +57,7 @@ export function createApp(
 
   app.route("/hotels", hotelRoutes(db));
   app.route("/restaurants", restaurantRoutes(db, now));
+  app.route("/sights", sightRoutes(db, modelBaseUrl));
   app.route("/assistant", assistantRoutes(askGuide));
 
   return app;

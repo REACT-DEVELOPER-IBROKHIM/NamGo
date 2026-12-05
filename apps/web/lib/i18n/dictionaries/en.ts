@@ -64,6 +64,14 @@ export const en = {
       notFound: "Couldn’t find your location",
     },
   },
+  sight: {
+    model: (name: string) => `3D model of ${name}`,
+    close: "Close",
+    loading: "Loading the 3D model",
+    failed: "The 3D model couldn’t load",
+    hint: "Drag to turn it around",
+    stylized: "A stylized model, not an exact copy",
+  },
   hotel: {
     types: {
       hotel: "Hotel",

@@ -228,3 +228,121 @@ export type GuideTurn = { role: "user" | "guide"; text: string };
 
 /** Body of POST /assistant. history is oldest first and leaves out the new message */
 export type AssistantRequest = { message: string; history?: GuideTurn[] };
+
+export type SightCategory =
+  | "park"
+  | "historical"
+  | "religious"
+  | "museum"
+  | "culture"
+  | "market"
+  | "food"
+  | "sport"
+  | "archaeological"
+  | "pilgrimage"
+  | "wellness"
+  | "crafts"
+  | "nature"
+  | "event"
+  | "entertainment";
+
+/**
+ * A sightseeing place in Namangan city or region, gathered by web research. Fields no source
+ * states are null. Name and description come back in the language the request asked for.
+ */
+export type Sight = {
+  /** Unique and URL-safe */
+  slug: string;
+  name: string;
+  description: string;
+  category: SightCategory;
+  /** Lowercase, hyphenated */
+  tags: string[];
+  /** The town or village it is in, e.g. "Namangan", "Chust". null for a place outside any */
+  city: string | null;
+  /** District (tuman), or "Namangan city" for places in the city */
+  district: string | null;
+  region: string;
+  address: string | null;
+  /** GeoJSON order: [lng, lat]. null when no source gives a point */
+  location: { type: "Point"; coordinates: [number, number] } | null;
+  /** true only when the point is the place itself; false when it is the town or village it is in */
+  location_precise: boolean;
+  /** Free text as the source gives it, e.g. "Mon–Fri 09:00–18:00" */
+  opening_hours: string | null;
+  /** Free text, e.g. "Free" */
+  entry_fee: string | null;
+  /** Web pages the facts come from */
+  sources: string[];
+  status: "active";
+  /** user_input: added by hand, e.g. from a photo, before any source was found */
+  source_type: "web_research" | "user_input";
+  /** Left out when the sight has no 3D model. Older API versions never send it */
+  model3d?: SightModel3d;
+  /** ISO date-times */
+  created_at: string;
+  updated_at: string;
+};
+
+/**
+ * A stylized 3D model of a sight, for the map and the preview: glTF binary in real metres,
+ * +Y up, the facade toward +Z.
+ */
+export type SightModel3d = {
+  /** Absolute, or root-relative ("/models/x.glb") when the website serves the files itself */
+  url: string;
+  format: "glb";
+  size_bytes: number;
+  triangles: number;
+  /**
+   * Degrees the model turns clockwise, seen from above. At 0 the facade faces south,
+   * at 90 west, at 180 north and at 270 east
+   */
+  heading_deg: number;
+  /** Multiplies the size, which is already in metres */
+  scale: number;
+};
+
+/** One sight with a location, as a GeoJSON point */
+export type SightFeature = {
+  type: "Feature";
+  /** The slug */
+  id: string;
+  geometry: { type: "Point"; coordinates: [number, number] };
+  properties: {
+    slug: string;
+    /** The name in the requested language */
+    title: string;
+    /** The name in every language, English where there is no translation */
+    name: Record<Locale, string>;
+    category: SightCategory;
+    district: string | null;
+    model3d: SightModel3d | null;
+  };
+};
+
+/** What GET /sights/map returns: a GeoJSON FeatureCollection of the sights that have a location */
+export type SightMap = { type: "FeatureCollection"; features: SightFeature[] };
+
+/** What GET /sights/:slug returns */
+export type SightDetail = { data: Sight; meta: { lang: Locale } };
+
+/** What GET /sights returns. List items leave out sources */
+export type SightList = {
+  data: Omit<Sight, "sources">[];
+  meta: { page: number; limit: number; total: number; pages: number; lang: Locale };
+};
+
+export type NearbySight = Omit<Sight, "sources"> & { distance_m: number };
+
+/** What GET /sights/near returns, nearest first */
+export type NearbySightList = {
+  data: NearbySight[];
+  meta: { lat: number; lng: number; radius: number; count: number; lang: Locale };
+};
+
+/** What GET /sights/categories returns: every category, including those with no places */
+export type SightCategoryList = {
+  data: FilterOption<SightCategory>[];
+  meta: { total: number };
+};

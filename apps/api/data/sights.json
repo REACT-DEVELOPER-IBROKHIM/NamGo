@@ -1,0 +1,1047 @@
+[
+  {
+    "slug": "mulla-kyrgyz-madrasah",
+    "name": "Mulla Kyrgyz Madrasah",
+    "description": "A madrasah built in 1910–1912 by the architect Mulla Kyrgyz, with 41 student cells, three domes, carved wooden doors and blue majolica portals. It was closed in the 1930s and used as a warehouse and workshops, then restored after independence. It is a state-protected architectural monument.",
+    "translations": {
+      "uz": {
+        "name": "Mulla Qirgʻiz madrasasi",
+        "description": "1910–1912-yillarda me'mor Mulla Qirgʻiz tomonidan qurilgan madrasa: 41 ta hujra, uchta gumbaz, oʻymakor yogʻoch eshiklar va moviy majolika peshtoqlar. 1930-yillarda yopilib, ombor va ustaxona sifatida ishlatilgan, mustaqillikdan keyin ta'mirlangan. Davlat muhofazasidagi me'moriy yodgorlik."
+      },
+      "ru": {
+        "name": "Медресе Мулла-Киргиз",
+        "description": "Медресе, построенное в 1910–1912 годах зодчим Муллой Киргизом: 41 худжра, три купола, резные деревянные двери и порталы с синей майоликой. В 1930-х годах закрыто и использовалось как склад и мастерские, после независимости отреставрировано. Архитектурный памятник под охраной государства."
+      }
+    },
+    "category": "historical",
+    "tags": ["madrasah", "architecture", "20th-century", "majolica", "old-city"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "Usmon Kamalov 1-tor koʻchasi, 1-berk koʻcha, Namangan",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6811578, 41.0025607]
+    },
+    "location_precise": true,
+    "opening_hours": "08:00–17:00",
+    "entry_fee": "Free",
+    "sources": [
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
+      "https://uz.wikipedia.org/wiki/Mulla_Qirg%CA%BBiz_madrasasi",
+      "https://www.orexca.com/rus/uzbekistan/namangan/monuments_namangan.htm",
+      "https://en.wikipedia.org/wiki/Namangan",
+      "https://www.openstreetmap.org/?mlat=41.0025607&mlon=71.6811578"
+    ],
+    "status": "active",
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/mulla-kirgiz-madrasah.glb",
+      "format": "glb",
+      "size_bytes": 231488,
+      "triangles": 3120,
+      "heading_deg": 0,
+      "scale": 1
+    }
+  },
+  {
+    "slug": "khoja-amin-kabri-mausoleum",
+    "name": "Khoja Amin Kabri Mausoleum",
+    "description": "A small 18th-century mausoleum (sources date it to the 1720s), attributed to the local architect Usto Muhammad Ibrahim. Its walls carry carved terracotta and ganch decoration, and inside are Arabic inscriptions of verses left by pilgrims. A wooden mosque was added beside it in the 20th century.",
+    "translations": {
+      "uz": {
+        "name": "Xoja Amin qabri maqbarasi",
+        "description": "XVIII asrga oid kichik maqbara (manbalarda 1720-yillar), mahalliy usta Muhammad Ibrohim qurgan deb hisoblanadi. Devorlari oʻymakor terrakota va ganch bilan bezatilgan, ichida ziyoratchilar qoldirgan arabcha she'riy bitiklar bor. XX asrda yoniga yogʻoch masjid qurilgan."
+      },
+      "ru": {
+        "name": "Мавзолей Ходжа Амин Кабри",
+        "description": "Небольшой мавзолей XVIII века (источники датируют его 1720-ми годами), его строителем называют местного мастера Усто Мухаммада Ибрагима. Стены украшены резной терракотой и ганчем, внутри — арабские надписи со стихами паломников. В XX веке рядом построена деревянная мечеть."
+      }
+    },
+    "category": "historical",
+    "tags": ["mausoleum", "architecture", "18th-century", "terracotta", "pilgrimage"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "Alisher Navoiy koʻchasi, Margʻilon MFY, Namangan",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6843936, 40.9991282]
+    },
+    "location_precise": true,
+    "opening_hours": "Mon–Fri 09:00–18:00",
+    "entry_fee": "Free",
+    "sources": [
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
+      "https://www.orexca.com/rus/uzbekistan/namangan/monuments_namangan.htm",
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://en.wikipedia.org/wiki/Namangan",
+      "https://www.openstreetmap.org/?mlat=40.9991282&mlon=71.6843936"
+    ],
+    "status": "active",
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/khoja-amin-mausoleum.glb",
+      "format": "glb",
+      "size_bytes": 80564,
+      "triangles": 1044,
+      "heading_deg": 0,
+      "scale": 1
+    }
+  },
+  {
+    "slug": "ota-valikhon-tura-mosque",
+    "name": "Ota Valikhon Tura Mosque",
+    "description": "An early 20th-century mosque (1915 per Wikipedia) about 1 km east of the bazaar, on the same street as the Mulla Kyrgyz Madrasah. It measures 27 × 19.6 m, has a small portal with towers and a central hall under a large ribbed dome. Wikipedia says it now houses a gallery of the Namangan Artists' Union.",
+    "translations": {
+      "uz": {
+        "name": "Ota Valixon toʻra masjidi",
+        "description": "XX asr boshida (Vikipediyaga koʻra 1915-yil) qurilgan masjid, bozordan taxminan 1 km sharqda, Mulla Qirgʻiz madrasasi bilan bir koʻchada. Oʻlchami 27 × 19,6 m, minorali kichik peshtoq va katta qovurgʻali gumbaz ostidagi markaziy zalga ega. Vikipediyaga koʻra hozir unda Namangan rassomlar uyushmasining galereyasi joylashgan."
+      },
+      "ru": {
+        "name": "Мечеть Ота-Валихон-тура",
+        "description": "Мечеть начала XX века (по данным Википедии — 1915 год), примерно в 1 км к востоку от базара, на одной улице с медресе Мулла-Киргиз. Размеры 27 × 19,6 м, небольшой портал с башенками и центральный зал под большим ребристым куполом. По данным Википедии, сейчас в здании галерея Союза художников Намангана."
+      }
+    },
+    "category": "religious",
+    "tags": ["mosque", "architecture", "20th-century", "dome", "art-gallery"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "Uychi koʻchasi, Sumalak MFY, Namangan",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6902069, 41.0057559]
+    },
+    "location_precise": true,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Namangan",
+      "https://www.orexca.com/rus/uzbekistan/namangan/monuments_namangan.htm",
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://www.openstreetmap.org/?mlat=41.0057559&mlon=71.6902069"
+    ],
+    "status": "active",
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/ota-valikhon-tura-mosque.glb",
+      "format": "glb",
+      "size_bytes": 233848,
+      "triangles": 3154,
+      "heading_deg": 0,
+      "scale": 1
+    }
+  },
+  {
+    "slug": "mavlon-buva-complex",
+    "name": "Mavlon Buva Complex",
+    "description": "A memorial complex built in 1806 for the Namangan poet Mavlon Buva, which grew from a small mausoleum into an ensemble with a mosque and a garden. Poets from across Central Asia left Arabic verse inscriptions on its walls, alongside carved ganch ornament and fragments of old paintings.",
+    "translations": {
+      "uz": {
+        "name": "Mavlon Buva majmuasi",
+        "description": "1806-yilda namanganlik shoir Mavlon Buva xotirasiga qurilgan majmua: kichik maqbaradan masjid va bogʻli ansamblga aylangan. Devorlarida Markaziy Osiyo shoirlari qoldirgan arabcha she'riy bitiklar, oʻymakor ganch naqshlar va qadimiy rasmlar parchalari saqlangan."
+      },
+      "ru": {
+        "name": "Комплекс Мавлон-Бува",
+        "description": "Мемориальный комплекс, построенный в 1806 году в память о наманганском поэте Мавлон-Буве: из небольшого мавзолея он вырос в ансамбль с мечетью и садом. На стенах сохранились арабские стихотворные надписи поэтов со всей Центральной Азии, резной ганч и фрагменты старинной росписи."
+      }
+    },
+    "category": "historical",
+    "tags": ["mausoleum", "mosque", "19th-century", "poetry", "ganch", "garden"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "Alisher Navoiy koʻchasi (opposite Babur Park), Namangan",
+    "location": null,
+    "location_precise": false,
+    "opening_hours": "Mon–Fri 09:00–18:00",
+    "entry_fee": "Free",
+    "sources": [
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://uzbekistan.travel/en/i/namangan-en/",
+      "https://gov.uz/en/edu/news/view/187209"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "mulla-bozor-okhund-complex",
+    "name": "Mulla Bozor Okhund Memorial Complex",
+    "description": "The burial place of the 17th-century scholar Mulla Bozor Okhund, mentor of the poet Boborahim Mashrab, with a mausoleum, a mosque and an inner courtyard with a pond. By legend he asked to be buried outside the city. The mosque, northeast of the city centre, is described as Namangan's main mosque.",
+    "translations": {
+      "uz": {
+        "name": "Mulla Bozor Oxund majmuasi",
+        "description": "XVII asr olimi, shoir Boborahim Mashrabning ustozi Mulla Bozor Oxundning qabri: maqbara, masjid va hovuzli ichki hovli. Rivoyatga koʻra, u shahar tashqarisiga dafn etilishini soʻragan. Shahar markazidan shimoli-sharqdagi masjid Namanganning bosh masjidi sifatida tilga olinadi."
+      },
+      "ru": {
+        "name": "Мемориальный комплекс Мулла Бозор Охунд",
+        "description": "Место погребения учёного XVII века Муллы Бозора Охунда, наставника поэта Боборахима Машраба: мавзолей, мечеть и внутренний двор с хаузом. По легенде, он просил похоронить его за городом. Мечеть к северо-востоку от центра называют главной мечетью Намангана."
+      }
+    },
+    "category": "pilgrimage",
+    "tags": ["mausoleum", "mosque", "17th-century", "mashrab", "ziyoratgoh"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://eurasia.travel/uzbekistan/namangan/mullo-bozor-ohund-mosque/",
+      "https://uzbekistan.travel/en/i/namangan-en/"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "babur-park",
+    "name": "Z. M. Babur Culture and Recreation Park",
+    "description": "Namangan's central park, founded in 1884 as a governor's private garden and now public. It has shaded avenues, rides, a Ferris wheel and cafés, and hosts the International Flower Festival every late spring and early summer.",
+    "translations": {
+      "uz": {
+        "name": "Z. M. Bobur nomidagi madaniyat va istirohat bogʻi",
+        "description": "Namanganning markaziy bogʻi, 1884-yilda hokimning shaxsiy bogʻi sifatida barpo etilgan, hozir hamma uchun ochiq. Soyali xiyobonlar, attraksionlar, charxpalak va kafelar bor. Har yili bahor oxiri va yoz boshida Xalqaro gullar festivali shu yerda oʻtadi."
+      },
+      "ru": {
+        "name": "Парк культуры и отдыха имени З. М. Бабура",
+        "description": "Центральный парк Намангана, заложенный в 1884 году как частный сад губернатора, сейчас открыт для всех. Тенистые аллеи, аттракционы, колесо обозрения и кафе. Каждый год в конце весны и начале лета здесь проходит Международный фестиваль цветов."
+      }
+    },
+    "category": "park",
+    "tags": ["park", "19th-century", "flower-festival", "ferris-wheel", "family"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "Alisher Navoiy koʻchasi, Namangan",
+    "location": null,
+    "location_precise": false,
+    "opening_hours": "07:00–23:00",
+    "entry_fee": "Free",
+    "sources": [
+      "https://gov.uz/en/namangan/news/view/133425",
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
+      "https://en.wikipedia.org/wiki/Namangan"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "afsonalar-vodiysi",
+    "name": "Afsonalar Vodiysi Theme Park",
+    "description": "The \"Valley of Legends\", a modern entertainment complex with rides, a water park, fountains, shops and cafés. Its 92 m Ferris wheel is described as the tallest in Uzbekistan. Part of the International Flower Festival has been held here.",
+    "translations": {
+      "uz": {
+        "name": "“Afsonalar vodiysi” tematik parki",
+        "description": "Attraksionlar, akvapark, favvoralar, doʻkonlar va kafelarga ega zamonaviy koʻngilochar majmua. 92 metrli charxpalagi Oʻzbekistondagi eng balandi deb ta'riflanadi. Xalqaro gullar festivalining bir qismi shu yerda oʻtkazilgan."
+      },
+      "ru": {
+        "name": "Тематический парк «Афсоналар водийси»",
+        "description": "«Долина легенд» — современный развлекательный комплекс с аттракционами, аквапарком, фонтанами, магазинами и кафе. Его колесо обозрения высотой 92 м называют самым высоким в Узбекистане. Часть Международного фестиваля цветов проводилась здесь."
+      }
+    },
+    "category": "entertainment",
+    "tags": ["theme-park", "water-park", "ferris-wheel", "family", "flower-festival"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "6-kichik daha, 22, Namangan",
+    "location": null,
+    "location_precise": false,
+    "opening_hours": "08:00–00:00",
+    "entry_fee": "Free",
+    "sources": [
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
+      "https://uzbekistan.travel/en/i/namangan-en/",
+      "https://kun.uz/en/news/2023/05/23/namangan-hosts-annual-international-flower-festival-photo-gallery"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "international-flower-festival",
+    "name": "International Flower Festival",
+    "description": "An annual flower festival held in Namangan since 1961, centred on Babur Park, with part of it in Afsonalar Vodiysi in recent years. It received international status in 2019 and takes place in late spring and early summer.",
+    "translations": {
+      "uz": {
+        "name": "Xalqaro gullar festivali",
+        "description": "Namanganda 1961-yildan beri har yili oʻtkaziladigan gullar festivali, asosiy maydoni Bobur bogʻi, soʻnggi yillarda bir qismi “Afsonalar vodiysi”da. 2019-yilda xalqaro maqom olgan, bahor oxiri va yoz boshida oʻtadi."
+      },
+      "ru": {
+        "name": "Международный фестиваль цветов",
+        "description": "Ежегодный фестиваль цветов, который проводится в Намангане с 1961 года; главная площадка — парк Бабура, в последние годы часть праздника проходит в «Афсоналар водийси». В 2019 году получил международный статус, проходит в конце весны и начале лета."
+      }
+    },
+    "category": "event",
+    "tags": ["festival", "flowers", "annual", "spring", "babur-park"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Flower_Festival_in_Uzbekistan",
+      "https://gov.uz/en/namangan/news/view/133425",
+      "https://kun.uz/en/news/2023/05/23/namangan-hosts-annual-international-flower-festival-photo-gallery"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "namangan-history-and-culture-museum",
+    "name": "State Museum of History and Culture of Namangan Region",
+    "description": "The regional museum, which began as the city museum of local lore in 1934 and became the Namangan regional museum of local lore in 1938. Finds from ancient Akhsikent are on display here.",
+    "translations": {
+      "uz": {
+        "name": "Namangan viloyati davlat tarix va madaniyat muzeyi",
+        "description": "1934-yilda shahar oʻlkashunoslik muzeyi sifatida ochilgan, 1938-yildan Namangan viloyat oʻlkashunoslik muzeyi boʻlgan viloyat muzeyi. Qadimgi Axsikentdan topilgan ashyolar shu yerda namoyish etiladi."
+      },
+      "ru": {
+        "name": "Государственный музей истории и культуры Наманганской области",
+        "description": "Областной музей: в 1934 году открыт как городской краеведческий, с 1938 года — Наманганский областной краеведческий музей. Здесь выставлены находки из древнего Ахсикента."
+      }
+    },
+    "category": "museum",
+    "tags": ["museum", "history", "local-lore", "akhsikent"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "Namangani Street, 41, Namangan",
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://scitepress.org/publishedPapers/2023/129656/pdf/index.html",
+      "https://www.goldenpages.uz/en/rubrics/?Id=3537",
+      "https://www.orexca.com/uzbekistan/namangan.htm"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "chorsu-bazaar-namangan",
+    "name": "Chorsu Bazaar",
+    "description": "A central Namangan bazaar near the Mulla Kyrgyz Madrasah selling clothes, food and household goods. It is a place to buy Namangan patir bread, doppi skullcaps, textiles, dried fruit and sweets; haggling is customary.",
+    "translations": {
+      "uz": {
+        "name": "Chorsu bozori",
+        "description": "Namangan markazida, Mulla Qirgʻiz madrasasi yaqinidagi bozor: kiyim-kechak, oziq-ovqat va roʻzgʻor buyumlari. Namangan patiri, doʻppi, matolar, quruq mevalar va shirinliklar olish mumkin; savdolashish odatiy hol."
+      },
+      "ru": {
+        "name": "Базар Чорсу",
+        "description": "Центральный базар Намангана рядом с медресе Мулла-Киргиз: одежда, продукты и товары для дома. Здесь продают наманганский патыр, тюбетейки-дуппи, ткани, сухофрукты и сладости; торговаться принято."
+      }
+    },
+    "category": "market",
+    "tags": ["bazaar", "patir", "doppi", "dried-fruit", "shopping"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": ["https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan"],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "sardoba-bazaar",
+    "name": "Sardoba Bazaar",
+    "description": "A bazaar on central Alisher Navoi Street, a 20–30 minute walk from Chorsu. It is known for parvarda sweets, dried apricots (turshak), raisins and mountain honey, sold by weight and offered for tasting.",
+    "translations": {
+      "uz": {
+        "name": "Sardoba bozori",
+        "description": "Alisher Navoiy koʻchasining markaziy qismidagi bozor, Chorsudan 20–30 daqiqalik piyoda yoʻl. Parvarda, turshak, mayiz va togʻ asali bilan mashhur: ular tarozida sotiladi va tatib koʻrishga beriladi."
+      },
+      "ru": {
+        "name": "Базар Сардоба",
+        "description": "Базар в центральной части улицы Алишера Навои, в 20–30 минутах ходьбы от Чорсу. Славится парвардой, курагой (туршак), изюмом и горным мёдом — их продают на вес и дают попробовать."
+      }
+    },
+    "category": "market",
+    "tags": ["bazaar", "dried-fruit", "honey", "sweets", "shopping"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "Alisher Navoiy koʻchasi, Namangan",
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": ["https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan"],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "markaziy-stadium-namangan",
+    "name": "Markaziy Stadium",
+    "description": "Namangan's central stadium, opened on 11 August 1956 and home ground of the football club PFC Navbahor. After its 2012–2014 renovation it holds about 22,000 people. Tickets are sold at the box office at the entrance.",
+    "translations": {
+      "uz": {
+        "name": "Markaziy stadion",
+        "description": "Namanganning markaziy stadioni, 1956-yil 11-avgustda ochilgan, “Navbahor” futbol klubining uy maydoni. 2012–2014-yillardagi ta'mirdan keyin taxminan 22 000 kishini sigʻdiradi. Chiptalar kirish joyidagi kassada sotiladi."
+      },
+      "ru": {
+        "name": "Центральный стадион",
+        "description": "Центральный стадион Намангана, открыт 11 августа 1956 года, домашняя арена футбольного клуба «Навбахор». После реконструкции 2012–2014 годов вмещает около 22 000 зрителей. Билеты продаются в кассе у входа."
+      }
+    },
+    "category": "sport",
+    "tags": ["stadium", "football", "navbahor"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": null,
+    "location": {
+      "type": "Point",
+      "coordinates": [71.593834, 40.999618]
+    },
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Markaziy_Stadium_(Namangan)",
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "jasorat-museum",
+    "name": "Jasorat Digital Museum",
+    "description": "A digital museum of the Namangan Regional Department of Internal Affairs, opened in 2024 to tell the department's history. Exhibits have QR codes that play audio in Uzbek, Russian and English, and a video hall shows films about its work. It is open to visitors of all ages, especially schoolchildren.",
+    "translations": {
+      "uz": {
+        "name": "“Jasorat” raqamli muzeyi",
+        "description": "Namangan viloyati Ichki ishlar boshqarmasining raqamli muzeyi, 2024-yilda boshqarma tarixini koʻrsatish uchun ochilgan. Eksponatlardagi QR-kodlar oʻzbek, rus va ingliz tillarida audio ijro etadi, videozalda boshqarma faoliyati haqida filmlar koʻrsatiladi. Barcha yoshdagi tashrifchilar, ayniqsa maktab oʻquvchilari uchun ochiq."
+      },
+      "ru": {
+        "name": "Цифровой музей «Жасорат»",
+        "description": "Цифровой музей управления внутренних дел Наманганской области, открыт в 2024 году и рассказывает его историю. QR-коды у экспонатов включают аудио на узбекском, русском и английском, в видеозале показывают фильмы о работе управления. Открыт для посетителей любого возраста, особенно школьников."
+      }
+    },
+    "category": "museum",
+    "tags": ["museum", "digital", "history"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": ["https://xs.uz/en/post/digital-jasorat-museum-opens-in-namangan"],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "qosimxon-mosque",
+    "name": "Yusufxon oʻgʻli Qosimxon Mosque",
+    "description": "A modern mosque near Afsonalar Vodiysi with cube-like lines, sharp corners, a plain pale facade and a panoramic glass wall instead of the traditional blue mosaic dome.",
+    "translations": {
+      "uz": {
+        "name": "Yusufxon oʻgʻli Qosimxon masjidi",
+        "description": "“Afsonalar vodiysi” yaqinidagi zamonaviy masjid: kubsimon chiziqlar, oʻtkir burchaklar, oddiy och rangli fasad va an'anaviy moviy gumbaz oʻrniga panoramali shisha devor."
+      },
+      "ru": {
+        "name": "Мечеть Юсуфхон угли Косимхон",
+        "description": "Современная мечеть рядом с «Афсоналар водийси»: кубические линии, острые углы, простой светлый фасад и панорамная стеклянная стена вместо традиционного синего мозаичного купола."
+      }
+    },
+    "category": "religious",
+    "tags": ["mosque", "modern-architecture"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": ["https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan"],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "namangan-old-mahallas",
+    "name": "Old Mahallas of Namangan",
+    "description": "Namangan's traditional neighbourhoods (mahallas), with narrow winding streets, described as more colourful than those of old Samarkand.",
+    "translations": {
+      "uz": {
+        "name": "Namanganning eski mahallalari",
+        "description": "Namanganning tor va egri-bugri koʻchali an'anaviy mahallalari; ular eski Samarqand mahallalaridan ham rang-barangroq deb ta'riflanadi."
+      },
+      "ru": {
+        "name": "Старые махалли Намангана",
+        "description": "Традиционные кварталы-махалли Намангана с узкими извилистыми улочками; их описывают как более колоритные, чем в старом Самарканде."
+      }
+    },
+    "category": "culture",
+    "tags": ["mahalla", "old-city", "walking"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": ["https://www.orexca.com/uzbekistan/namangan.htm"],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "akhsikent",
+    "name": "Ancient Akhsikent",
+    "description": "The ruins of a fortified Silk Road city on the right bank of the Syr Darya, 22 km southwest of Namangan. Founded by the 3rd century BC, it was a capital of the Fergana Valley and peaked in the 9th–12th centuries; an earthquake in 1620 destroyed it and its people moved to Namangan. Now an archaeological park and open-air museum, on UNESCO's World Heritage tentative list since 2008.",
+    "translations": {
+      "uz": {
+        "name": "Qadimgi Axsikent",
+        "description": "Sirdaryoning oʻng qirgʻogʻida, Namangandan 22 km janubi-gʻarbdagi Buyuk ipak yoʻli shahri xarobalari. Miloddan avvalgi III asrdayoq mavjud boʻlgan, Fargʻona vodiysi poytaxti boʻlgan va IX–XII asrlarda gullagan; 1620-yilgi zilziladan keyin aholisi Namanganga koʻchgan. Hozir arxeologik park va ochiq osmon ostidagi muzey, 2008-yildan YuNESKO Jahon merosi dastlabki roʻyxatida."
+      },
+      "ru": {
+        "name": "Древний Ахсикент",
+        "description": "Руины укреплённого города Великого шёлкового пути на правом берегу Сырдарьи, в 22 км к юго-западу от Намангана. Существовал уже в III веке до н. э., был столицей Ферганской долины и пережил расцвет в IX–XII веках; после землетрясения 1620 года жители переселились в Наманган. Сейчас археологический парк и музей под открытым небом, с 2008 года в предварительном списке Всемирного наследия ЮНЕСКО."
+      }
+    },
+    "category": "archaeological",
+    "tags": ["ruins", "silk-road", "unesco-tentative", "open-air-museum", "syr-darya"],
+    "city": "Toʻraqoʻrgʻon",
+    "district": "Toʻraqoʻrgʻon",
+    "region": "Namangan Region",
+    "address": "Toʻraqoʻrgʻon tumani, Namangan viloyati",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.4523497, 40.8867156]
+    },
+    "location_precise": true,
+    "opening_hours": "Mon–Fri 09:00–18:00",
+    "entry_fee": "Free",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Akhsikath",
+      "https://whc.unesco.org/en/tentativelists/5293",
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
+      "https://gov.uz/en/turakurgan/news/view/123156",
+      "https://www.orexca.com/rus/uzbekistan/namangan/monuments_namangan.htm",
+      "https://www.openstreetmap.org/?mlat=40.8867156&mlon=71.4523497"
+    ],
+    "status": "active",
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/akhsikent.glb",
+      "format": "glb",
+      "size_bytes": 95428,
+      "triangles": 1260,
+      "heading_deg": 0,
+      "scale": 1
+    }
+  },
+  {
+    "slug": "gaibnazar-madrasah",
+    "name": "Gaibnazar Madrasah",
+    "description": "A well-preserved madrasah built in the late 19th century in the town of Toʻraqoʻrgʻon, 14 km from Namangan.",
+    "translations": {
+      "uz": {
+        "name": "Gʻoyibnazar madrasasi",
+        "description": "Namangandan 14 km uzoqlikdagi Toʻraqoʻrgʻon shahrida XIX asr oxirida qurilgan, yaxshi saqlangan madrasa."
+      },
+      "ru": {
+        "name": "Медресе Гайибназар",
+        "description": "Хорошо сохранившееся медресе конца XIX века в городе Туракурган, в 14 км от Намангана."
+      }
+    },
+    "category": "historical",
+    "tags": ["madrasah", "19th-century", "architecture"],
+    "city": "Toʻraqoʻrgʻon",
+    "district": "Toʻraqoʻrgʻon",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": ["https://www.orexca.com/uzbekistan/namangan.htm"],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "victims-of-repression-museum-toraqorgon",
+    "name": "Victims of Repression Memorial Museum",
+    "description": "A museum in Toʻraqoʻrgʻon district dedicated to the memory of the victims of repression, where events honouring the Jadid educator Isʼhoqxon Ibrat are held.",
+    "translations": {
+      "uz": {
+        "name": "“Qatagʻon qurbonlari xotirasi” muzeyi",
+        "description": "Toʻraqoʻrgʻon tumanidagi qatagʻon qurbonlari xotirasiga bagʻishlangan muzey; unda ma'rifatparvar Isʼhoqxon Ibrat merosiga bagʻishlangan tadbirlar oʻtkaziladi."
+      },
+      "ru": {
+        "name": "Музей памяти жертв репрессий",
+        "description": "Музей в Туракурганском районе, посвящённый памяти жертв репрессий; здесь проходят мероприятия в честь джадида-просветителя Исхокхона Ибрата."
+      }
+    },
+    "category": "museum",
+    "tags": ["museum", "history", "jadids", "ibrat"],
+    "city": "Toʻraqoʻrgʻon",
+    "district": "Toʻraqoʻrgʻon",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": ["https://uza.uz/ar/posts/marifatparvar-alloma-ibrat-merosi-yod-etildi_902249"],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "sulton-uvays-qaraniy-shrine",
+    "name": "Sulton Uvays Qaraniy Shrine",
+    "description": "A pilgrimage complex in Chortoq district around the mausoleum of Sulton Uvays Qaraniy and the resting place of his mother. Rebuilt after a 2017 reconstruction project, it has a modern mosque, a museum, study and conference halls, a library and guest houses for pilgrims.",
+    "translations": {
+      "uz": {
+        "name": "Sulton Uvays Qaraniy ziyoratgohi",
+        "description": "Chortoq tumanidagi ziyoratgoh: Sulton Uvays Qaraniy maqbarasi va onalarining qabri atrofidagi majmua. 2017-yilgi rekonstruksiya loyihasidan soʻng qayta qurilgan; zamonaviy masjid, muzey, oʻquv va konferensiya zallari, kutubxona va ziyoratchilar uchun mehmon uylari bor."
+      },
+      "ru": {
+        "name": "Зиёратгох Султан Увайс Карани",
+        "description": "Паломнический комплекс в Чартакском районе вокруг мавзолея Султана Увайса Карани и места упокоения его матери. Перестроен после проекта реконструкции 2017 года: современная мечеть, музей, учебные и конференц-залы, библиотека и гостевые дома для паломников."
+      }
+    },
+    "category": "pilgrimage",
+    "tags": ["ziyoratgoh", "mausoleum", "mosque", "museum", "mountains"],
+    "city": "Chortoq",
+    "district": "Chortoq",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://gov.uz/oz/chortoq/pages/sulton-uvays-qaroniy-ziyoratgohi",
+      "https://uza.uz/ar/posts/sulton-uvays-qaraniy-ziyoratgohi-obod-bo-ladi-07-07-2017",
+      "https://uz.kursiv.media/en/2025-08-16/life-among-mountain-folk-adrenaline-and-serenity-what-to-see-in-namangan-and-how-to-relax/"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "chortoq-sanatorium",
+    "name": "Chortoq Balneological Resort",
+    "description": "A balneological and climatic resort in the Chortoqsoy river valley, about 25 km from Namangan at 650 m above sea level. It treats guests with mineral springs and therapeutic mud, and gives its name to Chortoq mineral water.",
+    "translations": {
+      "uz": {
+        "name": "Chortoq sanatoriysi",
+        "description": "Chortoqsoy vodiysidagi balneologik va iqlimiy kurort, Namangandan taxminan 25 km uzoqlikda, dengiz sathidan 650 m balandda. Mineral buloqlar va shifobaxsh loy bilan davolaydi; “Chortoq” mineral suvi shu nomdan olingan."
+      },
+      "ru": {
+        "name": "Санаторий «Чартак»",
+        "description": "Бальнеологический и климатический курорт в долине реки Чартаксай, примерно в 25 км от Намангана, на высоте 650 м над уровнем моря. Лечит минеральными источниками и грязями; от него получила название минеральная вода «Чартак»."
+      }
+    },
+    "category": "wellness",
+    "tags": ["sanatorium", "mineral-water", "mud-therapy", "mountains"],
+    "city": "Chortoq",
+    "district": "Chortoq",
+    "region": "Namangan Region",
+    "address": null,
+    "location": {
+      "type": "Point",
+      "coordinates": [71.81528, 41.06889]
+    },
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://weproject.media/articles/detail/20-sanatoriev-v-gorodakh-tsentralnoy-azii-gde-mozhno-provesti-kachestvennyy-otdykh/",
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://uz.kursiv.media/en/2025-08-16/life-among-mountain-folk-adrenaline-and-serenity-what-to-see-in-namangan-and-how-to-relax/",
+      "https://en.wikipedia.org/wiki/Chortoq"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "chust-knife-makers",
+    "name": "Chust Knife-Makers' Quarter",
+    "description": "Chust, about 20 km from Namangan, is the region's centre of hand-forged knife-making (chust pichoq). In the blacksmiths' quarter (Suzangaron) masters forge knives that carry the place of production and the master's name, and talk to visitors about their craft.",
+    "translations": {
+      "uz": {
+        "name": "Chust pichoqchilar mahallasi",
+        "description": "Namangandan taxminan 20 km uzoqlikdagi Chust qoʻlda yasalgan pichoqlar (Chust pichogʻi) markazi. Suzangaron temirchilar mahallasida ustalar pichoq yasaydi, har biriga ishlab chiqarilgan joy va usta nomi bosiladi; ustalar mehmonlarga hunari haqida soʻzlab beradi."
+      },
+      "ru": {
+        "name": "Квартал чустских ножовщиков",
+        "description": "Чуст, примерно в 20 км от Намангана, — центр ручной ковки ножей (чустский пчак). В квартале кузнецов Сузангарон мастера куют ножи с клеймом места изготовления и именем мастера и охотно рассказывают гостям о ремесле."
+      }
+    },
+    "category": "crafts",
+    "tags": ["knives", "blacksmiths", "chust-pichoq", "handicrafts", "souvenirs"],
+    "city": "Chust",
+    "district": "Chust",
+    "region": "Namangan Region",
+    "address": null,
+    "location": {
+      "type": "Point",
+      "coordinates": [71.24028, 40.99778]
+    },
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://gov.uz/ru/edu/news/view/190067",
+      "https://uzbekistan.travel/en/i/namangan-en/",
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
+      "https://en.wikipedia.org/wiki/Chust,_Uzbekistan"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "chust-bazaar",
+    "name": "Chust Bazaar and Skullcap Market",
+    "description": "Chust's central bazaar, where hand-made Chust knives are sold, and its weekly skullcap (doppi) market, a showcase of the town's skullcap-making tradition. Chust plov is served in the teahouses under old plane trees.",
+    "translations": {
+      "uz": {
+        "name": "Chust bozori va doʻppi bozori",
+        "description": "Chustning markaziy bozori — bu yerda qoʻlda yasalgan Chust pichoqlari sotiladi — va shaharning doʻppidoʻzlik an'anasini koʻrsatadigan haftalik doʻppi bozori. Keksa chinorlar ostidagi choyxonalarda Chust oshi tortiladi."
+      },
+      "ru": {
+        "name": "Чустский базар и рынок тюбетеек",
+        "description": "Центральный базар Чуста, где продают ножи ручной работы, и еженедельный рынок тюбетеек-дуппи — витрина местной традиции их шитья. В чайханах под старыми чинарами подают чустский плов."
+      }
+    },
+    "category": "market",
+    "tags": ["bazaar", "doppi", "knives", "plov", "handicrafts"],
+    "city": "Chust",
+    "district": "Chust",
+    "region": "Namangan Region",
+    "address": null,
+    "location": {
+      "type": "Point",
+      "coordinates": [71.24028, 40.99778]
+    },
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://gov.uz/ru/edu/news/view/190067",
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
+      "https://en.wikipedia.org/wiki/Chust,_Uzbekistan"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "mavlono-lutfulloh-complex",
+    "name": "Mavlono Lutfulloh Complex",
+    "description": "A park in Chust around the mausoleum of the Sufi teacher Mavlono Lutfulloh Chusti, with a mosque, a history museum and a spring that pilgrims drink from for blessings and healing.",
+    "translations": {
+      "uz": {
+        "name": "Mavlono Lutfulloh majmuasi",
+        "description": "Chustdagi bogʻ: soʻfiy ustoz Mavlono Lutfulloh Chustiy maqbarasi, masjid, tarix muzeyi va ziyoratchilar barakat va shifo umidida suvidan ichadigan buloq."
+      },
+      "ru": {
+        "name": "Комплекс Мавлоно Лутфуллох",
+        "description": "Парк в Чусте вокруг мавзолея суфийского наставника Мавлоно Лутфуллоха Чусти: мечеть, исторический музей и родник, из которого паломники пьют ради благодати и исцеления."
+      }
+    },
+    "category": "pilgrimage",
+    "tags": ["ziyoratgoh", "mausoleum", "spring", "museum", "sufi"],
+    "city": "Chust",
+    "district": "Chust",
+    "region": "Namangan Region",
+    "address": null,
+    "location": {
+      "type": "Point",
+      "coordinates": [71.24028, 40.99778]
+    },
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://gov.uz/ru/edu/news/view/190067",
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://en.wikipedia.org/wiki/Chust,_Uzbekistan"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "bibi-ona",
+    "name": "Bibi Ona",
+    "description": "An archaeological site in Chust district dating to the 10th–8th centuries BC, with a holy spring that pilgrims visit.",
+    "translations": {
+      "uz": {
+        "name": "Bibi Ona",
+        "description": "Chust tumanidagi miloddan avvalgi X–VIII asrlarga oid arxeologik yodgorlik; ziyoratchilar keladigan muqaddas buloq bor."
+      },
+      "ru": {
+        "name": "Биби-Она",
+        "description": "Археологический памятник в Чустском районе, датируемый X–VIII веками до н. э., со святым родником, куда приходят паломники."
+      }
+    },
+    "category": "archaeological",
+    "tags": ["ancient", "spring", "ziyoratgoh", "bronze-age"],
+    "city": "Chust",
+    "district": "Chust",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": ["https://www.orexca.com/uzbekistan/namangan.htm"],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "chodak-village",
+    "name": "Chodak Village",
+    "description": "A mountain village in Pop district on the Chodaksu river, where people are thought to have lived for over 4,000 years. Visitors come for its five waterfalls (the tallest with a glass viewing deck), suspension bridges, cableways and a zipline, a cave over 42 m deep, and the Chir-Chir Momo spring in the village centre. Guest houses have carved wooden columns and clay ovens.",
+    "translations": {
+      "uz": {
+        "name": "Chodak qishlogʻi",
+        "description": "Pop tumanidagi Chodaksoy boʻyidagi togʻ qishlogʻi; olimlar fikricha, bu yerda 4000 yildan ortiq vaqtdan beri odamlar yashaydi. Beshta sharshara (eng balandida shisha tomosha maydonchasi), osma koʻpriklar, osma yoʻllar va zipline, chuqurligi 42 metrdan ortiq gʻor, qishloq markazidagi Chir-Chir Momo bulogʻi bor. Mehmon uylarida oʻymakor yogʻoch ustunlar va tandirlar."
+      },
+      "ru": {
+        "name": "Кишлак Чадак",
+        "description": "Горный кишлак в Папском районе на реке Чадаксай; учёные считают, что люди живут здесь более 4000 лет. Пять водопадов (у самого высокого — стеклянная смотровая площадка), подвесные мосты, канатные дороги и зиплайн, пещера глубиной более 42 м и родник Чир-Чир Момо в центре села. В гостевых домах резные деревянные колонны и тандыры."
+      }
+    },
+    "category": "nature",
+    "tags": ["mountains", "waterfalls", "zipline", "cave", "guest-houses", "spring"],
+    "city": "Chodak",
+    "district": "Pop",
+    "region": "Namangan Region",
+    "address": null,
+    "location": {
+      "type": "Point",
+      "coordinates": [70.76833, 40.94972]
+    },
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://uz.kursiv.media/en/2025-08-16/life-among-mountain-folk-adrenaline-and-serenity-what-to-see-in-namangan-and-how-to-relax/",
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://uzbekistan.travel/en/i/namangan-en/",
+      "https://uz.wikipedia.org/wiki/Chodak"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "weeping-rock-chodak",
+    "name": "Weeping Rock",
+    "description": "A natural waterfall near Chodak fed by melting snow; its water is said never to freeze, even in winter.",
+    "translations": {
+      "uz": {
+        "name": "Yigʻlayotgan tosh",
+        "description": "Chodak yaqinidagi qor suvlaridan hosil boʻladigan tabiiy sharshara; aytishlaricha, uning suvi hatto qishda ham muzlamaydi."
+      },
+      "ru": {
+        "name": "Плачущая скала",
+        "description": "Природный водопад у Чадака, питаемый талыми снегами; говорят, его вода не замерзает даже зимой."
+      }
+    },
+    "category": "nature",
+    "tags": ["waterfall", "mountains"],
+    "city": "Chodak",
+    "district": "Pop",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://uzbekistan.travel/en/i/namangan-en/"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "nanay-village",
+    "name": "Nanay Village",
+    "description": "A mountain village in Yangiqoʻrgʻon district, 40 km from Namangan in the foothills of the Chatkal range, on the border and surrounded by Kyrgyzstan. Visitors come for picnics with mountain views, local qurut and kumis, cableways and ziplines, and stay in family guest houses with meals included.",
+    "translations": {
+      "uz": {
+        "name": "Nanay qishlogʻi",
+        "description": "Yangiqoʻrgʻon tumanidagi togʻ qishlogʻi, Namangandan 40 km uzoqlikda, Chotqol tizmasi etagida, chegarada va Qirgʻiziston bilan oʻralgan. Togʻ manzarali piknik, mahalliy qurut va qimiz, osma yoʻllar va zipline uchun kelishadi; ovqatli oilaviy mehmon uylarida tunash mumkin."
+      },
+      "ru": {
+        "name": "Кишлак Нанай",
+        "description": "Горный кишлак в Янгикурганском районе, в 40 км от Намангана, у подножия Чаткальского хребта, на границе и в окружении Кыргызстана. Сюда едут ради пикников с видом на горы, местного курта и кумыса, канатных дорог и зиплайнов; можно остановиться в семейных гостевых домах с питанием."
+      }
+    },
+    "category": "nature",
+    "tags": ["mountains", "village", "guest-houses", "zipline", "ecotourism"],
+    "city": "Nanay",
+    "district": "Yangiqoʻrgʻon",
+    "region": "Namangan Region",
+    "address": null,
+    "location": {
+      "type": "Point",
+      "coordinates": [71.70306, 41.51333]
+    },
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://uz.kursiv.media/en/2025-08-16/life-among-mountain-folk-adrenaline-and-serenity-what-to-see-in-namangan-and-how-to-relax/",
+      "https://uza.uz/en/posts/prospects-for-tourism-development-in-yangikurgan-19-06-2020",
+      "https://uz.wikipedia.org/wiki/Nanay"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "gova-village",
+    "name": "Gʻova Village",
+    "description": "A high-mountain village in Chust district, divided between Uzbekistan and Kyrgyzstan and usually reached by car from Chust. A fast, icy glacier river runs through it (not for swimming or drinking), and locals rent rooms and houses to overnight guests.",
+    "translations": {
+      "uz": {
+        "name": "Gʻova qishlogʻi",
+        "description": "Chust tumanidagi baland togʻ qishlogʻi, Oʻzbekiston va Qirgʻiziston oʻrtasida boʻlingan, odatda Chustdan mashinada boriladi. Qishloqdan tez va muzday muzlik daryosi oqib oʻtadi (choʻmilish va ichish tavsiya etilmaydi); mahalliy aholi tunash uchun xona va uy ijaraga beradi."
+      },
+      "ru": {
+        "name": "Кишлак Гова",
+        "description": "Высокогорный кишлак в Чустском районе, разделённый между Узбекистаном и Кыргызстаном; обычно сюда едут на машине из Чуста. Через село течёт быстрая ледяная ледниковая река (купаться и пить из неё нельзя), местные сдают гостям комнаты и дома на ночь."
+      }
+    },
+    "category": "nature",
+    "tags": ["mountains", "village", "river", "guest-houses"],
+    "city": "Gʻova",
+    "district": "Chust",
+    "region": "Namangan Region",
+    "address": null,
+    "location": {
+      "type": "Point",
+      "coordinates": [71.12556, 41.12639]
+    },
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://www.aviasales.uz/yolovchi/uz/article/guide-about-namangan",
+      "https://uz.wikipedia.org/wiki/G%CA%BBova"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "munchoqtepa",
+    "name": "Munchoqtepa (Ancient Pop)",
+    "description": "An archaeological site in Pop district where a joint Uzbek-Chinese expedition has excavated an ancient tomb; it is on the state programme of sites to be made into museums. Finds have been taken to a laboratory in Namangan for study.",
+    "translations": {
+      "uz": {
+        "name": "Munchoqtepa (Qadimgi Pop)",
+        "description": "Pop tumanidagi arxeologik yodgorlik: oʻzbek-xitoy qoʻshma ekspeditsiyasi bu yerda qadimiy maqbarani qazib oʻrgangan; muzeylashtiriladigan obyektlar dasturiga kiritilgan. Topilmalar oʻrganish uchun Namangandagi laboratoriyaga olib kelingan."
+      },
+      "ru": {
+        "name": "Мунчактепа (Древний Пап)",
+        "description": "Археологический памятник в Папском районе, где совместная узбекско-китайская экспедиция раскопала древнюю гробницу; включён в государственную программу музеефикации. Находки перевезены для изучения в лабораторию в Намангане."
+      }
+    },
+    "category": "archaeological",
+    "tags": ["excavation", "tomb", "ancient"],
+    "city": "Pop",
+    "district": "Pop",
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://uza.uz/ar/posts/10-dan-ortiq-yodgorlikda-arxeologik-dala-qidiruv-va-qazishma-ishlari-olib-borilmoqda_729734",
+      "https://yuz.uz/oz/news/munchoqtepa-topilmalari-namangan-shahriga-olib-kelindi"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "kamchik-pass",
+    "name": "Kamchik Pass",
+    "description": "The mountain pass on the scenic road into the Fergana Valley and Namangan. A mountain resort is planned in the Kamchiq area of Namangan region.",
+    "translations": {
+      "uz": {
+        "name": "Qamchiq dovoni",
+        "description": "Fargʻona vodiysi va Namanganga olib boradigan manzarali yoʻldagi togʻ dovoni. Namangan viloyatining Qamchiq hududida togʻ kurorti qurish rejalashtirilgan."
+      },
+      "ru": {
+        "name": "Перевал Камчик",
+        "description": "Горный перевал на живописной дороге в Ферганскую долину и Наманган. В районе Камчика в Наманганской области планируется горный курорт."
+      }
+    },
+    "category": "nature",
+    "tags": ["mountains", "pass", "scenic-road"],
+    "city": null,
+    "district": null,
+    "region": "Namangan Region",
+    "address": null,
+    "location": null,
+    "location_precise": false,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://www.orexca.com/uzbekistan/namangan.htm",
+      "https://daryo.uz/en/2026/04/06/uzbekistan-plans-kamchiq-mountain-resort-in-namangan-region/"
+    ],
+    "status": "active",
+    "source_type": "web_research"
+  },
+  {
+    "slug": "navoi-music-drama-theatre",
+    "name": "Alisher Navoi Theatre of Musical Drama and Comedy",
+    "description": "Namangan Regional Theatre of Musical Drama and Comedy, named after Alisher Navoi: the city's main theatre, staging musical dramas and comedies.",
+    "translations": {
+      "uz": {
+        "name": "Alisher Navoiy nomidagi musiqali drama va komediya teatri",
+        "description": "Alisher Navoiy nomidagi Namangan viloyat musiqali drama va komediya teatri: shaharning asosiy teatri, musiqali drama va komediya spektakllari qoʻyiladi."
+      },
+      "ru": {
+        "name": "Театр музыкальной драмы и комедии им. Алишера Навои",
+        "description": "Наманганский областной театр музыкальной драмы и комедии имени Алишера Навои: главный театр города, где ставят музыкальные драмы и комедии."
+      }
+    },
+    "category": "culture",
+    "tags": ["theatre", "performing-arts"],
+    "city": "Namangan",
+    "district": "Namangan city",
+    "region": "Namangan Region",
+    "address": "Usmon Nosir koʻchasi, 2, Namangan",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.676425, 41.0008878]
+    },
+    "location_precise": true,
+    "opening_hours": null,
+    "entry_fee": null,
+    "sources": [
+      "https://centrum-air.com/en/blogs/you-are-in-the-heart-of-namangan",
+      "https://www.openstreetmap.org/?mlat=41.0008878&mlon=71.676425"
+    ],
+    "status": "active",
+    "source_type": "web_research",
+    "model3d": {
+      "path": "models/navoi-music-drama-theatre.glb",
+      "format": "glb",
+      "size_bytes": 346052,
+      "triangles": 4704,
+      "heading_deg": 0,
+      "scale": 1
+    }
+  }
+]

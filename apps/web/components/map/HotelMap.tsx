@@ -1,6 +1,6 @@
 "use client";
 
-import type { Hotel, RestaurantSummary } from "@namgo/shared";
+import type { Hotel, RestaurantSummary, SightFeature } from "@namgo/shared";
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { LocateIcon } from "@/components/icons";
@@ -13,6 +13,8 @@ import { HotelPin } from "./HotelPin";
 import { MapSkeleton } from "./MapSkeleton";
 import { RestaurantCard } from "./RestaurantCard";
 import { RestaurantPin } from "./RestaurantPin";
+import { SightPin } from "./SightPin";
+import { SightPreview } from "./SightPreview";
 
 // MapLibre needs the browser, and is too big to load with the rest of the app
 const CityMap = dynamic(() => import("./CityMap").then((mod) => mod.CityMap), {
@@ -20,9 +22,14 @@ const CityMap = dynamic(() => import("./CityMap").then((mod) => mod.CityMap), {
   loading: () => <MapSkeleton hasPins />,
 });
 
-type HotelMapProps = { hotels: Hotel[]; restaurants: RestaurantSummary[] | null };
+type HotelMapProps = {
+  hotels: Hotel[];
+  restaurants: RestaurantSummary[] | null;
+  /** Sights with a 3D model */
+  sights: SightFeature[] | null;
+};
 
-export function HotelMap({ hotels, restaurants }: HotelMapProps) {
+export function HotelMap({ hotels, restaurants, sights }: HotelMapProps) {
   const {
     category,
     setCategory,
@@ -45,15 +52,23 @@ export function HotelMap({ hotels, restaurants }: HotelMapProps) {
     category === "restaurants"
       ? restaurants?.find((restaurant) => restaurant.slug === selectedId)
       : undefined;
+  const selectedSight =
+    category === "sights" ? sights?.find((sight) => sight.id === selectedId) : undefined;
   const pins = useMemo(() => {
-    const places = { hotels, restaurants: restaurants ?? [], sights: [] }[category];
+    if (category === "sights") {
+      return (sights ?? []).map((sight) => ({
+        id: sight.id,
+        position: sight.geometry.coordinates,
+      }));
+    }
+    const places = { hotels, restaurants: restaurants ?? [] }[category];
     return places.map((place) => ({ id: place.slug, position: place.location.coordinates }));
-  }, [category, hotels, restaurants]);
-  // null restaurants means the API doesn't serve them yet
+  }, [category, hotels, restaurants, sights]);
+  // null means the API doesn't serve them yet
   const comingSoon = {
     hotels: null,
     restaurants: restaurants ? null : t.map.restaurantsSoon,
-    sights: t.map.sightsSoon,
+    sights: sights ? null : t.map.sightsSoon,
   };
   const message = user.error ? t.map.locationErrors[user.error] : comingSoon[category];
 
@@ -74,8 +89,13 @@ export function HotelMap({ hotels, restaurants }: HotelMapProps) {
           userPosition={user.position}
           isFindingUser={location === "finding"}
           onUserFound={onUserFound}
+          landmarks={category === "sights" ? sights : null}
           renderPin={(id, detail) => {
             const isSelected = id === selectedId;
+            if (category === "sights") {
+              const sight = sights?.find((feature) => feature.id === id);
+              return sight && <SightPin sight={sight} detail={detail} isSelected={isSelected} />;
+            }
             if (category === "restaurants") {
               const restaurant = restaurants?.find(({ slug }) => slug === id);
               return (
@@ -139,6 +159,9 @@ export function HotelMap({ hotels, restaurants }: HotelMapProps) {
               />
             )}
           </div>
+        )}
+        {selectedSight && (
+          <SightPreview key={selectedSight.id} sight={selectedSight} onClose={() => select(null)} />
         )}
       </div>
     </div>

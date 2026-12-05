@@ -73,6 +73,14 @@ export const ru: Dictionary = {
       notFound: "Не удалось определить, где вы",
     },
   },
+  sight: {
+    model: (name: string) => `3D-модель: ${name}`,
+    close: "Закрыть",
+    loading: "Загружаем 3D-модель",
+    failed: "Не удалось загрузить 3D-модель",
+    hint: "Потяните, чтобы повернуть",
+    stylized: "Стилизованная модель, не точная копия",
+  },
   hotel: {
     types: {
       hotel: "Отель",
