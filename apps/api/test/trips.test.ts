@@ -6,6 +6,7 @@ import { createApp } from "../src/app.ts";
 import { client } from "../src/db.ts";
 import type { AskGuide } from "../src/guide.ts";
 import type { DishDoc, EventDoc, TemplateDoc } from "../src/i18n.ts";
+import { ensureIndexes } from "../src/indexes.ts";
 import { loadCatalog } from "../src/planner/catalog.ts";
 import { parseArrangeRequest, parseSharedTripRequest } from "../src/planner/validate.ts";
 import type { SightDoc } from "../src/sights.ts";
@@ -24,14 +25,25 @@ const sightDoc: SightDoc = {
   ...stored("s"),
   translations: { ru: { name: "Место s" } },
 };
-const eventDoc: EventDoc = { ...event("e"), translations: { ru: { title: "Событие e" } } };
+const eventDoc: EventDoc = {
+  ...event("e"),
+  translations: { ru: { title: "Событие e" } },
+};
 const dishDoc: DishDoc = {
   ...dish("d", { served_at: ["q"] }),
   translations: { ru: { name: "Блюдо" } },
 };
 
 beforeEach(async () => {
-  for (const name of ["sights", "events", "dishes", "restaurants", "hotels", "trip_templates"]) {
+  for (const name of [
+    "sights",
+    "events",
+    "dishes",
+    "restaurants",
+    "hotels",
+    "trip_templates",
+    "shared_trips",
+  ]) {
     await db.collection(name).deleteMany({});
   }
   await db.collection<SightDoc>("sights").insertMany([sightDoc, stored("other")]);
@@ -131,7 +143,13 @@ test("POST /trips/arrange places a picked dish at lunch", async () => {
   );
   assert.equal(res.status, 200);
   const trip = (await res.json()) as {
-    days: { stops: { kind: string; meal: string | null; dish: { slug: string } | null }[] }[];
+    days: {
+      stops: {
+        kind: string;
+        meal: string | null;
+        dish: { slug: string } | null;
+      }[];
+    }[];
   };
   assert.equal(trip.days.length, 1);
   const lunch = trip.days[0].stops.find((s) => s.meal === "lunch");
@@ -163,7 +181,10 @@ const bad: [string, unknown, string][] = [
     "41 picks",
     {
       prefs: prefs(),
-      picks: Array.from({ length: 41 }, (_, i) => ({ kind: "sight", slug: `s${i}` })),
+      picks: Array.from({ length: 41 }, (_, i) => ({
+        kind: "sight",
+        slug: `s${i}`,
+      })),
     },
     "picks",
   ],
@@ -185,7 +206,11 @@ const bad: [string, unknown, string][] = [
   ],
   [
     "dish on sight",
-    { prefs: prefs(), picks: [], layout: [[{ kind: "sight", slug: "s", dish: "d" }]] },
+    {
+      prefs: prefs(),
+      picks: [],
+      layout: [[{ kind: "sight", slug: "s", dish: "d" }]],
+    },
     "layout[0][0].dish",
   ],
   [
@@ -193,7 +218,17 @@ const bad: [string, unknown, string][] = [
     {
       prefs: prefs(),
       picks: [],
-      layout: [[{ kind: "meal", meal: "lunch", at: "restaurant", slug: "r", suggested: false }]],
+      layout: [
+        [
+          {
+            kind: "meal",
+            meal: "lunch",
+            at: "restaurant",
+            slug: "r",
+            suggested: false,
+          },
+        ],
+      ],
     },
     "suggested",
   ],
@@ -240,7 +275,11 @@ test("parseSharedTripRequest needs a layout and checks the hotel slug", async ()
     try {
       parseSharedTripRequest(body, now);
     } catch (error) {
-      return ((await (error as HTTPException).getResponse().json()) as { error: string }).error;
+      return (
+        (await (error as HTTPException).getResponse().json()) as {
+          error: string;
+        }
+      ).error;
     }
     return "";
   };
@@ -274,4 +313,111 @@ test("GET /trips/templates returns localized templates in rank order", async () 
     ],
   );
   assert.ok(body.every((t) => !("_id" in t) && !("translations" in t)));
+});
+
+const sharedLayout = [
+  [
+    { kind: "sight" as const, slug: "s" },
+    {
+      kind: "meal" as const,
+      meal: "lunch" as const,
+      at: "restaurant" as const,
+      slug: "q",
+      dish: "d",
+    },
+  ],
+];
+const share = (body: unknown) =>
+  app.request("/trips/shared", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+test("shared trips round-trip in the requested language", async () => {
+  const res = await share({ prefs: prefs(), layout: sharedLayout });
+  assert.equal(res.status, 201);
+  const { id } = (await res.json()) as { id: string };
+  const got = await app.request(`/trips/shared/${id}?lang=ru`);
+  assert.equal(got.status, 200);
+  const body = (await got.json()) as {
+    id: string;
+    prefs: unknown;
+    trip: {
+      layout: unknown;
+      days: { stops: { dish: { name: string } | null }[] }[];
+    };
+  };
+  assert.equal(body.id, id);
+  assert.deepEqual(body.prefs, prefs());
+  assert.deepEqual(body.trip.layout, sharedLayout);
+  assert.ok(body.trip.days[0].stops.some((stop) => stop.dish?.name === "Блюдо"));
+});
+
+test("shared trip ids are 12 base62 characters and differ", async () => {
+  const ids: string[] = [];
+  for (let i = 0; i < 2; i++) {
+    const res = await share({ prefs: prefs(), layout: sharedLayout });
+    ids.push(((await res.json()) as { id: string }).id);
+  }
+  assert.match(ids[0], /^[0-9A-Za-z]{12}$/);
+  assert.notEqual(ids[0], ids[1]);
+});
+
+test("shared trips store only the known fields", async () => {
+  const res = await share({
+    prefs: prefs(),
+    layout: sharedLayout,
+    hotel: "h",
+    note: "secret",
+  });
+  const { id } = (await res.json()) as { id: string };
+  const doc = await db.collection("shared_trips").findOne({ id });
+  assert.deepEqual(Object.keys(doc ?? {}).sort(), [
+    "_id",
+    "createdAt",
+    "hotel",
+    "id",
+    "layout",
+    "prefs",
+  ]);
+  assert.ok(doc?.createdAt instanceof Date);
+});
+
+test("shared trips reject bad bodies", async () => {
+  const res = await share({ prefs: prefs() });
+  assert.equal(res.status, 400);
+  const notJson = await app.request("/trips/shared", {
+    method: "POST",
+    body: "nope",
+  });
+  assert.equal(notJson.status, 400);
+  const big = await share({
+    prefs: prefs(),
+    layout: sharedLayout,
+    pad: "x".repeat(40 * 1024),
+  });
+  assert.equal(big.status, 413);
+});
+
+test("GET /trips/shared/:id returns 404 for unknown and malformed ids", async () => {
+  const unknown = await app.request("/trips/shared/AAAAAAAAAAAA");
+  assert.equal(unknown.status, 404);
+  assert.ok(await errorOf(unknown));
+  const wrong = await app.request("/trips/shared/short");
+  assert.equal(wrong.status, 404);
+  assert.ok(await errorOf(wrong));
+});
+
+test("ensureIndexes creates the expiry and unique indexes, and can run twice", async () => {
+  await ensureIndexes(db);
+  await ensureIndexes(db);
+  const indexes = await db.collection("shared_trips").indexes();
+  const expiry = indexes.find((index) => index.name === "createdAt_1");
+  assert.equal(expiry?.expireAfterSeconds, 31536000);
+  assert.equal(indexes.find((index) => index.name === "id_1")?.unique, true);
+  for (const name of ["dishes", "trip_templates"]) {
+    const slug = (await db.collection(name).indexes()).find((index) => index.name === "slug_1");
+    assert.equal(slug?.unique, true);
+  }
 });

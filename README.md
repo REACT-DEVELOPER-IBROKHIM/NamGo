@@ -106,6 +106,34 @@ curl "http://localhost:4000/sights/near?lat=41.0007&lng=71.6683&radius=50000"
 curl "http://localhost:4000/sights/akhsikent?lang=ru"
 ```
 
+## Dishes and trip planner API
+
+Dishes and trip templates come from `npm run seed`. Restaurants and hotels live only in Atlas, so a local database plans trips without meal suggestions, and a picked dish comes back in `unplaced` as `not_available`. Every endpoint takes `lang` (`en`, `uz` or `ru`, English by default).
+
+| Endpoint                | Returns                                                                     |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `GET /dishes`           | All dishes, sorted by name in the requested language                        |
+| `GET /dishes/:slug`     | One dish with the restaurants that serve it, or 404                         |
+| `POST /trips/arrange`   | A day-by-day trip for the given preferences and picks                       |
+| `GET /trips/templates`  | Ready-made trips in rank order                                              |
+| `POST /trips/shared`    | Saves a trip layout and returns 201 `{ "id" }`, a 12-character base62 id    |
+| `GET /trips/shared/:id` | `{ id, prefs, trip }`: the saved trip, arranged again in the language asked |
+
+- **Limits:** a body is at most 32 KB (413 above that), with up to 7 days, 10 people and 40 picks. Bad or non-JSON bodies return 400 with `{ "error": "..." }`. Unknown fields are ignored.
+- **Share links:** `POST /trips/shared` stores only `prefs`, `layout` and an optional `hotel` slug, never the text. `GET` re-arranges the layout against current data, so the text follows `lang`, and doesn't check dates, so past trips still open. An unknown or malformed id returns 404. Links expire 365 days after they are made.
+- The share-link expiry index (and unique `slug` indexes on `dishes` and `trip_templates`) is created on the first request after a deploy, and by `npm run seed`. Run `npm run seed` with the Atlas `MONGODB_URI` to create it ahead of time.
+
+```sh
+curl "http://localhost:4000/dishes?lang=ru"
+curl "http://localhost:4000/dishes/wedding-plov"
+curl -X POST "http://localhost:4000/trips/arrange?lang=uz" -H "content-type: application/json" \
+  -d '{"prefs":{"startDate":"2026-12-07","days":1,"people":2,"withKids":false,"withElders":false,"pace":"normal","budget":"mid","vegetarian":false,"interests":[]},"picks":[{"kind":"dish","slug":"wedding-plov"}]}'
+curl "http://localhost:4000/trips/templates?lang=en"
+curl -X POST "http://localhost:4000/trips/shared" -H "content-type: application/json" \
+  -d '{"prefs":{"startDate":"2026-12-07","days":1,"people":2,"withKids":false,"withElders":false,"pace":"normal","budget":"mid","vegetarian":false,"interests":[]},"layout":[[{"kind":"rest"}]]}'
+curl "http://localhost:4000/trips/shared/aB3dE5gH7jK9?lang=ru"
+```
+
 ## How changes ship
 
 1. Open a pull request. GitHub Actions runs lint, types, tests and builds, and Vercel posts a preview link.

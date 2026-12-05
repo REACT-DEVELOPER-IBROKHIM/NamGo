@@ -1,5 +1,6 @@
 import { client, db } from "./db.ts";
 import type { EventDoc, PlaceDoc, TrendingDoc } from "./i18n.ts";
+import { ensureIndexes } from "./indexes.ts";
 import { contacts, prices } from "./seed-guide.ts";
 import { dishes, eventTimes, templates } from "./seed-trips.ts";
 
@@ -287,4 +288,5 @@ for (const [slug, times] of Object.entries(eventTimes)) {
   );
   await db.collection("events").updateOne({ slug }, [{ $set: fillMissing }]);
 }
+await ensureIndexes(db);
 await client.close();
