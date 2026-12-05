@@ -7,7 +7,7 @@ export function HotelBadge({ kind, className = "" }: { kind: HotelBadgeKind; cla
   const t = useT();
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-pill bg-badge py-1.5 pr-3 pl-2 text-button-md text-on-dark shadow-md ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-pill bg-hotel py-1.5 pr-3 pl-2 text-button-md text-on-dark shadow-md ${className}`}
     >
       <BadgeIcon width={18} height={18} strokeWidth={2.4} />
       {t.hotel.badge[kind]}
