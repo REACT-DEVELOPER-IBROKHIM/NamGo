@@ -64,11 +64,12 @@ export function HotelMap({ hotels, restaurants, sights }: HotelMapProps) {
     const places = { hotels, restaurants: restaurants ?? [] }[category];
     return places.map((place) => ({ id: place.slug, position: place.location.coordinates }));
   }, [category, hotels, restaurants, sights]);
-  // null means the API doesn't serve them yet
+  // null means the API doesn't serve them yet. No sights means none has a 3D model in the
+  // database yet, which would otherwise leave an empty map
   const comingSoon = {
     hotels: null,
     restaurants: restaurants ? null : t.map.restaurantsSoon,
-    sights: sights ? null : t.map.sightsSoon,
+    sights: sights?.length ? null : t.map.sightsSoon,
   };
   const message = user.error ? t.map.locationErrors[user.error] : comingSoon[category];
 
