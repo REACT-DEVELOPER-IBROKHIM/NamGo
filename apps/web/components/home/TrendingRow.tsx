@@ -1,5 +1,6 @@
 import type { TripPick } from "@namgo/shared";
 import Image, { type StaticImageData } from "next/image";
+import type { ReactNode } from "react";
 import { RouteIcon, TrendIcon } from "@/components/icons";
 import { AddToTripButton } from "@/components/trip/AddToTripButton";
 import { cardPetalAt } from "./petals";
@@ -25,16 +26,20 @@ export function TrendingRow({
   title,
   cards,
   directions,
+  icon,
 }: {
   id: string;
   title: string;
+  /** Shown before the title */
+  icon?: ReactNode;
   cards: TrendingCard[];
   /** The button's label */
   directions: string;
 }) {
   return (
     <section aria-labelledby={id} className="pt-7.5">
-      <h2 id={id} className="px-5 pb-3.5 font-display text-section-title">
+      <h2 id={id} className="flex items-center gap-1 px-5 pb-3.5 font-display text-section-title">
+        {icon}
         {title}
       </h2>
       <ul className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 [scrollbar-width:none]">

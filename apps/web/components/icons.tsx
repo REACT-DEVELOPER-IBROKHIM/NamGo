@@ -58,6 +58,20 @@ export const TrendIcon = (props: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+// Two-tone flame for "Trending now": coral body, sun-yellow core
+export const FireIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg aria-hidden="true" width={28} height={28} viewBox="0 0 24 24" {...props}>
+    <path
+      className="fill-coral"
+      d="M12.6 2.2c.7 3.3 5.9 5.7 5.9 11.3a6.5 6.5 0 0 1-13 0c0-2.8 1.5-4.8 3-6.1.2 1.9 1.1 3.2 2.3 3.6-.4-3.2.1-6.1 1.8-8.8z"
+    />
+    <path
+      className="fill-sun"
+      d="M12 20.6a2.9 2.9 0 0 1-2.9-2.9c0-1.8 1.4-2.8 2.9-4.6 1.5 1.8 2.9 2.8 2.9 4.6a2.9 2.9 0 0 1-2.9 2.9z"
+    />
+  </svg>
+);
+
 export const ChevronIcon = (props: SVGProps<SVGSVGElement>) => (
   <Icon width={20} height={20} {...props}>
     <path d="M9 6l6 6-6 6" />
