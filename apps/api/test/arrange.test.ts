@@ -245,3 +245,124 @@ test("reasons follow the language", () => {
     assert.notEqual(reasons("en")[key], reasons("uz")[key], key);
   }
 });
+
+test("untimed events respect the pace cap and spill to the next day they run", () => {
+  const slugs = ["e1", "e2", "e3", "e4", "e5"];
+  const events = slugs.map((slug) =>
+    event(slug, { startDate: "2026-12-07", endDate: "2026-12-09", minutes: 60 }),
+  );
+  const trip = plan(
+    catalog({ events }),
+    prefs({ days: 3 }),
+    slugs.map((slug) => ({ kind: "event", slug })),
+  );
+  assert.deepEqual(
+    trip.days.map((d) => visits(d.stops).map((s) => s.slug)),
+    [["e1", "e2", "e3", "e4"], ["e5"], []],
+  );
+  assert.deepEqual(trip.unplaced, []);
+});
+
+test("an untimed event with no room on any day it runs has no room", () => {
+  const slugs = ["e1", "e2", "e3", "e4", "e5"];
+  const events = slugs.map((slug) => event(slug, { endDate: "2026-12-07", minutes: 60 }));
+  const trip = plan(
+    catalog({ events }),
+    prefs({ days: 2 }),
+    slugs.map((slug) => ({ kind: "event", slug })),
+  );
+  assert.equal(visits(trip.days[0].stops).length, 4);
+  assert.deepEqual(trip.unplaced, [{ pick: { kind: "event", slug: "e5" }, reason: "no_room" }]);
+});
+
+test("visits leave travel time to and from a located fixed event", () => {
+  // About 9 km north: a taxi at 25 km/h takes 22 minutes, plus 5 = 27
+  const far = event("far", {
+    location: at([CITY_CENTRE[0], CITY_CENTRE[1] + 0.081]),
+    startTime: "10:30",
+    minutes: 30,
+  });
+  const c = catalog({ sights: [sight("a"), sight("b")], events: [far] });
+  const trip = plan(c, prefs({ pace: "busy" }), [
+    ...sights("a", "b"),
+    { kind: "event", slug: "far" },
+  ]);
+  const stops = trip.days[0].stops;
+  // a ends 10:00 and needs 27 minutes to reach the event by 10:30; b starts 27 minutes after 11:00
+  assert.deepEqual(
+    stops.map((s) => [s.slug, s.start]),
+    [
+      ["a", "09:00"],
+      ["far", "10:30"],
+      ["b", "11:27"],
+    ],
+  );
+  assert.deepEqual(stops[0].travelNext, { mode: "taxi", minutes: 27 });
+  assert.deepEqual(stops[1].travelNext, { mode: "taxi", minutes: 27 });
+});
+
+test("the reviewer's probe: no visit sits closer to a far event than the taxi ride", () => {
+  const far = event("far", {
+    location: at([CITY_CENTRE[0], CITY_CENTRE[1] + 0.081]),
+    startTime: "10:30",
+    minutes: 60,
+  });
+  const c = catalog({ sights: [sight("a"), sight("b")], events: [far] });
+  const trip = plan(c, prefs(), [...sights("a", "b"), { kind: "event", slug: "far" }]);
+  // 09:30 would end at 10:30 with no time to ride there; 11:57 would run into lunch
+  assert.deepEqual(
+    trip.days[0].stops.map((s) => [s.slug, s.start]),
+    [
+      ["far", "10:30"],
+      ["a", "13:30"],
+      ["b", "14:30"],
+    ],
+  );
+});
+
+test("lunch is dropped when an event pushes it into dinner", () => {
+  const long = { name: "event" as const, start: toMinutes("12:00"), end: toMinutes("18:45") };
+  assert.deepEqual(
+    dayBlocks(prefs(), false, [long]).map((b) => [b.name, b.start, b.end]),
+    [
+      ["event", toMinutes("12:00"), toMinutes("18:45")],
+      ["dinner", toMinutes("18:45"), toMinutes("20:00")],
+    ],
+  );
+});
+
+test("travel to the next place skips a rest stop", () => {
+  const w1 = sight("w1");
+  const w2 = sight("w2", {
+    location: at(NORTH),
+    opening_hours: everyDay({ open: "15:00", close: "18:00" }),
+  });
+  const trip = plan(catalog({ sights: [w1, w2] }), prefs({ withElders: true }), sights("w1", "w2"));
+  const stops = trip.days[0].stops;
+  assert.deepEqual(
+    stops.map((s) => [s.kind, s.start]),
+    [
+      ["sight", "09:30"],
+      ["rest", "14:00"],
+      ["sight", "15:30"],
+    ],
+  );
+  assert.deepEqual(stops[0].travelNext, { mode: "taxi", minutes: 7 });
+  assert.equal(stops[1].travelNext, null);
+});
+
+test("fixed events at the same time come out the same whatever the pick order", () => {
+  const c = catalog({
+    events: [event("x", { startTime: "15:00" }), event("y", { startTime: "15:00" })],
+  });
+  const xy: TripPick[] = [
+    { kind: "event", slug: "x" },
+    { kind: "event", slug: "y" },
+  ];
+  const forward = plan(c, prefs(), xy);
+  assert.deepEqual(plan(c, prefs(), [...xy].reverse()), forward);
+  assert.deepEqual(
+    forward.days[0].stops.map((s) => s.slug),
+    ["x", "y"],
+  );
+});

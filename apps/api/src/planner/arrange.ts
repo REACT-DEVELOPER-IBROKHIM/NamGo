@@ -113,8 +113,9 @@ function addDays(date: string, days: number) {
 }
 
 /**
- * Steps 2 and 3: the trip's dates, each with its fixed blocks. Every picked event goes on the
- * first trip day it runs: at its start time when it has one, otherwise as a flexible visit.
+ * Steps 2 and 3: the trip's dates, each with its fixed blocks. An event with a start time is
+ * fixed on the first trip day it runs. One without goes as a flexible visit on the first day it
+ * runs that still has room, or has no room.
  */
 function planDays(prefs: TripPrefs, picks: Picks, copy: Reasons, unplaced: Unplaced): PlanDay[] {
   const days: PlanDay[] = Array.from({ length: prefs.days }, (_, i) => ({
@@ -124,17 +125,31 @@ function planDays(prefs: TripPrefs, picks: Picks, copy: Reasons, unplaced: Unpla
     visits: [],
   }));
 
-  for (const event of picks.events) {
+  const timed = picks.events.filter((event) => event.startTime);
+  const untimed = picks.events.filter((event) => !event.startTime);
+  for (const event of [...timed, ...untimed]) {
     const visit = eventVisit(event, copy);
-    const day = days.find((d) => visit.runsOn(d.date));
-    if (!day) unplaced.push({ pick: visit.pick, reason: "not_on_dates" });
-    else if (event.startTime) day.fixed.push({ visit, start: toMinutes(event.startTime) });
-    else day.visits.push(visit);
+    const running = days.filter((d) => visit.runsOn(d.date));
+    if (running.length === 0) {
+      unplaced.push({ pick: visit.pick, reason: "not_on_dates" });
+    } else if (event.startTime) {
+      running[0].fixed.push({ visit, start: toMinutes(event.startTime) });
+    } else {
+      const day = running.find((d) => room(d, prefs) > 0);
+      if (day) day.visits.push(visit);
+      else unplaced.push({ pick: visit.pick, reason: "no_room" });
+    }
   }
 
   for (const day of days) {
+    day.fixed.sort((a, b) => a.start - b.start || bySlug(a.visit, b.visit));
     const events = day.fixed.map(
-      ({ visit, start }): Block => ({ name: "event", start, end: start + visit.minutes }),
+      ({ visit, start }): Block => ({
+        name: "event",
+        start,
+        end: start + visit.minutes,
+        location: visit.location,
+      }),
     );
     day.blocks = dayBlocks(prefs, picks.hotel !== null, events);
   }
@@ -284,8 +299,9 @@ function buildDay(day: PlanDay, prefs: TripPrefs, copy: Reasons): TripDay {
   ];
   const stops = timed.sort((a, b) => a.start - b.start).map((t) => t.stop);
 
+  // Rest happens wherever the visitor is, so travel runs past it to the next place
   stops.forEach((current, i) => {
-    const next = stops[i + 1];
+    const next = stops.slice(i + 1).find((s) => s.kind !== "rest");
     if (current.location && next?.location) {
       current.travelNext = travel(distanceKm(current.location, next.location), prefs);
     }
