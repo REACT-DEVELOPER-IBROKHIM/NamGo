@@ -257,6 +257,8 @@ export const dishes: DishDoc[] = [
   },
   {
     // https://en.wikipedia.org/wiki/Sumalak (germinated wheat paste for Nowruz, spring only so lunch only)
+    // Seasonal: cooked only around Nowruz in March, so no restaurant is assumed to have it by
+    // cuisine. With no `served_by_cuisine` the planner reports it as not available.
     slug: "sumalak",
     name: "Sumalak",
     description: "Sweet paste of germinated wheat, cooked for Nowruz in spring.",
@@ -264,7 +266,7 @@ export const dishes: DishDoc[] = [
     vegetarian: true,
     price: null,
     served_at: [],
-    served_by_cuisine: UZ,
+    served_by_cuisine: [],
     source: "verified",
     translations: {
       uz: {

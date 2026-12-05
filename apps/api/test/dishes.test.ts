@@ -116,6 +116,14 @@ test("GET /dishes/:slug puts served_at first, then cuisine matches by rating", a
     detail.restaurants.map((r) => r.slug),
     ["beta", "gamma"],
   );
+  // Only places on the dish's own list are confirmed; cuisine matches are a guess
+  assert.deepEqual(
+    detail.restaurants.map((r) => [r.slug, r.confirmed]),
+    [
+      ["beta", true],
+      ["gamma", false],
+    ],
+  );
   for (const r of detail.restaurants) {
     assert.equal("alt_names" in r, false);
     assert.equal("links" in r, false);
@@ -130,6 +138,7 @@ test("GET /dishes/:slug matches cuisines whatever their case", async () => {
     detail.restaurants.map((r) => r.slug),
     ["gamma", "beta"],
   );
+  assert.ok(detail.restaurants.every((r) => r.confirmed === false));
 });
 
 test("GET /dishes/:slug returns 404 for an unknown dish", async () => {

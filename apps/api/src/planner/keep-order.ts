@@ -17,7 +17,14 @@ import type { Catalog } from "./catalog.ts";
 import { BLOCKS, PACES } from "./constants.ts";
 import type { Reasons } from "./copy.ts";
 import { distanceKm, travel } from "./geo.ts";
-import { alternatives, breakfastStop, mealStop, type Slot, suggestions } from "./meals.ts";
+import {
+  alternatives,
+  breakfastStop,
+  dishReason,
+  mealStop,
+  type Slot,
+  suggestions,
+} from "./meals.ts";
 import { eventVisit, hoursWarnings, linkTravel, restStop, sightVisit, visitStop } from "./stops.ts";
 import { addDays, type Block, dayBlocks, openFor, type Visit } from "./timeline.ts";
 
@@ -241,7 +248,7 @@ function restaurantMeal(
   const suggested = item.layout.suggested === true;
   const others = suggested ? suggestions(input.catalog.restaurants, used, slot, here, prefs) : [];
   const reason = dish
-    ? copy.serves(dish.name)
+    ? dishReason(dish, restaurant, copy)
     : suggested
       ? copy.suggested(restaurant.rating.average)
       : copy.picked;

@@ -102,8 +102,9 @@ export function planMeals(input: MealInput): TripStop[][] {
       if (open.length === 0) return null;
       // A place not yet on the trip comes first; one already on it only when no other is open
       const fresh = open.filter((r) => !inTrip(r));
-      return meal(nearest(fresh.length > 0 ? fresh : open, from(slot)), slot, {
-        reason: copy.serves(dish.name),
+      const place = nearest(fresh.length > 0 ? fresh : open, from(slot));
+      return meal(place, slot, {
+        reason: dishReason(dish, place, copy),
         dish: { slug: dish.slug, name: dish.name },
       });
     });
@@ -153,11 +154,24 @@ function fill(slots: Slot[], choose: (slot: Slot) => TripStop | null): UnplacedR
 /** Known places in the dish's own order, then any other with a matching cuisine */
 function servingPlaces(dish: Dish, restaurants: RestaurantSummary[]) {
   const known = dish.served_at.flatMap((slug) => restaurants.find((r) => r.slug === slug) ?? []);
-  const cuisines = dish.served_by_cuisine.map((c) => c.toLowerCase());
-  const byCuisine = restaurants.filter(
-    (r) => !known.includes(r) && r.cuisines.some((c) => cuisines.includes(c.toLowerCase())),
-  );
+  const byCuisine = restaurants.filter((r) => !known.includes(r) && matchedCuisine(dish, r));
   return [...known, ...byCuisine];
+}
+
+/** The dish's cuisine the restaurant matches, as the dish spells it; null when none does */
+function matchedCuisine(dish: Dish, restaurant: RestaurantSummary) {
+  const cuisines = restaurant.cuisines.map((c) => c.toLowerCase());
+  return dish.served_by_cuisine.find((c) => cuisines.includes(c.toLowerCase())) ?? null;
+}
+
+/**
+ * Why a dish is at a restaurant. "Serves" only when the restaurant is on the dish's own list;
+ * a cuisine match says it usually has the dish; any other place is the visitor's own choice
+ */
+export function dishReason(dish: Dish, restaurant: RestaurantSummary, copy: Reasons) {
+  if (dish.served_at.includes(restaurant.slug)) return copy.serves(dish.name);
+  const cuisine = matchedCuisine(dish, restaurant);
+  return cuisine === null ? copy.picked : copy.usuallyHas(dish.name, cuisine);
 }
 
 /** Open for the whole meal; null when the hours are unknown, which counts as open */

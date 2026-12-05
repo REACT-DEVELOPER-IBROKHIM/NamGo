@@ -1,4 +1,10 @@
-import type { Dish, DishDetail, Restaurant, RestaurantSummary } from "@namgo/shared";
+import type {
+  Dish,
+  DishDetail,
+  DishRestaurant,
+  Restaurant,
+  RestaurantSummary,
+} from "@namgo/shared";
 import { Hono } from "hono";
 import type { Db } from "mongodb";
 import { type DishDoc, localize, parseLocale } from "./i18n.ts";
@@ -31,9 +37,12 @@ export function dishRoutes(db: Db) {
       .find({ slug: { $in: dish.served_at } }, { projection: SUMMARY })
       .toArray();
     const knownBySlug = new Map(known.map((r) => [r.slug, r as RestaurantSummary]));
-    const found = dish.served_at.flatMap((slug) => knownBySlug.get(slug) ?? []);
+    const found: DishRestaurant[] = dish.served_at.flatMap((slug) => {
+      const restaurant = knownBySlug.get(slug);
+      return restaurant ? [{ ...restaurant, confirmed: true }] : [];
+    });
 
-    // Then any restaurant with a matching cuisine, best rated first
+    // Then any restaurant with a matching cuisine, best rated first: a guess, not confirmed
     if (found.length < MAX_RESTAURANTS && dish.served_by_cuisine.length) {
       const patterns = dish.served_by_cuisine.map((n) => new RegExp(`^${escapeRegex(n)}$`, "i"));
       const taken = found.map((r) => r.slug);
@@ -42,7 +51,7 @@ export function dishRoutes(db: Db) {
         .sort({ "rating.average": -1, slug: 1 })
         .limit(MAX_RESTAURANTS - found.length)
         .toArray();
-      found.push(...(byCuisine as RestaurantSummary[]));
+      found.push(...byCuisine.map((r) => ({ ...(r as RestaurantSummary), confirmed: false })));
     }
 
     return c.json<DishDetail>({ ...dish, restaurants: found.slice(0, MAX_RESTAURANTS) });

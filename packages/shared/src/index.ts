@@ -250,7 +250,9 @@ export type Dish = {
   served_by_cuisine: string[];
   source: DataSource;
 };
-export type DishDetail = Dish & { restaurants: RestaurantSummary[] };
+/** `confirmed` is true for places on the dish's `served_at` list, false for cuisine matches */
+export type DishRestaurant = RestaurantSummary & { confirmed: boolean };
+export type DishDetail = Dish & { restaurants: DishRestaurant[] };
 
 export type SightCategory =
   | "park"

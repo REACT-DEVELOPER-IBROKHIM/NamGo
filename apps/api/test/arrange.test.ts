@@ -404,7 +404,8 @@ test("a picked dish goes to the nearest open restaurant that serves it", () => {
   assert.equal(lunch.start, "12:30");
   assert.equal(lunch.minutes, 60);
   assert.equal(lunch.suggested, false);
-  assert.equal(lunch.reason, reasons("en").serves("Dish plov"));
+  // near only matches on cuisine, so the reason says it is a guess
+  assert.equal(lunch.reason, "Uzbek cuisine — usually has Dish plov");
   assert.deepEqual(lunch.location, CITY_CENTRE);
   assert.deepEqual(trip.layout[0], [
     { kind: "meal", meal: "lunch", at: "restaurant", slug: "near", dish: "plov" },
@@ -435,6 +436,49 @@ test("picked dishes go to different restaurants while unused ones are open", () 
     all.map((s) => s.slug),
     ["only", "only", "only", "only"],
   );
+});
+
+test("a dish says Serves only where it is known to be served, in every language", () => {
+  const plov = dish("plov", { meal: ["lunch", "dinner"], served_at: ["known"] });
+  const somsa = dish("somsa", { meal: ["lunch", "dinner"], served_by_cuisine: ["Uzbek"] });
+  const c = catalog({
+    dishes: [plov, somsa],
+    restaurants: [restaurant("known"), restaurant("guess", { cuisines: ["uzbek", "Turkish"] })],
+  });
+  const picks: TripPick[] = [
+    { kind: "dish", slug: "plov" },
+    { kind: "dish", slug: "somsa" },
+  ];
+  for (const locale of ["en", "uz", "ru"] as const) {
+    const trip = plan(c, prefs(), picks, locale);
+    const copy = reasons(locale);
+    assert.deepEqual(
+      meals(trip.days[0].stops).map((s) => [s.slug, s.reason]),
+      [
+        ["known", copy.serves("Dish plov")],
+        ["guess", copy.usuallyHas("Dish somsa", "Uzbek")],
+      ],
+      locale,
+    );
+    // The layout sent back gives the same reasons
+    const again = arrange(c, { prefs: prefs(), picks, layout: trip.layout }, locale);
+    assert.deepEqual(again.days, trip.days, locale);
+  }
+  // Common cuisines read naturally in every language; others keep the data's name
+  assert.equal(reasons("uz").usuallyHas("Osh", "Uzbek"), "Oʻzbek oshxonasi — odatda Osh boʻladi");
+  assert.equal(reasons("ru").usuallyHas("Плов", "uzbek"), "Узбекская кухня — обычно есть Плов");
+  assert.equal(reasons("ru").usuallyHas("Плов", "Fusion"), "Кухня: Fusion — обычно есть Плов");
+});
+
+test("sumalak, a spring dish, is not available on a planned trip", () => {
+  const c = catalog({
+    dishes: seedDishes.map(({ translations, ...d }) => d),
+    restaurants: [restaurant("uzbek")],
+  });
+  const trip = plan(c, prefs(), [{ kind: "dish", slug: "sumalak" }]);
+  assert.deepEqual(trip.unplaced, [
+    { pick: { kind: "dish", slug: "sumalak" }, reason: "not_available" },
+  ]);
 });
 
 test("a dish with no restaurant is not available and the plan still comes back", () => {
