@@ -535,12 +535,14 @@ test("suggestions rank near places first, then by rating, then by slug", () => {
 });
 
 test("a restaurant closed in the evening is never the dinner stop", () => {
+  // The picked noon place fills lunch, so day is still unused when dinner is suggested
+  const noon = restaurant("noon", { opening_hours: everyDay({ open: "12:00", close: "14:00" }) });
   const day = restaurant("day", { opening_hours: everyDay({ open: "09:00", close: "17:00" }) });
-  const trip = plan(catalog({ restaurants: [day] }), prefs({ budget: "economy", days: 2 }), []);
-  for (const tripDay of trip.days) {
-    assert.notEqual(mealOf(tripDay.stops, "dinner")?.slug, "day");
-  }
-  assert.equal(mealOf(trip.days[0].stops, "lunch")?.slug, "day");
+  const trip = plan(catalog({ restaurants: [noon, day] }), prefs({ budget: "economy" }), [
+    { kind: "restaurant", slug: "noon" },
+  ]);
+  assert.equal(mealOf(trip.days[0].stops, "lunch")?.slug, "noon");
+  assert.equal(mealOf(trip.days[0].stops, "dinner"), undefined);
 });
 
 test("a suggested meal never repeats a restaurant", () => {
