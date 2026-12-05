@@ -38,7 +38,7 @@ export function TrendingRow({
           return (
             <li
               key={card.slug}
-              className="flex w-40 shrink-0 snap-start flex-col gap-2.5 rounded-24 bg-card p-3"
+              className="relative flex w-40 shrink-0 snap-start flex-col gap-2.5 rounded-24 bg-card p-3"
             >
               <div
                 aria-hidden="true"
@@ -69,7 +69,15 @@ export function TrendingRow({
               </p>
               <p className="text-card-title">{card.title}</p>
               <p className="text-meta text-ink-muted">{card.meta}</p>
-              {card.pick && <AddToTripButton pick={card.pick} name={card.title} />}
+              {/* On the photo's corner, so dish cards stay as tall as place cards */}
+              {card.pick && (
+                <AddToTripButton
+                  pick={card.pick}
+                  name={card.title}
+                  tone="photo"
+                  className="absolute top-5 right-5"
+                />
+              )}
             </li>
           );
         })}

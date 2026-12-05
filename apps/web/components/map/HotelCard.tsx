@@ -91,7 +91,7 @@ export function HotelCard({ hotel, badge, onClose }: HotelCardProps) {
           href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
           target="_blank"
           rel="noreferrer"
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-coral text-button-md text-ink"
+          className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill bg-coral px-3 text-button-md whitespace-nowrap text-ink"
         >
           <RouteIcon />
           {t.hotel.directions}
@@ -99,7 +99,7 @@ export function HotelCard({ hotel, badge, onClose }: HotelCardProps) {
         {contacts.phone && (
           <a
             href={`tel:${contacts.phone.replaceAll(" ", "")}`}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-sand text-button-md"
+            className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill bg-sand px-3 text-button-md whitespace-nowrap"
           >
             <PhoneIcon />
             {t.hotel.call}

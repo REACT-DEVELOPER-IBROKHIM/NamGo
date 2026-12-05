@@ -109,8 +109,8 @@ export async function FestivalHero({ event, status }: { event: CityEvent; status
             href={`/events/${event.slug}/plan`}
             className="group flex h-14 min-w-0 flex-1 items-center justify-between rounded-pill bg-card pr-2 pl-5.5 text-ink transition-transform duration-150 ease-out motion-safe:active:scale-[0.98]"
           >
-            <span className="text-card-title">{t.event.planVisit}</span>
-            <span className="flex size-10.5 items-center justify-center rounded-pill bg-ink text-on-dark transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-1">
+            <span className="truncate text-card-title">{t.event.planVisit}</span>
+            <span className="flex size-10.5 flex-none items-center justify-center rounded-pill bg-ink text-on-dark transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-1">
               <ArrowIcon />
             </span>
           </Link>
@@ -118,6 +118,7 @@ export async function FestivalHero({ event, status }: { event: CityEvent; status
             pick={{ kind: "event", slug: event.slug }}
             name={event.title}
             tone="dark"
+            size="lg"
           />
         </div>
       )}

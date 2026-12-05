@@ -43,9 +43,11 @@ export function EventRow({ event, index, locale }: Props) {
           {formatDateRange(event.startDate, event.endDate, locale)} · {event.venueName}
         </p>
       </div>
-      <div className="relative z-10 flex-none">
-        <AddToTripButton pick={{ kind: "event", slug: event.slug }} name={event.title} />
-      </div>
+      <AddToTripButton
+        pick={{ kind: "event", slug: event.slug }}
+        name={event.title}
+        className="relative z-10"
+      />
       <ChevronIcon className="flex-none transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-0.5" />
     </article>
   );
