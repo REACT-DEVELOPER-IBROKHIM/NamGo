@@ -5,6 +5,7 @@
 **Goal:** Visitors can plan their Namangan trip on the "My trip" tab without help. They start from a ready-made trip or choose places themselves, answer five one-tap questions, then get a day-by-day plan. They can edit it with Undo, see it in their language, share it as a link, and print it.
 
 **Architecture:**
+
 - **Planning happens on the API.** The `/trips` and `/dishes` endpoints from PR #33 do all the arranging. The web app never arranges anything itself.
 - **Only server code calls the API.** Client components use server actions in `lib/trip/actions.ts`.
 - **The trip lives on the phone.** A persisted Zustand store holds the picks, preferences, layout and the cached `Trip`.
@@ -12,6 +13,7 @@
 - **Shared links are stored by the API.** They are read on the server by the existing `/itinerary/[id]` route.
 
 **Tech Stack:**
+
 - Next.js 16 App Router, React 19, Tailwind 4, Zustand 5 with `persist`
 - `node --test` for the web's pure functions in `lib/**/*.test.ts`
 - Hono and the real MongoDB for the API task
@@ -49,24 +51,24 @@
 
 ## File Structure
 
-| File | Responsibility |
-|---|---|
-| `apps/api/src/planner/keep-order.ts` | Task 1 only: the two fixes left over from PR 1 |
-| `apps/web/lib/api.ts` | Fetch functions for dishes, templates, arrange, share and shared trips |
-| `apps/web/lib/trip/actions.ts` | `"use server"`: `arrangeTripAction`, `shareTripAction` |
-| `apps/web/lib/trip/dates.ts` (+ test) | Date maths: trip dates, overlap, festival templates, copy start |
-| `apps/web/lib/trip/state.ts` (+ test) | Pure trip state: picks, default prefs, sanitize, apply results |
-| `apps/web/lib/trip/store.ts` | Zustand store with `persist`, undo, hydration |
-| `apps/web/lib/trip/edit.ts` (+ test) | Pure layout edits: move, move to day, remove, swap |
-| `apps/web/lib/trip/suggest.ts` (+ test) | "Suggested for you" lists on the pick screen |
-| `apps/web/lib/trip/names.ts` (+ test) | Display names for picks, built from catalogs |
-| `apps/web/components/trip/*` | UI: TripHydrator, AddToTripButton, UndoToast, TripScreen, TemplateCard, PickList, StepScreen, DayTabs, StopRow, TravelLeg, CostCard, ShareSheet, PickCard, PlanMap |
-| `apps/web/app/(tabs)/trip/page.tsx` | Server: loads catalogs and renders `TripScreen` |
-| `apps/web/app/(screens)/trip/setup/[step]/page.tsx` | The five setup steps |
-| `apps/web/app/(screens)/trip/pick/page.tsx` | Sights, Dishes and Events tabs |
-| `apps/web/app/(screens)/dishes/[slug]/page.tsx` | Dish detail with "Where to eat it" |
-| `apps/web/app/(screens)/itinerary/[id]/page.tsx` | Read-only shared plan with "Copy to my trip" |
-| `apps/web/app/(screens)/events/[id]/plan/page.tsx` | Redirects to setup with the event picked |
+| File                                                | Responsibility                                                                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/api/src/planner/keep-order.ts`                | Task 1 only: the two fixes left over from PR 1                                                                                                                     |
+| `apps/web/lib/api.ts`                               | Fetch functions for dishes, templates, arrange, share and shared trips                                                                                             |
+| `apps/web/lib/trip/actions.ts`                      | `"use server"`: `arrangeTripAction`, `shareTripAction`                                                                                                             |
+| `apps/web/lib/trip/dates.ts` (+ test)               | Date maths: trip dates, overlap, festival templates, copy start                                                                                                    |
+| `apps/web/lib/trip/state.ts` (+ test)               | Pure trip state: picks, default prefs, sanitize, apply results                                                                                                     |
+| `apps/web/lib/trip/store.ts`                        | Zustand store with `persist`, undo, hydration                                                                                                                      |
+| `apps/web/lib/trip/edit.ts` (+ test)                | Pure layout edits: move, move to day, remove, swap                                                                                                                 |
+| `apps/web/lib/trip/suggest.ts` (+ test)             | "Suggested for you" lists on the pick screen                                                                                                                       |
+| `apps/web/lib/trip/names.ts` (+ test)               | Display names for picks, built from catalogs                                                                                                                       |
+| `apps/web/components/trip/*`                        | UI: TripHydrator, AddToTripButton, UndoToast, TripScreen, TemplateCard, PickList, StepScreen, DayTabs, StopRow, TravelLeg, CostCard, ShareSheet, PickCard, PlanMap |
+| `apps/web/app/(tabs)/trip/page.tsx`                 | Server: loads catalogs and renders `TripScreen`                                                                                                                    |
+| `apps/web/app/(screens)/trip/setup/[step]/page.tsx` | The five setup steps                                                                                                                                               |
+| `apps/web/app/(screens)/trip/pick/page.tsx`         | Sights, Dishes and Events tabs                                                                                                                                     |
+| `apps/web/app/(screens)/dishes/[slug]/page.tsx`     | Dish detail with "Where to eat it"                                                                                                                                 |
+| `apps/web/app/(screens)/itinerary/[id]/page.tsx`    | Read-only shared plan with "Copy to my trip"                                                                                                                       |
+| `apps/web/app/(screens)/events/[id]/plan/page.tsx`  | Redirects to setup with the event picked                                                                                                                           |
 
 ---
 
@@ -75,6 +77,7 @@
 These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 
 **Files:**
+
 - Modify: `apps/api/src/planner/keep-order.ts` (`reportCut`, and the `late` line in the day loop)
 - Test: `apps/api/test/arrange.test.ts`
 
@@ -92,10 +95,12 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 ### Task 2: Data access, dates and plan text sizes
 
 **Files:**
+
 - Modify: `apps/web/lib/api.ts`, `apps/web/app/styles/tokens.css`
 - Create: `apps/web/lib/trip/actions.ts`, `apps/web/lib/trip/dates.ts`, `apps/web/lib/trip/dates.test.ts`
 
 **Interfaces (Produces):**
+
 - `lib/api.ts`. Each function uses the existing `localized` helper for `lang`, except `shareTrip`:
   - `getDishes(): Promise<Dish[]>`
   - `getDish(slug: string): Promise<DishDetail | null>` (a 404 gives `null`)
@@ -128,12 +133,15 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 ### Task 3: Trip state and the persisted store
 
 **Files:**
+
 - Create: `apps/web/lib/trip/state.ts`, `apps/web/lib/trip/state.test.ts`, `apps/web/lib/trip/store.ts`, `apps/web/components/trip/TripHydrator.tsx`
 - Modify: `apps/web/app/layout.tsx` (mount `<TripHydrator />` once)
 
 **Interfaces (Produces):**
+
 - `state.ts`:
   - The state type:
+
     ```ts
     export type TripState = {
       picks: TripPick[];
@@ -192,6 +200,7 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 **Files:** Create `apps/web/lib/trip/edit.ts` and `apps/web/lib/trip/edit.test.ts`.
 
 **Interfaces (Produces).** All functions are pure, return a new layout, and return the same layout unchanged when the move is impossible:
+
 - `MAX_STOPS_PER_DAY = 12`
 - `moveUp(layout, day, index)` and `moveDown(layout, day, index)` work within a day. At the edges they change nothing.
 - `moveToDay(layout, day, index, toDay)` appends the stop to `toDay`. It is refused when `toDay` already has 12 stops or doesn't exist.
@@ -216,6 +225,7 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 ### Task 5: "Add to my trip" and Undo
 
 **Files:**
+
 - Create: `apps/web/components/trip/AddToTripButton.tsx`, `apps/web/components/trip/UndoToast.tsx`
 - Modify:
   - `apps/web/components/home/TrendingRow.tsx`
@@ -227,6 +237,7 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
   - `apps/web/app/(tabs)/layout.tsx` and `apps/web/app/(screens)/layout.tsx` (mount `UndoToast`)
 
 **Interfaces (Produces):**
+
 - `AddToTripButton({ pick, name, tone?: "light" | "dark" })` is a client component:
   - Before `hydrated`, it renders disabled.
   - It has `aria-pressed={hasPick}`, a 48px height and a pill shape.
@@ -240,6 +251,7 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
   - To trigger it, add a `toastAt: number | null` field to the store, not persisted, which `commit` and `toggle` (on removal) set to `Date.now()`.
 
 **Changes:**
+
 - **`TrendingRow`:** each card gets `<AddToTripButton pick={{kind:"dish", slug:item.slug}} name={item.dish} />` under the place name. The row stays a server component.
 - **`EventRow`:** switch to the stretched-link layout `FestivalHero` uses:
   - The `<li>` content becomes an `<article className="relative isolate ...">`.
@@ -256,12 +268,14 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 ### Task 6: My trip tab (empty state, ready-made trips, picks list)
 
 **Files:**
+
 - Create:
   - `apps/web/lib/trip/names.ts`, `apps/web/lib/trip/names.test.ts`
   - `apps/web/components/trip/TripScreen.tsx`, `TemplateCard.tsx`, `PickList.tsx`
 - Modify: `apps/web/app/(tabs)/trip/page.tsx` and the dictionaries
 
 **Interfaces:**
+
 - `names.ts`: `pickKey(pick: TripPick): string` gives `"kind:slug"`. `buildNames(catalogs: { dishes?: Dish[]; sights?: {slug,name}[]; events?: CityEvent[]; restaurants?: {slug,name}[]; hotels?: {slug,name}[] }): Record<string, string>`.
 - `page.tsx` (server) loads, in parallel:
   - `getTripTemplates()`, `getEvents()`, `getDishes()`, `getSights()`, `getRestaurants()` and `getHotels()`, each `.catch(orNull)` as in `app/(tabs)/map/page.tsx`
@@ -289,10 +303,12 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 ### Task 7: The five setup steps
 
 **Files:**
+
 - Create: `apps/web/app/(screens)/trip/setup/[step]/page.tsx`, `apps/web/components/trip/StepScreen.tsx`
 - Modify: `apps/web/app/(screens)/events/[id]/plan/page.tsx` and the dictionaries
 
 **Interfaces:**
+
 - `STEPS = ["when", "who", "pace", "budget", "food"] as const`. An unknown step calls `notFound()`. The page passes `step`, `today` and `searchParams.pick` to `StepScreen`.
 - `StepScreen` (client) works on a draft `TripPrefs`, starting from the store's `prefs ?? defaultPrefs(today)`.
 - On mount, when `pick` is `"event:<slug>"`, it adds that event pick if it's missing.
@@ -318,10 +334,12 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 ### Task 8: The plan view
 
 **Files:**
+
 - Create: `apps/web/components/trip/PlanView.tsx`, `DayTabs.tsx`, `StopRow.tsx`, `TravelLeg.tsx`, `CostCard.tsx`
 - Modify: `TripScreen.tsx` and the dictionaries
 
 **Interfaces:**
+
 - `PlanView({ trip, names, usdRate, readOnly? })`. When `readOnly`, it hides every edit control; the itinerary page (Task 10) uses this.
 - **Summary chip:** "2 days from Dec 5 · 2 people · Mid budget", built with `formatDay`, plus a **Change** link to `/trip/setup/when`.
 - **`DayTabs`:** one large tab per day, labelled "Day 1 · Sat" (the weekday from `trip.days[i].date`, in the UI locale), with `role="tablist"`. Every day is rendered; days that aren't selected get `hidden print:block`.
@@ -379,6 +397,7 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 ### Task 9: Pick screen and dish detail
 
 **Files:**
+
 - Create:
   - `apps/web/lib/trip/suggest.ts`, `apps/web/lib/trip/suggest.test.ts`
   - `apps/web/app/(screens)/trip/pick/page.tsx`, `apps/web/components/trip/PickCard.tsx`
@@ -386,6 +405,7 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 - Modify: the dictionaries
 
 **Interfaces:**
+
 - **`suggest.ts`:**
   - `suggestDishes(dishes: Dish[], trendingSlugs: string[]): Dish[]` puts the trending dishes first, in trending order, up to 4.
   - `suggestSights(sights: {slug; category; location_precise}[], prefs: TripPrefs | null): typeof sights` keeps only precise sights. It puts `park` first when `withKids` is set, and `historical`/`religious` first otherwise, up to 4. Ties are broken by slug.
@@ -411,10 +431,12 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 ### Task 10: Share, the shared plan, and print
 
 **Files:**
+
 - Create: `apps/web/components/trip/ShareSheet.tsx`, `apps/web/lib/trip/share.ts`, `apps/web/lib/trip/share.test.ts`
 - Modify: `apps/web/app/(screens)/itinerary/[id]/page.tsx`, `apps/web/app/globals.css`, `PlanView.tsx` and the dictionaries
 
 **Interfaces:**
+
 - **`share.ts`:**
   - `shareUrl(origin: string, id: string): string` gives `${origin}/itinerary/${id}`.
   - `telegramUrl(url: string, text: string): string` gives `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`.
@@ -441,10 +463,12 @@ These carry out Rulings 28 and 30 of PR 1. Both are backward compatible.
 ### Task 11: Plan map
 
 **Files:**
+
 - Create: `apps/web/components/trip/PlanMap.tsx`
 - Modify: `PlanView.tsx` and the dictionaries
 
 **Interfaces:**
+
 - `PlanMap({ day: TripDay })` (client) reuses `CityMap` from `components/map/CityMap.tsx`:
   - `pins` are the day's stops that have a `location`. Each pin's `id` is `String(index + 1)`.
   - `renderPin` draws a numbered circle (48px touch target) with the stop's title as its accessible label.
