@@ -1,5 +1,5 @@
 import { client, db } from "./db.ts";
-import type { EventDoc, PlaceDoc, TrendingDoc, TrendingPlaceDoc } from "./i18n.ts";
+import type { CitySpotDoc, EventDoc, PlaceDoc, TrendingDoc, TrendingPlaceDoc } from "./i18n.ts";
 import { ensureIndexes } from "./indexes.ts";
 import { contacts, prices } from "./seed-guide.ts";
 import { demoSights, dishes, eventTimes, templates } from "./seed-trips.ts";
@@ -91,6 +91,7 @@ const events: EventDoc[] = [
     venueName: "City streets",
     description: "Decorated cars open the festival with a parade through the city.",
     source: "demo",
+    parentSlug: "flower-festival-2026",
     translations: {
       uz: {
         title: "Ochilish avtoparadi",
@@ -114,6 +115,7 @@ const events: EventDoc[] = [
     venueName: "Babur Park",
     description: "Open-air concerts in the park after sunset.",
     source: "demo",
+    parentSlug: "flower-festival-2026",
     translations: {
       uz: {
         title: "Kechki konsertlar",
@@ -137,6 +139,7 @@ const events: EventDoc[] = [
     venueName: "Festival grounds",
     description: "Designers show new collections as part of the festival program.",
     source: "demo",
+    parentSlug: "flower-festival-2026",
     translations: {
       uz: {
         title: "Moda haftaligi 2026",
@@ -161,6 +164,7 @@ const events: EventDoc[] = [
     venueName: "Festival grounds",
     description: "A guided walk past the biggest flower compositions, camera in hand.",
     source: "demo",
+    parentSlug: "flower-festival-2026",
     translations: {
       uz: {
         title: "Gullar orasida fotosayr",
@@ -308,7 +312,8 @@ const trending: TrendingDoc[] = [
     dish: "Moshkichiri",
     placeName: "Demo Moshkichiri House",
     label: "Cold-weather pick",
-    rank: 5,
+    // 0 puts it ahead of the others this season without renumbering them
+    rank: 0,
     source: "demo",
     translations: {
       uz: { dish: "Moshkichiri", placeName: "Demo Moshkichiri markazi", label: "Sovuq kun taomi" },
@@ -317,7 +322,7 @@ const trending: TrendingDoc[] = [
   },
 ];
 
-// Demo picks; slugs match the sights so a card can link to its sight later
+// Demo picks; slugs match the sights. Points come from OpenStreetMap
 const trendingPlaces: TrendingPlaceDoc[] = [
   {
     slug: "afsonalar-vodiysi",
@@ -326,6 +331,7 @@ const trendingPlaces: TrendingPlaceDoc[] = [
     label: "Busy evenings",
     rank: 1,
     source: "demo",
+    location: { type: "Point", coordinates: [71.6177902, 41.0031074] },
     translations: {
       uz: { name: "Afsonalar vodiysi", area: "Namangan shahri", label: "Kechqurun gavjum" },
       ru: { name: "Парк «Афсоналар водийси»", area: "г. Наманган", label: "Оживлённо вечером" },
@@ -338,6 +344,7 @@ const trendingPlaces: TrendingPlaceDoc[] = [
     label: "Hot this week",
     rank: 2,
     source: "demo",
+    location: { type: "Point", coordinates: [71.6717447, 40.9967872] },
     translations: {
       uz: { name: "Bobur bogʻi", area: "Shahar markazi", label: "Bu hafta ommabop" },
       ru: { name: "Парк Бабура", area: "Центр города", label: "Хит недели" },
@@ -350,6 +357,7 @@ const trendingPlaces: TrendingPlaceDoc[] = [
     label: "Morning favourite",
     rank: 3,
     source: "demo",
+    location: { type: "Point", coordinates: [71.6794806, 41.0012365] },
     translations: {
       uz: { name: "Chorsu bozori", area: "Shahar markazi", label: "Ertalabki sevimli joy" },
       ru: { name: "Базар Чорсу", area: "Центр города", label: "Любимое место утром" },
@@ -362,6 +370,7 @@ const trendingPlaces: TrendingPlaceDoc[] = [
     label: "Most saved",
     rank: 4,
     source: "demo",
+    location: { type: "Point", coordinates: [71.6811578, 41.0025607] },
     translations: {
       uz: { name: "Mulla Qirgʻiz madrasasi", area: "Shahar markazi", label: "Eng koʻp saqlangan" },
       ru: { name: "Медресе Мулла Киргиз", area: "Центр города", label: "Чаще сохраняют" },
@@ -374,9 +383,64 @@ const trendingPlaces: TrendingPlaceDoc[] = [
     label: "Rising",
     rank: 5,
     source: "demo",
+    location: { type: "Point", coordinates: [71.6843936, 40.9991282] },
     translations: {
       uz: { name: "Xoʻja Amin maqbarasi", area: "Shahar markazi", label: "Ommalashmoqda" },
       ru: { name: "Мавзолей Ходжа Амина", area: "Центр города", label: "На подъёме" },
+    },
+  },
+];
+
+// Beyond the festival. Chust's point is the town; the dish and Afsona Land are found by name
+const spots: CitySpotDoc[] = [
+  {
+    slug: "akhsikent",
+    name: "Ancient Akhsikent",
+    kind: "Ancient city",
+    area: "Toʻraqoʻrgʻon",
+    rank: 1,
+    source: "demo",
+    location: { type: "Point", coordinates: [71.4523497, 40.8867156] },
+    translations: {
+      uz: { name: "Qadimgi Axsikent", kind: "Qadimiy shahar", area: "Toʻraqoʻrgʻon" },
+      ru: { name: "Древний Ахсикент", kind: "Древний город", area: "Туракурган" },
+    },
+  },
+  {
+    slug: "chust-knives",
+    name: "Chust knives",
+    kind: "Craft",
+    area: "Chust",
+    rank: 2,
+    source: "demo",
+    location: { type: "Point", coordinates: [71.24028, 40.99778] },
+    translations: {
+      uz: { name: "Chust pichoqlari", kind: "Hunarmandchilik", area: "Chust" },
+      ru: { name: "Чустские ножи", kind: "Ремесло", area: "Чуст" },
+    },
+  },
+  {
+    slug: "chust-osh",
+    name: "Chust plov",
+    kind: "Local dish",
+    area: "Chust",
+    rank: 3,
+    source: "demo",
+    translations: {
+      uz: { name: "Chust oshi", kind: "Mahalliy taom", area: "Chust" },
+      ru: { name: "Чустский плов", kind: "Местное блюдо", area: "Чуст" },
+    },
+  },
+  {
+    slug: "afsona-land",
+    name: "Afsona Land",
+    kind: "Amusement park",
+    area: "Namangan city",
+    rank: 4,
+    source: "demo",
+    translations: {
+      uz: { name: "Afsona Land", kind: "Attraksionlar bogʻi", area: "Namangan shahri" },
+      ru: { name: "Afsona Land", kind: "Парк аттракционов", area: "г. Наманган" },
     },
   },
 ];
@@ -401,6 +465,7 @@ await insertMissing("places", places);
 await insertMissing("events", events);
 await insertMissing("trending", trending);
 await insertMissing("trending_places", trendingPlaces);
+await insertMissing("city_spots", spots);
 await insertMissing("dishes", dishes);
 await insertMissing("trip_templates", templates);
 await insertMissing("sights", demoSights);
