@@ -64,6 +64,7 @@ export const ru: Dictionary = {
     restaurantsSoon: "Рестораны скоро появятся",
     sights: "Достопримечательности",
     sightsSoon: "Достопримечательности скоро появятся",
+    places: "Места",
     satellite: "Спутник",
     locate: "Показать, где я",
     youAreHere: "Вы здесь",

@@ -60,6 +60,7 @@ export const uz: Dictionary = {
     restaurantsSoon: "Restoranlar tez kunda",
     sights: "Diqqatga sazovor joylar",
     sightsSoon: "Diqqatga sazovor joylar tez kunda",
+    places: "Joylar",
     satellite: "Sputnik",
     locate: "Joylashuvimni koʻrsatish",
     youAreHere: "Siz shu yerdasiz",

@@ -83,6 +83,16 @@ export const LandmarkIcon = (props: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+// Four circles, like the category circles the places button opens
+export const PlacesIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon {...props}>
+    <circle cx="7" cy="7" r="3" />
+    <circle cx="17" cy="7" r="3" />
+    <circle cx="7" cy="17" r="3" />
+    <circle cx="17" cy="17" r="3" />
+  </Icon>
+);
+
 export const StarIcon = (props: SVGProps<SVGSVGElement>) => (
   <Icon width={14} height={14} fill="currentColor" className="text-sun" {...props}>
     <path d="M12 4l2.5 5.1 5.5.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z" />

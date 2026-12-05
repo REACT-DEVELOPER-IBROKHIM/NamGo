@@ -55,6 +55,7 @@ export const en = {
     restaurantsSoon: "Restaurants coming soon",
     sights: "Sights",
     sightsSoon: "Sights coming soon",
+    places: "Places",
     satellite: "Satellite",
     locate: "Show my location",
     youAreHere: "You are here",
