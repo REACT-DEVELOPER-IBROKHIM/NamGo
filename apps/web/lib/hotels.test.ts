@@ -16,6 +16,11 @@ test("topRatedSlugs ranks by rating, then by reviews", () => {
   assert.deepEqual(topRatedSlugs(hotels, 3), ["c", "b", "d"]);
 });
 
+test("topRatedSlugs drops a hotel without the badge and moves no other one up", () => {
+  const hotels = [hotel("leore-hotel", 5, 50), hotel("b", 4.9, 100), hotel("c", 4.8, 100)];
+  assert.deepEqual(topRatedSlugs(hotels, 2), ["b"]);
+});
+
 test("topRatedSlugs leaves out hotels with too few reviews or no rating", () => {
   const hotels = [hotel("few", 5, 3), hotel("none", null, 0), hotel("ok", 4, 25)];
   assert.deepEqual(topRatedSlugs(hotels), ["ok"]);
