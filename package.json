@@ -13,6 +13,7 @@
     "db": "docker start namgo-mongo || docker run -d --name namgo-mongo -p 127.0.0.1:27017:27017 -v namgo-mongo:/data/db mongo:8",
     "seed": "npm run seed -w @namgo/api",
     "seed:sights": "npm run seed:sights -w @namgo/api",
+    "seed:atms": "npm run seed:atms -w @namgo/api",
     "lint": "biome ci .",
     "format": "biome check --write .",
     "typecheck": "npm run typecheck --workspaces --if-present",

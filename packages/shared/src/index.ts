@@ -346,3 +346,22 @@ export type SightCategoryList = {
   data: FilterOption<SightCategory>[];
   meta: { total: number };
 };
+
+/** An ATM in Namangan city. Points come from OpenStreetMap */
+export type Atm = {
+  /** Unique and URL-safe */
+  slug: string;
+  /** The bank or payment network that runs it, as its brand is written, e.g. "Ipak Yo'li Bank" */
+  bank: string;
+  /** GeoJSON order: [lng, lat] */
+  location: { type: "Point"; coordinates: [number, number] };
+  /** Open 24 hours is 00:00 to 24:00 every day. null when no source gives the hours */
+  opening_hours: OpeningHours | null;
+  /** The bank's helpline, as written, e.g. "+998 78 140 69 00". null when unknown */
+  phone: string | null;
+  /** The OpenStreetMap page of the point */
+  source: string;
+};
+
+/** What GET /atms returns: every ATM, sorted by bank */
+export type AtmList = { data: Atm[]; meta: { total: number } };

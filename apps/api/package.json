@@ -6,6 +6,7 @@
     "dev": "node --env-file-if-exists=.env --watch src/server.ts",
     "seed": "node --env-file-if-exists=.env src/seed.ts",
     "seed:sights": "node --env-file-if-exists=.env src/seed-sights.ts",
+    "seed:atms": "node --env-file-if-exists=.env src/seed-atms.ts",
     "typecheck": "tsc",
     "test": "node --test",
     "build": "esbuild src/lambda.ts --bundle --minify --platform=node --target=node24 --outfile=dist/index.cjs"

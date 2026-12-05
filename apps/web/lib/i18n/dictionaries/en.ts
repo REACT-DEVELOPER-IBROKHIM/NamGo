@@ -55,6 +55,8 @@ export const en = {
     restaurantsSoon: "Restaurants coming soon",
     sights: "Sights",
     sightsSoon: "Sights coming soon",
+    atms: "ATMs",
+    atmsSoon: "ATMs coming soon",
     places: "Places",
     satellite: "Satellite",
     locate: "Show my location",
@@ -63,6 +65,11 @@ export const en = {
       blocked: "Allow location access in your settings",
       notFound: "Couldn’t find your location",
     },
+  },
+  atm: {
+    name: (bank: string) => `${bank} ATM`,
+    allDay: "24/7",
+    hoursUnknown: "Hours unknown",
   },
   sight: {
     model: (name: string) => `3D model of ${name}`,

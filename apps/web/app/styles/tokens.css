@@ -35,6 +35,8 @@
   --color-pink-soft: #fce3ec;
   --color-sun: #ffc93c;
   --color-sun-soft: #fff2cc;
+  /* Map pins only: tells ATMs apart from the petal-colored hotels, restaurants and sights */
+  --color-sky: #5fb3f0;
 
   /* Mobile-first: the app is a phone-width column, centered on wider screens (max-w-app) */
   --container-app: 480px;

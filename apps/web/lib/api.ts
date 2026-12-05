@@ -2,6 +2,7 @@ import "server-only";
 import type {
   AssistantReply,
   AssistantRequest,
+  AtmList,
   CityEvent,
   HotelList,
   RestaurantList,
@@ -54,6 +55,9 @@ export async function getRestaurants() {
   );
   return [first, ...rest].flatMap((list) => list.data);
 }
+
+/** Every ATM. There are few enough for one request */
+export const getAtms = () => apiGet<AtmList>("/atms");
 
 /** Sights with a 3D model and a location, as GeoJSON, with names in every language */
 export const getSightsMap = async () =>

@@ -83,6 +83,13 @@ export const LandmarkIcon = (props: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+// A card going into a cash machine's slot
+export const AtmIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon {...props}>
+    <path d="M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3M7 9h10M8 9v11h8V9M11 13h2" />
+  </Icon>
+);
+
 // Four circles, like the category circles the places button opens
 export const PlacesIcon = (props: SVGProps<SVGSVGElement>) => (
   <Icon {...props}>

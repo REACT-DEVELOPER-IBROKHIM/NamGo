@@ -1,0 +1,373 @@
+[
+  {
+    "slug": "ipak-yoli-bank-1",
+    "bank": "Ipak Yo'li Bank",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.647017, 40.9970832]
+    },
+    "opening_hours": {
+      "mon": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "tue": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "wed": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "thu": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "fri": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sat": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sun": {
+        "open": "00:00",
+        "close": "24:00"
+      }
+    },
+    "phone": "+998 78 140 69 00",
+    "source": "https://www.openstreetmap.org/node/11385595686"
+  },
+  {
+    "slug": "ipak-yoli-bank-2",
+    "bank": "Ipak Yo'li Bank",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6753143, 41.0047835]
+    },
+    "opening_hours": {
+      "mon": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "tue": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "wed": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "thu": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "fri": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sat": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sun": {
+        "open": "00:00",
+        "close": "24:00"
+      }
+    },
+    "phone": "+998 78 140 69 00",
+    "source": "https://www.openstreetmap.org/node/11385595690"
+  },
+  {
+    "slug": "ipak-yoli-bank-3",
+    "bank": "Ipak Yo'li Bank",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.714732, 41.0188174]
+    },
+    "opening_hours": {
+      "mon": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "tue": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "wed": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "thu": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "fri": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sat": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sun": {
+        "open": "00:00",
+        "close": "24:00"
+      }
+    },
+    "phone": "+998 78 140 69 00",
+    "source": "https://www.openstreetmap.org/node/11672276302"
+  },
+  {
+    "slug": "ipak-yoli-bank-4",
+    "bank": "Ipak Yo'li Bank",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6227, 41.0015732]
+    },
+    "opening_hours": {
+      "mon": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "tue": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "wed": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "thu": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "fri": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sat": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sun": {
+        "open": "00:00",
+        "close": "24:00"
+      }
+    },
+    "phone": "+998 78 140 69 00",
+    "source": "https://www.openstreetmap.org/node/11925690902"
+  },
+  {
+    "slug": "ipak-yoli-bank-5",
+    "bank": "Ipak Yo'li Bank",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6115877, 41.0000934]
+    },
+    "opening_hours": {
+      "mon": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "tue": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "wed": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "thu": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "fri": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sat": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sun": {
+        "open": "00:00",
+        "close": "24:00"
+      }
+    },
+    "phone": "+998 78 140 69 00",
+    "source": "https://www.openstreetmap.org/node/11925690903"
+  },
+  {
+    "slug": "ipak-yoli-bank-6",
+    "bank": "Ipak Yo'li Bank",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6788976, 41.0011238]
+    },
+    "opening_hours": {
+      "mon": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "tue": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "wed": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "thu": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "fri": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sat": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sun": {
+        "open": "00:00",
+        "close": "24:00"
+      }
+    },
+    "phone": "+998 78 140 69 00",
+    "source": "https://www.openstreetmap.org/node/11925690905"
+  },
+  {
+    "slug": "sqb-1",
+    "bank": "SQB",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6333967, 41.0056417]
+    },
+    "opening_hours": {
+      "mon": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "tue": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "wed": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "thu": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "fri": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sat": {
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "sun": {
+        "open": "00:00",
+        "close": "24:00"
+      }
+    },
+    "phone": "+998 71 200 43 43",
+    "source": "https://www.openstreetmap.org/node/11187981664"
+  },
+  {
+    "slug": "avo-1",
+    "bank": "AVO",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6486237, 40.9919707]
+    },
+    "opening_hours": {
+      "mon": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "tue": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "wed": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "thu": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "fri": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "sat": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "sun": {
+        "open": "09:00",
+        "close": "21:00"
+      }
+    },
+    "phone": null,
+    "source": "https://www.openstreetmap.org/node/12450667592"
+  },
+  {
+    "slug": "avo-2",
+    "bank": "AVO",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.570565, 41.0102272]
+    },
+    "opening_hours": {
+      "mon": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "tue": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "wed": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "thu": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "fri": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "sat": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "sun": {
+        "open": "09:00",
+        "close": "21:00"
+      }
+    },
+    "phone": null,
+    "source": "https://www.openstreetmap.org/node/12450688917"
+  },
+  {
+    "slug": "paynet-1",
+    "bank": "Paynet",
+    "location": {
+      "type": "Point",
+      "coordinates": [71.6414834, 41.020438]
+    },
+    "opening_hours": null,
+    "phone": null,
+    "source": "https://www.openstreetmap.org/node/6243444686"
+  }
+]
