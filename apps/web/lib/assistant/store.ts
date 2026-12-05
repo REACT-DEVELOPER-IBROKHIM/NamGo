@@ -1,8 +1,11 @@
 import type { AssistantReply, GuideTurn } from "@namgo/shared";
 import { create } from "zustand";
 
+/** What the chat shows for a sent file; the file itself goes only to the API */
+export type ShownAttachment = { kind: "image"; url: string } | { kind: "pdf"; name: string };
+
 export type ChatMessage =
-  | { id: string; role: "user"; text: string; photoUrl?: string }
+  | { id: string; role: "user"; text: string; attachment?: ShownAttachment }
   | { id: string; role: "guide"; reply: AssistantReply; failed?: true };
 
 type GuideStore = {
@@ -31,9 +34,16 @@ export const useGuideStore = create<GuideStore>((set) => ({
   setHasDraft: (hasDraft) => set({ hasDraft }),
 }));
 
-/** The conversation as the guide reads it: text only, without cards, photos or connection errors */
+// English on purpose: only the model reads it
+const note = (attachment: ShownAttachment) =>
+  attachment.kind === "image" ? "(sent a photo)" : `(sent a PDF: ${attachment.name})`;
+
+/** The conversation as the guide reads it: text only, files as a note, no cards or connection errors */
 export const toHistory = (messages: ChatMessage[]): GuideTurn[] =>
   messages.flatMap((m): GuideTurn[] => {
-    if (m.role === "user") return [{ role: "user", text: m.text }];
+    if (m.role === "user") {
+      const text = m.attachment ? [m.text, note(m.attachment)].filter(Boolean).join(" ") : m.text;
+      return [{ role: "user", text }];
+    }
     return m.failed ? [] : [{ role: "guide", text: m.reply.text }];
   });

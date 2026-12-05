@@ -164,10 +164,23 @@ export const GuideIcon = (props: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
-export const CameraIcon = (props: SVGProps<SVGSVGElement>) => (
+export const AttachIcon = (props: SVGProps<SVGSVGElement>) => (
   <Icon width={20} height={20} {...props}>
-    <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.5-2h4.4l1.5 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" />
-    <circle cx="12" cy="12.5" r="3.2" />
+    <path d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4" />
+  </Icon>
+);
+
+export const FileIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={20} height={20} {...props}>
+    <path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z" />
+    <path d="M14 3v5h5M9 13h6M9 17h4" />
+  </Icon>
+);
+
+export const MicIcon = (props: SVGProps<SVGSVGElement>) => (
+  <Icon width={20} height={20} {...props}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
   </Icon>
 );
 

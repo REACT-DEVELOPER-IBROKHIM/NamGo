@@ -4,6 +4,7 @@ import type { ChatMessage } from "@/lib/assistant/store";
 import { useT } from "@/lib/i18n/client";
 import { GuideFace } from "./GuideFace";
 import { LiveGuideFace } from "./LiveGuideFace";
+import { PdfChip } from "./PdfChip";
 import { ReplyCard } from "./ReplyCard";
 
 type Props = {
@@ -24,14 +25,15 @@ export function Messages({ messages, pending, onSuggest }: Props) {
         m.role === "user" ? (
           <li key={m.id} className="guide-message flex flex-col items-end gap-1.5">
             <span className="sr-only">{t.guide.you}:</span>
-            {m.photoUrl && (
+            {m.attachment?.kind === "image" && (
               // biome-ignore lint/performance/noImgElement: a local blob preview, next/image can't optimize it
               <img
-                src={m.photoUrl}
+                src={m.attachment.url}
                 alt={t.guide.photo}
                 className="size-36 rounded-22 rounded-br-md object-cover"
               />
             )}
+            {m.attachment?.kind === "pdf" && <PdfChip name={m.attachment.name} />}
             {m.text && (
               <p className="on-dark max-w-[85%] rounded-22 rounded-br-md bg-ink px-4 py-2.5 text-body-lg text-on-dark">
                 {m.text}

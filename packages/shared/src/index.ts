@@ -227,7 +227,17 @@ export type AssistantReply = {
 export type GuideTurn = { role: "user" | "guide"; text: string };
 
 /** Body of POST /assistant. history is oldest first and leaves out the new message */
-export type AssistantRequest = { message: string; history?: GuideTurn[] };
+export type AssistantRequest = {
+  /** May be empty when an attachment is sent */
+  message: string;
+  history?: GuideTurn[];
+  attachment?: GuideAttachment;
+};
+
+/** A photo or PDF sent with one message, as base64 without a data: prefix */
+export type GuideAttachment =
+  | { kind: "image"; mediaType: "image/jpeg"; data: string }
+  | { kind: "pdf"; mediaType: "application/pdf"; data: string; name: string };
 
 export type SightCategory =
   | "park"

@@ -3,6 +3,7 @@
 import { type ComponentType, type SVGProps, useEffect, useRef } from "react";
 import { GuideIcon, PhoneIcon, RestaurantIcon, RouteIcon } from "@/components/icons";
 import { askGuide } from "@/lib/assistant/actions";
+import type { Draft } from "@/lib/assistant/attachments";
 import { toHistory, useGuideStore } from "@/lib/assistant/store";
 import { useT } from "@/lib/i18n/client";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -33,16 +34,16 @@ export function GuideChat() {
       end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, pending]);
 
-  const send = async (input: string, photoUrl?: string) => {
+  const send = async (input: string, draft?: Draft) => {
     const text = input.trim();
-    if (pending || (!text && !photoUrl)) return;
+    if (pending || (!text && !draft)) return;
     // Read before adding, so the new message isn't also sent as history
     const history = toHistory(messages);
-    add({ id: crypto.randomUUID(), role: "user", text, photoUrl });
+    add({ id: crypto.randomUUID(), role: "user", text, attachment: draft?.shown });
     // Pending lives in the store, so the tab-bar face thinks even if the user leaves the chat
     setPending(true);
     try {
-      const reply = await askGuide(text, history);
+      const reply = await askGuide(text, history, draft?.attachment);
       add({ id: crypto.randomUUID(), role: "guide", reply });
     } catch {
       add({

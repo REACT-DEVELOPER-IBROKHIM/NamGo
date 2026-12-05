@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { LocateIcon } from "@/components/icons";
 import { useT } from "@/lib/i18n/client";
 import { useMapStore } from "@/lib/map-store";
+import { type SightDetails, withModels } from "@/lib/sights";
 import { useUserLocation } from "@/lib/use-user-location";
 import { AtmCard } from "./AtmCard";
 import { AtmPin } from "./AtmPin";
@@ -15,6 +16,7 @@ import { HotelPin } from "./HotelPin";
 import { MapSkeleton } from "./MapSkeleton";
 import { RestaurantCard } from "./RestaurantCard";
 import { RestaurantPin } from "./RestaurantPin";
+import { SightCard } from "./SightCard";
 import { SightPin } from "./SightPin";
 import { SightPreview } from "./SightPreview";
 
@@ -27,12 +29,14 @@ const CityMap = dynamic(() => import("./CityMap").then((mod) => mod.CityMap), {
 type HotelMapProps = {
   hotels: Hotel[];
   restaurants: RestaurantSummary[] | null;
-  /** Sights with a 3D model */
+  /** Every sight with a location */
   sights: SightFeature[] | null;
+  /** The same sights' descriptions, hours and fees, for the card. null when that request failed */
+  sightDetails: SightDetails[] | null;
   atms: Atm[] | null;
 };
 
-export function HotelMap({ hotels, restaurants, sights, atms }: HotelMapProps) {
+export function HotelMap({ hotels, restaurants, sights, sightDetails, atms }: HotelMapProps) {
   const {
     category,
     setCategory,
@@ -48,6 +52,10 @@ export function HotelMap({ hotels, restaurants, sights, atms }: HotelMapProps) {
   const t = useT();
   const user = useUserLocation();
   const onUserFound = useCallback(() => setLocation("on"), [setLocation]);
+  // Only the sights with a model are drawn in 3D. A new array would redraw them, so it's kept
+  const landmarks = useMemo(() => withModels(sights), [sights]);
+  // The 3D preview opens from the card, for the selected sight only
+  const [previewId, setPreviewId] = useState<string | null>(null);
   // Changing category clears the selection, so a slug only ever means a place in the shown category
   const selectedHotel =
     category === "hotels" ? hotels.find((hotel) => hotel.slug === selectedId) : undefined;
@@ -69,11 +77,12 @@ export function HotelMap({ hotels, restaurants, sights, atms }: HotelMapProps) {
     const places = { hotels, restaurants: restaurants ?? [], atms: atms ?? [] }[category];
     return places.map((place) => ({ id: place.slug, position: place.location.coordinates }));
   }, [category, hotels, restaurants, sights, atms]);
-  // null means the API doesn't serve them yet
+  // null means the API doesn't serve them yet. No sights means none has a 3D model in the
+  // database yet, which would otherwise leave an empty map
   const comingSoon = {
     hotels: null,
     restaurants: restaurants ? null : t.map.restaurantsSoon,
-    sights: sights ? null : t.map.sightsSoon,
+    sights: sights?.length ? null : t.map.sightsSoon,
     atms: atms ? null : t.map.atmsSoon,
   };
   const message = user.error ? t.map.locationErrors[user.error] : comingSoon[category];
@@ -95,7 +104,7 @@ export function HotelMap({ hotels, restaurants, sights, atms }: HotelMapProps) {
           userPosition={user.position}
           isFindingUser={location === "finding"}
           onUserFound={onUserFound}
-          landmarks={category === "sights" ? sights : null}
+          landmarks={category === "sights" ? landmarks : null}
           renderPin={(id, detail) => {
             const isSelected = id === selectedId;
             if (category === "sights") {
@@ -152,7 +161,7 @@ export function HotelMap({ hotels, restaurants, sights, atms }: HotelMapProps) {
             </span>
           )}
         </output>
-        {(selectedHotel || selectedRestaurant || selectedAtm) && (
+        {(selectedHotel || selectedRestaurant || selectedSight || selectedAtm) && (
           <div className="absolute inset-x-4 bottom-[calc(max(20px,env(safe-area-inset-bottom))+80px)]">
             {selectedHotel && (
               <HotelCard
@@ -168,13 +177,31 @@ export function HotelMap({ hotels, restaurants, sights, atms }: HotelMapProps) {
                 onClose={() => select(null)}
               />
             )}
+            {selectedSight && (
+              <SightCard
+                key={selectedSight.id}
+                sight={selectedSight}
+                details={sightDetails?.find(({ slug }) => slug === selectedSight.id)}
+                onClose={() => select(null)}
+                onView3d={
+                  selectedSight.properties.model3d
+                    ? () => setPreviewId(selectedSight.id)
+                    : undefined
+                }
+              />
+            )}
             {selectedAtm && (
               <AtmCard key={selectedAtm.slug} atm={selectedAtm} onClose={() => select(null)} />
             )}
           </div>
         )}
-        {selectedSight && (
-          <SightPreview key={selectedSight.id} sight={selectedSight} onClose={() => select(null)} />
+        {/* Closing the preview goes back to the card */}
+        {selectedSight && previewId === selectedSight.id && (
+          <SightPreview
+            key={selectedSight.id}
+            sight={selectedSight}
+            onClose={() => setPreviewId(null)}
+          />
         )}
       </div>
     </div>
