@@ -6,6 +6,7 @@ import { HomeHeader } from "@/components/home/HomeHeader";
 import { PullToRefresh } from "@/components/home/PullToRefresh";
 import { SpotRow } from "@/components/home/SpotRow";
 import { TrendingRow } from "@/components/home/TrendingRow";
+import { FireIcon } from "@/components/icons";
 import { getEvents, getSpots, getTrending, getTrendingPlaces } from "@/lib/api";
 import { today } from "@/lib/clock";
 import { dishPhoto } from "@/lib/dish-photos";
@@ -53,6 +54,7 @@ export default async function HomePage() {
           <TrendingRow
             id="trending-title"
             title={t.home.trending}
+            icon={<FireIcon />}
             cards={trending.map((d) => ({
               slug: d.slug,
               label: d.label,
