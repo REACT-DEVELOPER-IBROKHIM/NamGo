@@ -1,4 +1,4 @@
-import type { CityEvent, Place, TrendingItem, TrendingPlace } from "@namgo/shared";
+import type { CityEvent, Place, ProgramItem, TrendingItem, TrendingPlace } from "@namgo/shared";
 import { type Context, Hono } from "hono";
 import type { Db } from "mongodb";
 import { assistantRoutes } from "./assistant.ts";
@@ -6,7 +6,14 @@ import { atmRoutes } from "./atms.ts";
 import { dishRoutes } from "./dishes.ts";
 import { type AskGuide, claudeGuide } from "./guide.ts";
 import { hotelRoutes } from "./hotels.ts";
-import { type EventDoc, localize, type PlaceDoc, parseLocale, type Translatable } from "./i18n.ts";
+import {
+  type EventDoc,
+  localize,
+  type PlaceDoc,
+  type ProgramDoc,
+  parseLocale,
+  type Translatable,
+} from "./i18n.ts";
 import { restaurantRoutes } from "./restaurants.ts";
 import { sightRoutes } from "./sights.ts";
 import { tripRoutes } from "./trips.ts";
@@ -46,6 +53,17 @@ export function createApp(
       .sort({ startDate: 1, slug: 1 })
       .toArray();
     return c.json(docs.map((doc) => localize<CityEvent>(doc, locale)));
+  });
+
+  // An unknown event has no sessions, so it answers [] rather than 404
+  app.get("/events/:slug/program", async (c) => {
+    const locale = parseLocale(c.req.query("lang"));
+    const docs = await db
+      .collection<ProgramDoc>("program")
+      .find({ eventSlug: c.req.param("slug") }, { projection: { _id: 0 } })
+      .sort({ date: 1, startTime: 1, slug: 1 })
+      .toArray();
+    return c.json(docs.map((doc) => localize<ProgramItem>(doc, locale)));
   });
 
   // Each trending list is its own ranked collection, in the reader's language

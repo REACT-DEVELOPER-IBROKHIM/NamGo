@@ -47,8 +47,20 @@ export const uz: Dictionary = {
     body: (id) => `«${id}» uchun sanalar, joylar va dastur.`,
     planVisit: "Tashrifni rejalashtirish",
   },
-  plan: {
-    body: "Kelish sanasi, kunlar soni, qayerdan kelasiz, transport, byudjet va qiziqishlar.",
+  program: {
+    title: "Festival dasturi",
+    days: "Festival kunlari",
+    today: "Bugun",
+    // Uzbek keeps the noun singular after a number
+    count: (n) => `${n} ta tadbir`,
+    headliner: "Asosiy chiqish",
+    now: "Hozir",
+    over: "Tugadi",
+    directions: "Marshrut",
+    directionsTo: (place) => `${place} sari marshrut`,
+    empty: "Bu kun uchun hali hech narsa eʼlon qilinmagan.",
+    demoNote:
+      "Namoyish uchun namunaviy dastur. Aniq vaqtlarni tashkilotchilar har bir kun yaqinlashganda tasdiqlaydi.",
   },
   itinerary: {
     title: "Sayohat rejangiz",

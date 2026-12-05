@@ -8,6 +8,7 @@ import type {
   Dish,
   DishDetail,
   HotelList,
+  ProgramItem,
   RestaurantList,
   SharedTrip,
   SharedTripRequest,
@@ -51,6 +52,18 @@ async function apiGet<T>(path: string): Promise<T> {
 const localized = async (path: string) => `${path}?lang=${await getLocale()}`;
 
 export const getEvents = async () => apiGet<CityEvent[]>(await localized("/events"));
+/** An event's sessions by date and time. Empty, not an error, while the API predates the endpoint */
+export async function getProgram(eventSlug: string): Promise<ProgramItem[]> {
+  try {
+    return await apiGet<ProgramItem[]>(
+      await localized(`/events/${encodeURIComponent(eventSlug)}/program`),
+    );
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return [];
+    throw error;
+  }
+}
+
 export const getTrending = async () => apiGet<TrendingItem[]>(await localized("/trending"));
 
 // Web and API deploy in any order: until the API has this list, the row stays hidden

@@ -40,6 +40,32 @@ export type TrendingPlace = {
   source: DataSource;
 };
 
+/** One session in an event's program: a performance, parade or workshop at a set time and place */
+export type ProgramItem = {
+  /** Unique and URL-safe */
+  slug: string;
+  eventSlug: string;
+  /** The recurring act this session belongs to, e.g. "folk-ensemble". The web app keys its photos by it */
+  act: string;
+  /** ISO date (YYYY-MM-DD) */
+  date: string;
+  /** Local time in Asia/Tashkent, HH:MM */
+  startTime: string;
+  /** Local time in Asia/Tashkent, HH:MM */
+  endTime: string;
+  title: string;
+  /** Who performs or leads it. null when nobody is billed */
+  performer: string | null;
+  /** The place, as a maps search would find it, e.g. "Babur Park" */
+  venueName: string;
+  /** Where inside the venue, e.g. "Main stage". null when it's the whole venue */
+  stage: string | null;
+  description: string;
+  /** Headliners, shown bigger than the rest */
+  isHighlight: boolean;
+  source: DataSource;
+};
+
 export type TrendingItem = {
   slug: string;
   dish: string;
