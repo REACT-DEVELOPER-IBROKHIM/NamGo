@@ -4,7 +4,7 @@ import type { ArrangeRequest, TripBudget, TripPace, TripPrefs } from "@namgo/sha
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import { useT } from "@/lib/i18n/client";
 import { arrangeTripAction } from "@/lib/trip/actions";
 import { addDays } from "@/lib/trip/dates";
@@ -146,7 +146,15 @@ export function StepScreen({ step, today, pick, skeleton }: Props) {
     const eventPick = { kind: "event", slug: match[1] } as const;
     const { picks, toggle } = useTripStore.getState();
     if (!hasPick(picks, eventPick)) toggle(eventPick);
-  }, [hydrated, pick]);
+    // Drop the query, so a reload doesn't add an event the visitor has since removed
+    router.replace(`/trip/setup/${step}` as Route);
+  }, [hydrated, pick, router, step]);
+
+  // Each step is a new mount: put focus on its heading so "Step N of 5" and the question are read
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (hydrated) heading.current?.focus();
+  }, [hydrated]);
 
   if (!hydrated) return skeleton;
 
@@ -232,14 +240,28 @@ export function StepScreen({ step, today, pick, skeleton }: Props) {
       <header className="flex items-center gap-4">
         <Link
           href={back}
-          className="flex min-h-12 shrink-0 items-center rounded-pill bg-card px-5 text-plan-body text-ink"
+          aria-disabled={pending}
+          onClick={(e) => {
+            // A late answer must not push to /trip after the visitor has left
+            if (pending) e.preventDefault();
+          }}
+          className="flex min-h-12 shrink-0 items-center rounded-pill bg-card px-5 text-plan-body text-ink aria-disabled:opacity-60"
         >
           {t.nav.back}
         </Link>
-        <p className="text-plan-body text-ink-body">{s.stepOf(index + 1, STEPS.length)}</p>
+        <p id="setup-step" className="text-plan-body text-ink-body">
+          {s.stepOf(index + 1, STEPS.length)}
+        </p>
       </header>
 
-      <h1 className="mt-5 font-display text-heading-1">{title}</h1>
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        aria-describedby="setup-step"
+        className="mt-5 font-display text-heading-1 outline-none focus-visible:underline focus-visible:decoration-coral focus-visible:decoration-4 focus-visible:underline-offset-8"
+      >
+        {title}
+      </h1>
 
       <div className="mt-5 flex flex-col gap-3">
         {step === "when" && (
