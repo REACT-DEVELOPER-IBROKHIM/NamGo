@@ -7,6 +7,7 @@ import { type AskGuide, claudeGuide } from "./guide.ts";
 import { hotelRoutes } from "./hotels.ts";
 import { type EventDoc, localize, type PlaceDoc, parseLocale, type TrendingDoc } from "./i18n.ts";
 import { restaurantRoutes } from "./restaurants.ts";
+import { tripRoutes } from "./trips.ts";
 
 // The guide is injectable so tests never call the paid model, and the clock so they can fix "now"
 export function createApp(
@@ -56,6 +57,7 @@ export function createApp(
   app.route("/dishes", dishRoutes(db));
   app.route("/hotels", hotelRoutes(db));
   app.route("/restaurants", restaurantRoutes(db, now));
+  app.route("/trips", tripRoutes(db, now));
   app.route("/assistant", assistantRoutes(askGuide));
 
   return app;
