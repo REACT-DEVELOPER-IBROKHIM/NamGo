@@ -264,6 +264,14 @@ html:has(dialog:modal) {
   }
 }
 
+/* A day's program rises in block by block when it opens; --i is the block's place on the page */
+@media (prefers-reduced-motion: no-preference) {
+  .program-block {
+    animation: guide-rise 0.4s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+    animation-delay: calc(min(var(--i, 0), 6) * 60ms);
+  }
+}
+
 /* Guide face. Live faces blink and glance around; blink and glance run on different clocks so they rarely line up.
    The outline's morph is SVG <animate>, switched off in GuideFace under reduced motion */
 .guide-face .face-eye {

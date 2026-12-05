@@ -47,13 +47,13 @@ export function PlacePin({
       <span className="sr-only">{badge ? `${name}, ${badge}` : name}</span>
       <span
         className={`grid size-8 place-items-center rounded-full border-2 shadow-md transition duration-300 ease-out ${
-          badge ? "border-badge" : "border-card"
+          badge ? "border-hotel" : "border-card"
         } ${isSelected ? "scale-125 bg-festival text-on-dark" : `${color} text-ink`}`}
       >
         <Icon width={16} height={16} />
       </span>
       {badge && (
-        <span className="absolute -top-2.5 -right-2.5 grid size-5.5 place-items-center rounded-full border-2 border-card bg-badge text-on-dark shadow-md">
+        <span className="absolute -top-2.5 -right-2.5 grid size-5.5 place-items-center rounded-full border-2 border-card bg-hotel text-on-dark shadow-md">
           <BadgeIcon width={13} height={13} strokeWidth={2.8} />
         </span>
       )}
@@ -77,7 +77,7 @@ export function PlacePin({
           {badge && (
             <span
               aria-hidden="true"
-              className={`flex w-fit max-w-full items-center gap-1 rounded-pill bg-badge py-0.5 pr-2 pl-1.5 text-badge text-on-dark shadow-md ${
+              className={`flex w-fit max-w-full items-center gap-1 rounded-pill bg-hotel py-0.5 pr-2 pl-1.5 text-badge text-on-dark shadow-md ${
                 photo ? "absolute top-3 left-3" : "mx-1.5 mt-1"
               }`}
             >
