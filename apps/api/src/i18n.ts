@@ -3,7 +3,6 @@ import type {
   Dish,
   Locale,
   Place,
-  Sight,
   TrendingItem,
   TripTemplate,
 } from "@namgo/shared";
@@ -19,7 +18,6 @@ export type EventDoc = Translatable<CityEvent, "title" | "venueName" | "descript
 export type TrendingDoc = Translatable<TrendingItem, "dish" | "placeName" | "label">;
 export type PlaceDoc = Translatable<Place, "name" | "description">;
 export type DishDoc = Translatable<Dish, "name" | "description">;
-export type SightDoc = Translatable<Sight, "name" | "description">;
 export type TemplateDoc = Translatable<TripTemplate, "title" | "description">;
 
 const TRANSLATED: Record<TranslatedLocale, true> = { uz: true, ru: true };

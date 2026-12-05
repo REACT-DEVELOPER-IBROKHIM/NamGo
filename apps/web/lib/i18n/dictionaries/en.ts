@@ -78,6 +78,20 @@ export const en = {
     call: "Call",
     close: "Close",
   },
+  restaurant: {
+    types: {
+      restaurant: "Restaurant",
+      cafe: "Cafe",
+      fast_food: "Fast food",
+      canteen: "Canteen",
+      tea_house: "Tea house",
+    },
+    services: { dine_in: "Dine-in", takeaway: "Takeaway", delivery: "Delivery" },
+    perPerson: "per person",
+    openAllDay: "Open 24 hours",
+    today: (hours: string) => `Today ${hours}`,
+    closedToday: "Closed today",
+  },
   trip: { body: "Your saved plan will show up here." },
   guide: {
     eyebrow: "Your guide in Namangan",

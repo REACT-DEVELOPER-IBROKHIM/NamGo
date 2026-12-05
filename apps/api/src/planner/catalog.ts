@@ -8,7 +8,8 @@ import type {
   Sight,
 } from "@namgo/shared";
 import type { Db } from "mongodb";
-import type { DishDoc, EventDoc, SightDoc } from "../i18n.ts";
+import type { DishDoc, EventDoc } from "../i18n.ts";
+import type { SightDoc } from "../sights.ts";
 import { localize } from "../i18n.ts";
 
 /** Everything the planner may place, already in the visitor's language */

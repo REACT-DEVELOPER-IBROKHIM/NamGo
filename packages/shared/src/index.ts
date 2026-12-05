@@ -254,28 +254,77 @@ export type DishDetail = Dish & { restaurants: RestaurantSummary[] };
 
 export type SightCategory =
   | "park"
-  | "mosque"
-  | "madrasah"
+  | "historical"
+  | "religious"
   | "museum"
-  | "bazaar"
-  | "monument"
+  | "culture"
+  | "market"
+  | "food"
+  | "sport"
+  | "archaeological"
+  | "pilgrimage"
+  | "wellness"
+  | "crafts"
   | "nature"
-  | "other";
-export type SightTag = "kids" | "elders" | "little_walking" | "photos";
-/** Built by the sightseeing places API; the planner reads only these fields */
+  | "event"
+  | "entertainment";
+
+/**
+ * A sightseeing place in Namangan city or region, gathered by web research. Fields no source
+ * states are null. Name and description come back in the language the request asked for.
+ */
 export type Sight = {
+  /** Unique and URL-safe */
   slug: string;
   name: string;
   description: string;
   category: SightCategory;
+  /** Lowercase, hyphenated */
+  tags: string[];
+  /** The town or village it is in, e.g. "Namangan", "Chust". null for a place outside any */
+  city: string | null;
+  /** District (tuman), or "Namangan city" for places in the city */
+  district: string | null;
+  region: string;
+  address: string | null;
+  /** GeoJSON order: [lng, lat]. null when no source gives a point */
   location: { type: "Point"; coordinates: [number, number] } | null;
-  opening_hours: OpeningHours | null;
-  visit_minutes: number | null;
-  /** min 0 and max 0 means free */
-  price: Money | null;
-  good_for: SightTag[];
-  images: { url: string; source: string }[];
-  source: DataSource;
+  /** true only when the point is the place itself; false when it is the town or village it is in */
+  location_precise: boolean;
+  /** Free text as the source gives it, e.g. "Mon–Fri 09:00–18:00" */
+  opening_hours: string | null;
+  /** Free text, e.g. "Free" */
+  entry_fee: string | null;
+  /** Web pages the facts come from */
+  sources: string[];
+  status: "active";
+  source_type: "web_research";
+  /** ISO date-times */
+  created_at: string;
+  updated_at: string;
+};
+
+/** What GET /sights/:slug returns */
+export type SightDetail = { data: Sight; meta: { lang: Locale } };
+
+/** What GET /sights returns. List items leave out sources */
+export type SightList = {
+  data: Omit<Sight, "sources">[];
+  meta: { page: number; limit: number; total: number; pages: number; lang: Locale };
+};
+
+export type NearbySight = Omit<Sight, "sources"> & { distance_m: number };
+
+/** What GET /sights/near returns, nearest first */
+export type NearbySightList = {
+  data: NearbySight[];
+  meta: { lat: number; lng: number; radius: number; count: number; lang: Locale };
+};
+
+/** What GET /sights/categories returns: every category, including those with no places */
+export type SightCategoryList = {
+  data: FilterOption<SightCategory>[];
+  meta: { total: number };
 };
 
 export type TripPickKind = "sight" | "event" | "dish" | "restaurant" | "hotel";
