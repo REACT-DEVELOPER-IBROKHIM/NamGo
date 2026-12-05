@@ -935,6 +935,7 @@ test("a saved layout is cut or padded to the trip's days, and ignores picks but 
   const one = replan(c, prefs({ days: 1 }), layout, sights("b"));
   assert.deepEqual(one.layout, [[{ kind: "sight", slug: "a" }]]);
   assert.equal(one.days.length, 1);
+  assert.deepEqual(one.unplaced, [{ pick: { kind: "sight", slug: "b" }, reason: "no_room" }]);
 
   const three = replan(c, prefs({ days: 3 }), layout);
   assert.deepEqual(three.layout, [...layout, []]);
@@ -942,6 +943,35 @@ test("a saved layout is cut or padded to the trip's days, and ignores picks but 
     three.days.map((d) => d.date),
     ["2026-12-07", "2026-12-08", "2026-12-09"],
   );
+});
+
+test("every stop on a day cut from the trip has no room, but hotel breakfast and rest", () => {
+  const c = catalog({
+    sights: [sight("a"), sight("b")],
+    events: [event("show")],
+    restaurants: [restaurant("r"), restaurant("s")],
+    dishes: [dish("plov", { served_at: ["r"] })],
+    hotel: hotel("inn"),
+  });
+  const layout: TripLayout = [
+    [{ kind: "sight", slug: "a" }],
+    [
+      { kind: "meal", meal: "breakfast", at: "hotel", slug: "inn" },
+      { kind: "sight", slug: "b" },
+      { kind: "meal", meal: "lunch", at: "restaurant", slug: "r", dish: "plov" },
+      { kind: "rest" },
+      { kind: "event", slug: "show" },
+      { kind: "meal", meal: "dinner", at: "restaurant", slug: "s", suggested: true },
+    ],
+  ];
+  const trip = replan(c, prefs({ days: 1 }), layout, [{ kind: "hotel", slug: "inn" }]);
+  assert.deepEqual(trip.layout, [[{ kind: "sight", slug: "a" }]]);
+  assert.deepEqual(trip.unplaced, [
+    { pick: { kind: "sight", slug: "b" }, reason: "no_room" },
+    { pick: { kind: "dish", slug: "plov" }, reason: "no_room" },
+    { pick: { kind: "event", slug: "show" }, reason: "no_room" },
+    { pick: { kind: "restaurant", slug: "s" }, reason: "no_room" },
+  ]);
 });
 
 test("a saved day times events, meals and rest from their blocks", () => {

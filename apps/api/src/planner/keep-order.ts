@@ -52,13 +52,40 @@ export function keepOrder(input: KeepOrderInput): TripDay[] {
     layout.flat().flatMap((s) => (s.kind === "meal" && s.at === "restaurant" ? [s.slug] : [])),
   );
 
-  return Array.from({ length: prefs.days }, (_, day) => {
+  const days = Array.from({ length: prefs.days }, (_, day) => {
     const date = addDays(prefs.startDate, day);
     const items = (layout[day] ?? []).flatMap((s) => resolve(s, input));
     const stops = timeDay(day, date, items, used, input);
     linkTravel(stops, prefs);
     return { date, stops };
   });
+  reportCut(input.layout.slice(prefs.days), layout, input.unplaced);
+  return days;
+}
+
+/**
+ * Stops on days the trip no longer has (fewer `days` than the layout) have no room. A meal is
+ * reported as its dish when it has one, else as its restaurant; hotel breakfast and rest aren't
+ * picks, so they are left out. Nothing is reported twice, or when it is still on a kept day.
+ */
+function reportCut(cut: TripLayout, kept: TripLayout, unplaced: Trip["unplaced"]) {
+  const pickOf = (saved: LayoutStop): TripPick | null => {
+    if (saved.kind === "rest") return null;
+    if (saved.kind !== "meal") return { kind: saved.kind, slug: saved.slug };
+    if (saved.dish !== undefined) return { kind: "dish", slug: saved.dish };
+    return saved.at === "restaurant" ? { kind: "restaurant", slug: saved.slug } : null;
+  };
+  const key = (pick: TripPick) => `${pick.kind}:${pick.slug}`;
+  const seen = new Set(
+    [...kept.flat().flatMap((saved) => pickOf(saved) ?? []), ...unplaced.map((u) => u.pick)].map(
+      key,
+    ),
+  );
+  for (const pick of cut.flat().flatMap((saved) => pickOf(saved) ?? [])) {
+    if (seen.has(key(pick))) continue;
+    seen.add(key(pick));
+    unplaced.push({ pick, reason: "no_room" });
+  }
 }
 
 /** The layout stop as found in the catalog, or nothing when it is gone */
