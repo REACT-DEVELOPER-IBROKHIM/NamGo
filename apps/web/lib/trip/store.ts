@@ -8,6 +8,8 @@ type TripStore = TripState & {
   hydrated: boolean;
   /** The state before the last change, for the Undo toast */
   undo: TripState | null;
+  /** When the Undo toast was last asked for; not saved */
+  toastAt: number | null;
   toggle: (pick: TripPick) => void;
   setPrefs: (prefs: TripPrefs) => void;
   /** Replaces the trip, keeping the current one for undo */
@@ -32,12 +34,21 @@ export const useTripStore = create<TripStore>()(
       ...EMPTY_TRIP,
       hydrated: false,
       undo: null,
-      toggle: (pick) => set((s) => togglePick(fields(s), pick)),
+      toastAt: null,
+      toggle: (pick) =>
+        set((s) => {
+          const next = togglePick(fields(s), pick);
+          // Only a removal can be undone
+          if (next.picks.length < s.picks.length) {
+            return { ...next, undo: fields(s), toastAt: Date.now() };
+          }
+          return next;
+        }),
       setPrefs: (prefs) => set({ prefs }),
-      commit: (next) => set({ ...next, undo: fields(get()) }),
+      commit: (next) => set({ ...next, undo: fields(get()), toastAt: Date.now() }),
       undoLast: () => {
         const { undo } = get();
-        if (undo) set({ ...undo, undo: null });
+        if (undo) set({ ...undo, undo: null, toastAt: null });
       },
       clear: () => get().commit(EMPTY_TRIP),
     }),

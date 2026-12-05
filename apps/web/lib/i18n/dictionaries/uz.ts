@@ -77,7 +77,7 @@ export const uz: Dictionary = {
     hoursUnknown: "Ish vaqti nomaʼlum",
   },
   sight: {
-    model: (name: string) => `${name}: 3D model`,
+    model: (name) => `${name}: 3D model`,
     close: "Yopish",
     loading: "3D model yuklanmoqda",
     failed: "3D modelni yuklab boʻlmadi",
@@ -138,7 +138,30 @@ export const uz: Dictionary = {
     today: (hours) => `Bugun ${hours}`,
     closedToday: "Bugun yopiq",
   },
-  trip: { body: "Saqlangan rejangiz shu yerda chiqadi." },
+  trip: {
+    body: "Saqlangan rejangiz shu yerda chiqadi.",
+    add: "Sayohatimga qoʻshish",
+    added: "Sayohatimda ✓",
+    addLabel: (name) => `${name} ni sayohatimga qoʻshish`,
+    undo: { message: "Sayohat yangilandi", action: "Qaytarish" },
+    empty: {
+      title: "Tashrifingizni rejalashtiring",
+      addHint:
+        "Yoki yoqqan taomlar, tadbirlar va mehmonxonalarda “Sayohatimga qoʻshish” tugmasini bosing.",
+      ai: "✨ Sunʼiy intellekt reja tuzsin",
+      aiSoon: "Tez orada",
+    },
+    templateDays: (days) => `${days} kun`,
+    picks: {
+      title: "Tanlaganlaringiz",
+      remove: (name) => `${name} ni sayohatimdan olib tashlash`,
+    },
+    arrange: "Kunlarimni tartibga solish",
+    arranging: "Tartibga solinmoqda…",
+    arrangeFailed: "Kunlaringizni tartibga sololmadik. Qayta urinib koʻring.",
+    retry: "Qayta urinish",
+    planTitle: (days) => `${days} kunlik sayohatingiz`,
+  },
   guide: {
     eyebrow: "Namangandagi gidingiz",
     title: "Toʻlashdan oldin soʻrang",

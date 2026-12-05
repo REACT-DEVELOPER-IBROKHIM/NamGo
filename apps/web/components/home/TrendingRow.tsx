@@ -1,6 +1,7 @@
 import type { TrendingItem } from "@namgo/shared";
 import Image from "next/image";
 import { TrendIcon } from "@/components/icons";
+import { AddToTripButton } from "@/components/trip/AddToTripButton";
 import { dishPhoto } from "@/lib/dish-photos";
 import { cardPetalAt } from "./petals";
 
@@ -51,6 +52,7 @@ export function TrendingRow({ items, title }: { items: TrendingItem[]; title: st
               </p>
               <p className="text-card-title">{item.dish}</p>
               <p className="text-meta text-ink-muted">{item.placeName}</p>
+              <AddToTripButton pick={{ kind: "dish", slug: item.slug }} name={item.dish} />
             </li>
           );
         })}
