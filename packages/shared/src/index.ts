@@ -21,6 +21,10 @@ export type CityEvent = {
   endDate: string;
   venueName: string;
   description: string;
+  location?: { type: "Point"; coordinates: [number, number] } | null;
+  /** HH:MM; without it the event is a flexible visit */
+  startTime?: string;
+  minutes?: number;
   source: DataSource;
 };
 
@@ -228,3 +232,127 @@ export type GuideTurn = { role: "user" | "guide"; text: string };
 
 /** Body of POST /assistant. history is oldest first and leaves out the new message */
 export type AssistantRequest = { message: string; history?: GuideTurn[] };
+
+export type Meal = "breakfast" | "lunch" | "dinner";
+export type Money = { currency: "UZS"; min: number; max: number };
+
+export type Dish = {
+  slug: string; // same slug as the trending item, e.g. "wedding-plov"
+  name: string;
+  description: string;
+  meal: Meal[];
+  vegetarian: boolean;
+  /** One portion; null when no source gives one */
+  price: Money | null;
+  /** Restaurant slugs where the dish is known to be served */
+  served_at: string[];
+  /** Fallback: any restaurant whose cuisines include one of these (case-insensitive) */
+  served_by_cuisine: string[];
+  source: DataSource;
+};
+export type DishDetail = Dish & { restaurants: RestaurantSummary[] };
+
+export type SightCategory =
+  | "park"
+  | "mosque"
+  | "madrasah"
+  | "museum"
+  | "bazaar"
+  | "monument"
+  | "nature"
+  | "other";
+export type SightTag = "kids" | "elders" | "little_walking" | "photos";
+/** Built by the sightseeing places API; the planner reads only these fields */
+export type Sight = {
+  slug: string;
+  name: string;
+  description: string;
+  category: SightCategory;
+  location: { type: "Point"; coordinates: [number, number] } | null;
+  opening_hours: OpeningHours | null;
+  visit_minutes: number | null;
+  /** min 0 and max 0 means free */
+  price: Money | null;
+  good_for: SightTag[];
+  images: { url: string; source: string }[];
+  source: DataSource;
+};
+
+export type TripPickKind = "sight" | "event" | "dish" | "restaurant" | "hotel";
+export type TripPick = { kind: TripPickKind; slug: string };
+export type TripPace = "relaxed" | "normal" | "busy";
+export type TripBudget = "economy" | "mid" | "premium";
+export type TripInterest = "food" | "history" | "festival" | "nature" | "shopping" | "photos";
+export type TripPrefs = {
+  startDate: string; // YYYY-MM-DD
+  days: number; // 1–7
+  people: number; // 1–10
+  withKids: boolean;
+  withElders: boolean;
+  pace: TripPace;
+  budget: TripBudget;
+  vegetarian: boolean;
+  interests: TripInterest[];
+};
+
+/** The trip without any text: what the phone and share links store */
+export type LayoutStop =
+  | { kind: "sight" | "event"; slug: string }
+  | {
+      kind: "meal";
+      meal: Meal;
+      at: "restaurant" | "hotel";
+      slug: string;
+      dish?: string;
+      suggested?: boolean;
+    }
+  | { kind: "rest" };
+export type TripLayout = LayoutStop[][]; // one array per day
+
+export type TripWarning = "closed" | "hours_unknown";
+export type TripStop = {
+  kind: "sight" | "event" | "meal" | "rest";
+  slug: string | null; // null for rest
+  meal: Meal | null;
+  at: "restaurant" | "hotel" | null;
+  dish: { slug: string; name: string } | null;
+  title: string;
+  start: string; // HH:MM
+  minutes: number;
+  location: [number, number] | null; // [lng, lat]
+  phone: string | null;
+  reason: string;
+  /** For the whole party */
+  cost: { min: number; max: number } | null;
+  suggested: boolean;
+  /** Other restaurant slugs for Swap; only on suggested meals */
+  alternatives: string[];
+  travelNext: { minutes: number; mode: "walk" | "taxi" } | null;
+  warnings: TripWarning[];
+};
+export type TripDay = { date: string; stops: TripStop[] };
+export type UnplacedReason = "closed" | "no_room" | "not_available" | "not_on_dates";
+export type Trip = {
+  version: 1;
+  plannedBy: "auto" | "ai";
+  notice?: "ai_unavailable";
+  days: TripDay[];
+  layout: TripLayout;
+  hotel: { slug: string; name: string } | null;
+  unplaced: { pick: TripPick; reason: UnplacedReason }[];
+  cost: { currency: "UZS"; min: number; max: number; unknownFees: boolean };
+};
+export type ArrangeRequest = { prefs: TripPrefs; picks: TripPick[]; layout?: TripLayout };
+
+export type TripTemplate = {
+  slug: string;
+  title: string;
+  description: string;
+  rank: number;
+  /** Show only when the trip dates overlap a festival */
+  festival: boolean;
+  picks: TripPick[];
+  prefs: Partial<Pick<TripPrefs, "days" | "pace" | "withKids" | "withElders" | "interests">>;
+};
+export type SharedTripRequest = { prefs: TripPrefs; layout: TripLayout; hotel?: string };
+export type SharedTrip = { id: string; prefs: TripPrefs; trip: Trip };

@@ -2,6 +2,7 @@ import type { CityEvent, Place, TrendingItem } from "@namgo/shared";
 import { Hono } from "hono";
 import type { Db } from "mongodb";
 import { assistantRoutes } from "./assistant.ts";
+import { dishRoutes } from "./dishes.ts";
 import { type AskGuide, claudeGuide } from "./guide.ts";
 import { hotelRoutes } from "./hotels.ts";
 import { type EventDoc, localize, type PlaceDoc, parseLocale, type TrendingDoc } from "./i18n.ts";
@@ -52,6 +53,7 @@ export function createApp(
     return c.json(docs.map((doc) => localize<TrendingItem>(doc, locale)));
   });
 
+  app.route("/dishes", dishRoutes(db));
   app.route("/hotels", hotelRoutes(db));
   app.route("/restaurants", restaurantRoutes(db, now));
   app.route("/assistant", assistantRoutes(askGuide));
