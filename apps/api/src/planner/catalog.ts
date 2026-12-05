@@ -9,8 +9,8 @@ import type {
 } from "@namgo/shared";
 import type { Db } from "mongodb";
 import type { DishDoc, EventDoc } from "../i18n.ts";
-import type { SightDoc } from "../sights.ts";
 import { localize } from "../i18n.ts";
+import type { SightDoc } from "../sights.ts";
 
 /** Everything the planner may place, already in the visitor's language */
 export type Catalog = {
@@ -23,6 +23,16 @@ export type Catalog = {
 };
 
 const SUMMARY = { _id: 0, alt_names: 0, links: 0, category: 0 } as const;
+
+/** A stored sight in the visitor's language, in the sights API's own shape */
+function toSight(doc: SightDoc, locale: Locale): Sight {
+  const sight = localize<Omit<SightDoc, "translations">>(doc, locale);
+  return {
+    ...sight,
+    created_at: sight.created_at.toISOString(),
+    updated_at: sight.updated_at.toISOString(),
+  };
+}
 
 /** Reads what `arrange` needs for one request, in the visitor's language */
 export async function loadCatalog(
@@ -82,9 +92,9 @@ export async function loadCatalog(
   const bySlug = <T extends { slug: string }>(items: T[]) =>
     new Map(items.map((item) => [item.slug, item]));
   return {
-    sights: bySlug(sightDocs.map((doc) => localize(doc, locale))),
-    events: bySlug(eventDocs.map((doc) => localize(doc, locale))),
-    dishes: bySlug(dishDocs.map((doc) => localize(doc, locale))),
+    sights: bySlug(sightDocs.map((doc) => toSight(doc, locale))),
+    events: bySlug(eventDocs.map((doc) => localize<CityEvent>(doc, locale))),
+    dishes: bySlug(dishDocs.map((doc) => localize<Dish>(doc, locale))),
     restaurants,
     hotel,
   };

@@ -4,7 +4,7 @@ import type { Locale, TripLayout, TripPick, TripPrefs, TripStop } from "@namgo/s
 import { toMinutes } from "../src/opening-hours.ts";
 import { arrange } from "../src/planner/arrange.ts";
 import type { Catalog } from "../src/planner/catalog.ts";
-import { CITY_CENTRE } from "../src/planner/constants.ts";
+import { CITY_CENTRE, DEFAULT_VISIT_MINUTES } from "../src/planner/constants.ts";
 import { reasons } from "../src/planner/copy.ts";
 import { distanceKm, travel } from "../src/planner/geo.ts";
 import { dayBlocks } from "../src/planner/timeline.ts";
@@ -64,6 +64,27 @@ test("visits in a day follow each other with travel in between", () => {
   assert.deepEqual(trip.unplaced, []);
 });
 
+test("a sight's free-text hours count as unknown: placed, flagged, default length", () => {
+  const mosque = sight("mosque", { opening_hours: "Mon–Fri 09:00–18:00" });
+  const trip = plan(catalog({ sights: [mosque] }), prefs(), sights("mosque"));
+  const [stop] = trip.days[0].stops;
+  assert.equal(stop.slug, "mosque");
+  assert.equal(stop.start, "09:30");
+  assert.equal(stop.minutes, DEFAULT_VISIT_MINUTES);
+  assert.deepEqual(stop.warnings, ["hours_unknown"]);
+  assert.deepEqual(trip.unplaced, []);
+});
+
+test("a sight whose point is only its town is still placed there", () => {
+  const village = sight("village", { location: at(NORTH), location_precise: false });
+  const trip = plan(catalog({ sights: [village] }), prefs(), sights("village"));
+  assert.deepEqual(
+    trip.days[0].stops.map((s) => [s.slug, s.location]),
+    [["village", NORTH]],
+  );
+  assert.deepEqual(trip.unplaced, []);
+});
+
 test("a relaxed pace places at most 3 visits a day", () => {
   const slugs = ["a", "b", "c", "d", "e"];
   const c = catalog({ sights: slugs.map((slug) => sight(slug)) });
@@ -82,34 +103,6 @@ test("a relaxed pace places at most 3 visits a day", () => {
   assert.equal(rest.title, reasons("en").restTitle);
   assert.equal(rest.reason, reasons("en").rest);
   assert.ok(elders.layout[0].some((s) => s.kind === "rest"));
-});
-
-test("a sight closed on the first day moves to a day it is open", () => {
-  const m = sight("m", {
-    opening_hours: { ...everyDay({ open: "09:00", close: "18:00" }), mon: null },
-  });
-  const c = catalog({ sights: [m] });
-
-  const twoDays = plan(c, prefs({ days: 2 }), sights("m"));
-  assert.deepEqual(visits(twoDays.days[0].stops), []);
-  assert.deepEqual(
-    visits(twoDays.days[1].stops).map((s) => s.slug),
-    ["m"],
-  );
-  assert.equal(twoDays.days[1].date, "2026-12-08");
-
-  const oneDay = plan(c, prefs(), sights("m"));
-  assert.deepEqual(oneDay.unplaced, [{ pick: { kind: "sight", slug: "m" }, reason: "closed" }]);
-});
-
-test("a visit that would run past closing time is not placed", () => {
-  const short = sight("short", {
-    opening_hours: everyDay({ open: "09:00", close: "10:00" }),
-    visit_minutes: 90,
-  });
-  const trip = plan(catalog({ sights: [short] }), prefs(), sights("short"));
-  assert.deepEqual(visits(trip.days[0].stops), []);
-  assert.deepEqual(trip.unplaced, [{ pick: { kind: "sight", slug: "short" }, reason: "closed" }]);
 });
 
 test("visits avoid the lunch block", () => {
@@ -341,19 +334,20 @@ test("lunch is dropped when an event pushes it into dinner", () => {
 });
 
 test("travel to the next place skips a rest stop", () => {
-  const w1 = sight("w1");
-  const w2 = sight("w2", {
-    location: at(NORTH),
-    opening_hours: everyDay({ open: "15:00", close: "18:00" }),
-  });
-  const trip = plan(catalog({ sights: [w1, w2] }), prefs({ withElders: true }), sights("w1", "w2"));
+  // The event is fixed after the rest block, so rest sits between the two places
+  const talk = event("talk", { location: at(NORTH), startTime: "15:30", minutes: 60 });
+  const trip = plan(
+    catalog({ sights: [sight("w1")], events: [talk] }),
+    prefs({ withElders: true }),
+    [...sights("w1"), { kind: "event", slug: "talk" }],
+  );
   const stops = trip.days[0].stops;
   assert.deepEqual(
     stops.map((s) => [s.kind, s.start]),
     [
       ["sight", "09:30"],
       ["rest", "14:00"],
-      ["sight", "15:30"],
+      ["event", "15:30"],
     ],
   );
   assert.deepEqual(stops[0].travelNext, { mode: "taxi", minutes: 7 });
@@ -458,6 +452,38 @@ test("dishes beyond the free slots have no room", () => {
     ],
   );
   assert.deepEqual(trip.unplaced, [{ pick: { kind: "dish", slug: "d3" }, reason: "no_room" }]);
+});
+
+// Sights have no structured hours yet, so closed days are tested with restaurants, which do
+test("a picked restaurant closed on the first day moves to a day it is open", () => {
+  const m = restaurant("m", {
+    opening_hours: { ...everyDay({ open: "08:00", close: "23:00" }), mon: null },
+  });
+  const c = catalog({ restaurants: [m] });
+  const pick: TripPick[] = [{ kind: "restaurant", slug: "m" }];
+
+  const twoDays = plan(c, prefs({ days: 2 }), pick);
+  assert.deepEqual(meals(twoDays.days[0].stops), []);
+  assert.deepEqual(
+    meals(twoDays.days[1].stops).map((s) => [s.meal, s.slug]),
+    [["lunch", "m"]],
+  );
+  assert.equal(twoDays.days[1].date, "2026-12-08");
+
+  const oneDay = plan(c, prefs(), pick);
+  assert.deepEqual(oneDay.unplaced, [{ pick: pick[0], reason: "closed" }]);
+});
+
+test("a meal that would run past closing time is not placed", () => {
+  // Lunch runs 12:30–13:30, past the 13:00 close, and dinner is after it
+  const brief = restaurant("brief", { opening_hours: everyDay({ open: "12:00", close: "13:00" }) });
+  const trip = plan(catalog({ restaurants: [brief] }), prefs(), [
+    { kind: "restaurant", slug: "brief" },
+  ]);
+  assert.deepEqual(meals(trip.days[0].stops), []);
+  assert.deepEqual(trip.unplaced, [
+    { pick: { kind: "restaurant", slug: "brief" }, reason: "closed" },
+  ]);
 });
 
 test("a picked restaurant takes the first slot it is open for", () => {
@@ -593,25 +619,41 @@ test("breakfast is at the hotel only when one is picked", () => {
 });
 
 test("the trip cost adds sights and meals for the whole party", () => {
-  const entry = sight("museum", { price: { currency: "UZS", min: 10_000, max: 10_000 } });
+  const entry = sight("museum", { entry_fee: "Free" });
   const c = catalog({ sights: [entry], restaurants: [restaurant("r")] });
   const p = prefs({ people: 2, budget: "economy" });
   const trip = plan(c, p, sights("museum"));
 
   const stops = trip.days[0].stops;
-  assert.deepEqual(stops.find((s) => s.slug === "museum")?.cost, { min: 20_000, max: 20_000 });
+  assert.deepEqual(stops.find((s) => s.slug === "museum")?.cost, { min: 0, max: 0 });
   assert.deepEqual(mealOf(stops, "lunch")?.cost, { min: 80_000, max: 110_000 });
   assert.equal(mealOf(stops, "dinner"), undefined);
-  assert.deepEqual(trip.cost, { currency: "UZS", min: 100_000, max: 130_000, unknownFees: false });
+  assert.deepEqual(trip.cost, { currency: "UZS", min: 80_000, max: 110_000, unknownFees: false });
 
-  const free = sight("museum", { price: null });
+  const paid = sight("museum", { entry_fee: "10 000 so'm" });
   const unknown = plan(
-    catalog({ sights: [free], restaurants: [restaurant("r")] }),
+    catalog({ sights: [paid], restaurants: [restaurant("r")] }),
     p,
     sights("museum"),
   );
   assert.equal(unknown.days[0].stops.find((s) => s.slug === "museum")?.cost, null);
   assert.equal(unknown.cost.unknownFees, true);
+});
+
+test("an entry fee that says free, in any language, costs nothing", () => {
+  for (const fee of ["Free", " free ", "Bepul", "Бесплатно"]) {
+    const trip = plan(catalog({ sights: [sight("a", { entry_fee: fee })] }), prefs(), sights("a"));
+    assert.deepEqual(trip.days[0].stops[0].cost, { min: 0, max: 0 }, fee);
+    assert.deepEqual(trip.cost, { currency: "UZS", min: 0, max: 0, unknownFees: false }, fee);
+  }
+});
+
+test("any other entry fee, or none, is unknown", () => {
+  for (const fee of ["10 000 so'm", null]) {
+    const trip = plan(catalog({ sights: [sight("a", { entry_fee: fee })] }), prefs(), sights("a"));
+    assert.equal(trip.days[0].stops[0].cost, null, String(fee));
+    assert.equal(trip.cost.unknownFees, true, String(fee));
+  }
 });
 
 test("a meal with only a top price costs that price for both ends", () => {
@@ -696,11 +738,11 @@ test("a saved layout keeps the visitor's order", () => {
 });
 
 test("a saved layout never moves a closed stop", () => {
-  const m = sight("m", {
-    opening_hours: { ...everyDay({ open: "09:00", close: "18:00" }), mon: null },
+  const m = restaurant("m", {
+    opening_hours: { ...everyDay({ open: "08:00", close: "23:00" }), mon: null },
   });
-  const trip = replan(catalog({ sights: [m] }), prefs({ days: 2 }), [
-    [{ kind: "sight", slug: "m" }],
+  const trip = replan(catalog({ restaurants: [m] }), prefs({ days: 2 }), [
+    [{ kind: "meal", meal: "lunch", at: "restaurant", slug: "m" }],
   ]);
   assert.deepEqual(
     trip.days[0].stops.map((s) => [s.slug, s.warnings]),

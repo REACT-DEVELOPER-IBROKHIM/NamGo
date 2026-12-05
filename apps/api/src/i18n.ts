@@ -1,11 +1,4 @@
-import type {
-  CityEvent,
-  Dish,
-  Locale,
-  Place,
-  TrendingItem,
-  TripTemplate,
-} from "@namgo/shared";
+import type { CityEvent, Dish, Locale, Place, TrendingItem, TripTemplate } from "@namgo/shared";
 
 // English lives in the document's own fields; other languages override them field by field
 type TranslatedLocale = Exclude<Locale, "en">;

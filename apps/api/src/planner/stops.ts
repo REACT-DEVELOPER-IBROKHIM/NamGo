@@ -12,6 +12,7 @@ import { DEFAULT_EVENT_MINUTES, DEFAULT_VISIT_MINUTES } from "./constants.ts";
 import type { Reasons } from "./copy.ts";
 import { times } from "./cost.ts";
 import { distanceKm, travel } from "./geo.ts";
+import { sightHours, sightPrice } from "./sights.ts";
 import type { Visit } from "./timeline.ts";
 
 /** A stop with every optional field empty */
@@ -42,11 +43,12 @@ export function sightVisit(sight: Sight, copy: Reasons, people: number): Visit {
     slug: sight.slug,
     title: sight.name,
     reason: copy.picked,
-    minutes: sight.visit_minutes ?? DEFAULT_VISIT_MINUTES,
+    // The sights API gives no visit length
+    minutes: DEFAULT_VISIT_MINUTES,
     location: sight.location?.coordinates ?? null,
-    hours: sight.opening_hours,
+    hours: sightHours(sight),
     runsOn: () => true,
-    cost: times(sight.price, people),
+    cost: times(sightPrice(sight), people),
   };
 }
 

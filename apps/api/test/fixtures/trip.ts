@@ -33,19 +33,27 @@ export function prefs(overrides: Partial<TripPrefs> = {}): TripPrefs {
   };
 }
 
+/** A sight as the sights API returns it: free-text hours and entry fee, ISO timestamps */
 export function sight(slug: string, overrides: Partial<Sight> = {}): Sight {
   return {
     slug,
     name: `Sight ${slug}`,
     description: "",
-    category: "other",
+    category: "historical",
+    tags: [],
+    city: "Namangan",
+    district: "Namangan city",
+    region: "Namangan Region",
+    address: null,
     location: point(CITY_CENTRE),
-    opening_hours: everyDay({ open: "09:00", close: "18:00" }),
-    visit_minutes: 60,
-    price: { currency: "UZS", min: 0, max: 0 },
-    good_for: [],
-    images: [],
-    source: "demo",
+    location_precise: true,
+    opening_hours: null,
+    entry_fee: null,
+    sources: [],
+    status: "active",
+    source_type: "web_research",
+    created_at: "2026-12-05T10:00:00.000Z",
+    updated_at: "2026-12-05T10:00:00.000Z",
     ...overrides,
   };
 }

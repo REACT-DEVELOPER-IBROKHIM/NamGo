@@ -6,17 +6,22 @@ import { createApp } from "../src/app.ts";
 import { client } from "../src/db.ts";
 import type { AskGuide } from "../src/guide.ts";
 import type { DishDoc, EventDoc, TemplateDoc } from "../src/i18n.ts";
-import type { SightDoc } from "../src/sights.ts";
 import { loadCatalog } from "../src/planner/catalog.ts";
 import { parseArrangeRequest, parseSharedTripRequest } from "../src/planner/validate.ts";
+import type { SightDoc } from "../src/sights.ts";
 import { dish, event, hotel, prefs, restaurant, sight } from "./fixtures/trip.ts";
 
 // Test files run in parallel, so each one needs its own database
 const db = client.db("namgo_test_trips");
 
+/** A sight as main's sights API stores it: real dates rather than ISO strings */
+const stored = (slug: string): SightDoc => ({
+  ...sight(slug),
+  created_at: new Date("2026-12-05T10:00:00Z"),
+  updated_at: new Date("2026-12-05T10:00:00Z"),
+});
 const sightDoc: SightDoc = {
-  ...sight("s"),
-  name: "Sight s",
+  ...stored("s"),
   translations: { ru: { name: "Место s" } },
 };
 const eventDoc: EventDoc = { ...event("e"), translations: { ru: { title: "Событие e" } } };
@@ -29,7 +34,7 @@ beforeEach(async () => {
   for (const name of ["sights", "events", "dishes", "restaurants", "hotels", "trip_templates"]) {
     await db.collection(name).deleteMany({});
   }
-  await db.collection<SightDoc>("sights").insertMany([sightDoc, { ...sight("other") }]);
+  await db.collection<SightDoc>("sights").insertMany([sightDoc, stored("other")]);
   await db.collection<EventDoc>("events").insertOne(eventDoc);
   await db.collection<DishDoc>("dishes").insertOne(dishDoc);
   await db
@@ -56,6 +61,8 @@ test("loadCatalog localizes the picked sight and keeps precise and serving resta
   const catalog = await loadCatalog(db, request, "ru");
   assert.equal(catalog.sights.get("s")?.name, "Место s");
   assert.deepEqual([...catalog.sights.keys()], ["s"]);
+  // The planner works with the sights API's own shape, so timestamps are ISO strings again
+  assert.deepEqual(catalog.sights.get("s"), { ...sight("s"), name: "Место s" });
   assert.equal(catalog.events.get("e")?.title, "Событие e");
   assert.equal(catalog.dishes.get("d")?.name, "Блюдо");
   assert.deepEqual(
