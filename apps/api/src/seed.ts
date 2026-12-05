@@ -1,6 +1,8 @@
 import { client, db } from "./db.ts";
 import type { EventDoc, PlaceDoc, TrendingDoc } from "./i18n.ts";
+import { ensureIndexes } from "./indexes.ts";
 import { contacts, prices } from "./seed-guide.ts";
+import { dishes, eventTimes, templates } from "./seed-trips.ts";
 
 const places: PlaceDoc[] = [
   {
@@ -251,18 +253,6 @@ const trending: TrendingDoc[] = [
       ru: { dish: "Шашлык", placeName: "Демо Мангал", label: "Выбор вечера" },
     },
   },
-  {
-    slug: "shashlik",
-    dish: "Shashlik",
-    placeName: "Demo Mangal",
-    label: "Evening pick",
-    rank: 4,
-    source: "demo",
-    translations: {
-      uz: { dish: "Shashlik", placeName: "Demo Mangal", label: "Kechki tanlov" },
-      ru: { dish: "Шашлык", placeName: "Демо Мангал", label: "Выбор вечера" },
-    },
-  },
 ];
 
 // Adds missing documents and fills fields they lack (like translations), never overwriting edited data
@@ -284,6 +274,19 @@ async function insertMissing<T extends { slug: string }>(name: string, docs: T[]
 await insertMissing("places", places);
 await insertMissing("events", events);
 await insertMissing("trending", trending);
+await insertMissing("dishes", dishes);
+await insertMissing("trip_templates", templates);
 await insertMissing("prices", prices);
 await insertMissing("contacts", contacts);
+// Fills time and place fields on events that lack them, never overwriting edited data
+for (const [slug, times] of Object.entries(eventTimes)) {
+  const fillMissing = Object.fromEntries(
+    Object.entries(times).map(([key, value]) => [
+      key,
+      { $ifNull: [`$${key}`, { $literal: value }] },
+    ]),
+  );
+  await db.collection("events").updateOne({ slug }, [{ $set: fillMissing }]);
+}
+await ensureIndexes(db);
 await client.close();

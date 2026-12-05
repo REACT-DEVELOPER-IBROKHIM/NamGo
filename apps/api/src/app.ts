@@ -3,11 +3,13 @@ import { Hono } from "hono";
 import type { Db } from "mongodb";
 import { assistantRoutes } from "./assistant.ts";
 import { atmRoutes } from "./atms.ts";
+import { dishRoutes } from "./dishes.ts";
 import { type AskGuide, claudeGuide } from "./guide.ts";
 import { hotelRoutes } from "./hotels.ts";
 import { type EventDoc, localize, type PlaceDoc, parseLocale, type TrendingDoc } from "./i18n.ts";
 import { restaurantRoutes } from "./restaurants.ts";
 import { sightRoutes } from "./sights.ts";
+import { tripRoutes } from "./trips.ts";
 
 // The guide is injectable so tests never call the paid model, and the clock so they can fix "now".
 // MODEL_BASE_URL is where the 3D models live, such as a CDN. Unset, the website serves them
@@ -56,10 +58,12 @@ export function createApp(
     return c.json(docs.map((doc) => localize<TrendingItem>(doc, locale)));
   });
 
+  app.route("/dishes", dishRoutes(db));
   app.route("/hotels", hotelRoutes(db));
   app.route("/restaurants", restaurantRoutes(db, now));
   app.route("/sights", sightRoutes(db, modelBaseUrl));
   app.route("/atms", atmRoutes(db));
+  app.route("/trips", tripRoutes(db, now));
   app.route("/assistant", assistantRoutes(askGuide));
 
   return app;
