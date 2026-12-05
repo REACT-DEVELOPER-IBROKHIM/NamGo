@@ -2,6 +2,7 @@ import type { Hotel } from "@namgo/shared";
 import { BedIcon } from "@/components/icons";
 import type { HotelBadgeKind } from "@/lib/hotels";
 import { formatPrice } from "@/lib/hotels";
+import { useT } from "@/lib/i18n/client";
 import { PlacePin } from "./PlacePin";
 import { PIN_COLORS } from "./pin-colors";
 import type { PinDetail } from "./pin-layout";
@@ -14,6 +15,7 @@ type HotelPinProps = {
 };
 
 export function HotelPin({ hotel, badge, detail, isSelected }: HotelPinProps) {
+  const t = useT();
   const { name, rating, price, images } = hotel;
   return (
     <PlacePin
@@ -23,7 +25,7 @@ export function HotelPin({ hotel, badge, detail, isSelected }: HotelPinProps) {
       score={rating.average}
       photo={images[0]}
       price={price.min !== null ? formatPrice(price.min, "compact") : null}
-      isBadged={badge !== null}
+      badge={badge && t.hotel.badge[badge]}
       detail={detail}
       isSelected={isSelected}
     />

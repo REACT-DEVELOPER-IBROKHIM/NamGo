@@ -14,8 +14,8 @@ type PlacePinProps = {
   photo: Hotel["images"][number] | undefined;
   /** A short price, shown on the card */
   price: string | null;
-  /** Marks a hotel the map singles out, such as a top-rated one */
-  isBadged?: boolean;
+  /** The badge's text, for a hotel the map singles out, such as a top-rated one */
+  badge?: string | null;
   detail: PinDetail;
   isSelected: boolean;
 };
@@ -29,7 +29,7 @@ export function PlacePin({
   score,
   photo,
   price,
-  isBadged = false,
+  badge = null,
   detail,
   isSelected,
 }: PlacePinProps) {
@@ -44,17 +44,17 @@ export function PlacePin({
 
   return (
     <span className="relative block">
-      <span className="sr-only">{name}</span>
+      <span className="sr-only">{badge ? `${name}, ${badge}` : name}</span>
       <span
-        className={`grid size-8 place-items-center rounded-full border-2 border-card shadow-md transition duration-300 ease-out ${
-          isSelected ? "scale-125 bg-festival text-on-dark" : `${color} text-ink`
-        }`}
+        className={`grid size-8 place-items-center rounded-full border-2 shadow-md transition duration-300 ease-out ${
+          badge ? "border-badge" : "border-card"
+        } ${isSelected ? "scale-125 bg-festival text-on-dark" : `${color} text-ink`}`}
       >
         <Icon width={16} height={16} />
       </span>
-      {isBadged && (
-        <span className="absolute -top-1.5 -right-1.5 grid size-4.5 place-items-center rounded-full border-2 border-card bg-sun text-ink">
-          <BadgeIcon width={10} height={10} strokeWidth={3} />
+      {badge && (
+        <span className="absolute -top-2.5 -right-2.5 grid size-5.5 place-items-center rounded-full border-2 border-card bg-badge text-on-dark shadow-md">
+          <BadgeIcon width={13} height={13} strokeWidth={2.8} />
         </span>
       )}
 
@@ -73,6 +73,17 @@ export function PlacePin({
         >
           {photo && (
             <HotelPhoto image={photo} alt="" Fallback={Icon} className="h-22 w-full rounded-16" />
+          )}
+          {badge && (
+            <span
+              aria-hidden="true"
+              className={`flex w-fit max-w-full items-center gap-1 rounded-pill bg-badge py-0.5 pr-2 pl-1.5 text-badge text-on-dark shadow-md ${
+                photo ? "absolute top-3 left-3" : "mx-1.5 mt-1"
+              }`}
+            >
+              <BadgeIcon width={12} height={12} strokeWidth={2.8} className="flex-none" />
+              <span className="truncate">{badge}</span>
+            </span>
           )}
           <span aria-hidden="true" className="block truncate px-1.5 pt-1.5 text-button-md">
             {name}

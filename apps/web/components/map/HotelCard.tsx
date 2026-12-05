@@ -55,7 +55,7 @@ export function HotelCard({ hotel, badge, onClose }: HotelCardProps) {
       </button>
 
       <div className="px-1.5 pt-3">
-        {badge && <HotelBadge kind={badge} className="mb-1.5" />}
+        {badge && <HotelBadge kind={badge} className="mb-2" />}
         <h2 className="pr-12 text-card-title">{name}</h2>
         <p className="mt-1 flex items-center gap-x-1.5 text-meta text-ink-muted">
           {rating.average !== null && (
