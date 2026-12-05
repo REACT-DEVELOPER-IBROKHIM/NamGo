@@ -83,6 +83,20 @@ export const uz: Dictionary = {
     call: "Qoʻngʻiroq",
     close: "Yopish",
   },
+  restaurant: {
+    types: {
+      restaurant: "Restoran",
+      cafe: "Kafe",
+      fast_food: "Fast-fud",
+      canteen: "Oshxona",
+      tea_house: "Choyxona",
+    },
+    services: { dine_in: "Joyida", takeaway: "Olib ketish", delivery: "Yetkazib berish" },
+    perPerson: "bir kishiga",
+    openAllDay: "24 soat ochiq",
+    today: (hours) => `Bugun ${hours}`,
+    closedToday: "Bugun yopiq",
+  },
   trip: { body: "Saqlangan rejangiz shu yerda chiqadi." },
   guide: {
     eyebrow: "Namangandagi gidingiz",

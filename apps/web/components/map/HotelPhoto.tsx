@@ -1,11 +1,17 @@
 import type { Hotel } from "@namgo/shared";
-import { useState } from "react";
+import { type ComponentType, type SVGProps, useState } from "react";
 import { BedIcon } from "@/components/icons";
 
-type HotelPhotoProps = { image: Hotel["images"][number]; alt: string; className: string };
+type HotelPhotoProps = {
+  image: Hotel["images"][number];
+  alt: string;
+  /** Shown when the photo fails to load */
+  Fallback?: ComponentType<SVGProps<SVGSVGElement>>;
+  className: string;
+};
 
 /** The only place that knows how photo URLs work, so moving to our own storage only changes this file */
-export function HotelPhoto({ image, alt, className }: HotelPhotoProps) {
+export function HotelPhoto({ image, alt, Fallback = BedIcon, className }: HotelPhotoProps) {
   const [hasFailed, setHasFailed] = useState(false);
   // Google resizes on request. One size everywhere lets the browser reuse each photo
   const src = image.source === "google" ? image.url.replace(/=[^=/]*$/, "=w600") : image.url;
@@ -14,7 +20,7 @@ export function HotelPhoto({ image, alt, className }: HotelPhotoProps) {
   if (hasFailed) {
     return (
       <span className={`grid place-items-center bg-pink-soft ${className}`}>
-        <BedIcon />
+        <Fallback />
       </span>
     );
   }
